@@ -53,6 +53,32 @@ func AllConnectionStringsObservedState_ToProto(mapCtx *direct.MapContext, in *kr
 	out.Medium = direct.ValueOf(in.Medium)
 	return out
 }
+func AmazonS3IcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.AmazonS3IcebergStorage) *krm.AmazonS3IcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AmazonS3IcebergStorage{}
+	out.SchemeType = direct.Enum_FromProto(mapCtx, in.GetSchemeType())
+	out.AccessKeyID = direct.LazyPtr(in.GetAccessKeyId())
+	out.Region = direct.LazyPtr(in.GetRegion())
+	out.Bucket = direct.LazyPtr(in.GetBucket())
+	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
+	out.SecretAccessKeySecret = direct.LazyPtr(in.GetSecretAccessKeySecret())
+	return out
+}
+func AmazonS3IcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.AmazonS3IcebergStorage) *pb.AmazonS3IcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AmazonS3IcebergStorage{}
+	out.SchemeType = direct.Enum_ToProto[pb.AmazonS3IcebergStorage_SchemeType](mapCtx, in.SchemeType)
+	out.AccessKeyId = direct.ValueOf(in.AccessKeyID)
+	out.Region = direct.ValueOf(in.Region)
+	out.Bucket = direct.ValueOf(in.Bucket)
+	out.Endpoint = direct.ValueOf(in.Endpoint)
+	out.SecretAccessKeySecret = direct.ValueOf(in.SecretAccessKeySecret)
+	return out
+}
 func AutonomousDatabaseApexObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabaseApex) *krm.AutonomousDatabaseApexObservedState {
 	if in == nil {
 		return nil
@@ -441,6 +467,28 @@ func AutonomousDatabaseStandbySummaryObservedState_ToProto(mapCtx *direct.MapCon
 	out.State = direct.Enum_ToProto[pb.State](mapCtx, in.State)
 	out.DataGuardRoleChangedTime = direct.StringTimestamp_ToProto(mapCtx, in.DataGuardRoleChangedTime)
 	out.DisasterRecoveryRoleChangedTime = direct.StringTimestamp_ToProto(mapCtx, in.DisasterRecoveryRoleChangedTime)
+	return out
+}
+func AzureDataLakeStorageIcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.AzureDataLakeStorageIcebergStorage) *krm.AzureDataLakeStorageIcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AzureDataLakeStorageIcebergStorage{}
+	out.AzureAccount = direct.LazyPtr(in.GetAzureAccount())
+	out.Container = direct.LazyPtr(in.GetContainer())
+	out.AccountKeySecret = direct.LazyPtr(in.GetAccountKeySecret())
+	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
+	return out
+}
+func AzureDataLakeStorageIcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.AzureDataLakeStorageIcebergStorage) *pb.AzureDataLakeStorageIcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AzureDataLakeStorageIcebergStorage{}
+	out.AzureAccount = direct.ValueOf(in.AzureAccount)
+	out.Container = direct.ValueOf(in.Container)
+	out.AccountKeySecret = direct.ValueOf(in.AccountKeySecret)
+	out.Endpoint = direct.ValueOf(in.Endpoint)
 	return out
 }
 func CloudExadataInfrastructureProperties_FromProto(mapCtx *direct.MapContext, in *pb.CloudExadataInfrastructureProperties) *krm.CloudExadataInfrastructureProperties {
@@ -1189,6 +1237,184 @@ func ExascaleDbStorageVaultPropertiesObservedState_ToProto(mapCtx *direct.MapCon
 	out.AvailableShapeAttributes = direct.EnumSlice_ToProto[pb.ExascaleDbStorageVaultProperties_ShapeAttribute](mapCtx, in.AvailableShapeAttributes)
 	return out
 }
+func GlueIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.GlueIcebergCatalog) *krm.GlueIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GlueIcebergCatalog{}
+	out.GlueID = direct.LazyPtr(in.GetGlueId())
+	return out
+}
+func GlueIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.GlueIcebergCatalog) *pb.GlueIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GlueIcebergCatalog{}
+	out.GlueId = direct.ValueOf(in.GlueID)
+	return out
+}
+func GoldengateAmazonKinesisConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAmazonKinesisConnectionProperties) *krm.GoldengateAmazonKinesisConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateAmazonKinesisConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.AccessKeyID = direct.LazyPtr(in.GetAccessKeyId())
+	out.SecretAccessKeySecret = direct.LazyPtr(in.GetSecretAccessKeySecret())
+	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
+	out.AwsRegion = direct.LazyPtr(in.GetAwsRegion())
+	return out
+}
+func GoldengateAmazonKinesisConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAmazonKinesisConnectionProperties) *pb.GoldengateAmazonKinesisConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateAmazonKinesisConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.AccessKeyId = direct.ValueOf(in.AccessKeyID)
+	out.SecretAccessKeySecret = direct.ValueOf(in.SecretAccessKeySecret)
+	out.Endpoint = direct.ValueOf(in.Endpoint)
+	out.AwsRegion = direct.ValueOf(in.AwsRegion)
+	return out
+}
+func GoldengateAmazonRedshiftConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAmazonRedshiftConnectionProperties) *krm.GoldengateAmazonRedshiftConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateAmazonRedshiftConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	return out
+}
+func GoldengateAmazonRedshiftConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAmazonRedshiftConnectionProperties) *pb.GoldengateAmazonRedshiftConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateAmazonRedshiftConnectionProperties{}
+	if oneof := GoldengateAmazonRedshiftConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
+	out.Username = direct.ValueOf(in.Username)
+	return out
+}
+func GoldengateAmazonRedshiftConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAmazonRedshiftConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateAmazonRedshiftConnectionProperties_Password{Password: *in}
+}
+func GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateAmazonRedshiftConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateAmazonS3ConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAmazonS3ConnectionProperties) *krm.GoldengateAmazonS3ConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateAmazonS3ConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.AccessKeyID = direct.LazyPtr(in.GetAccessKeyId())
+	out.SecretAccessKeySecret = direct.LazyPtr(in.GetSecretAccessKeySecret())
+	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
+	out.Region = direct.LazyPtr(in.GetRegion())
+	return out
+}
+func GoldengateAmazonS3ConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAmazonS3ConnectionProperties) *pb.GoldengateAmazonS3ConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateAmazonS3ConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.AccessKeyId = direct.ValueOf(in.AccessKeyID)
+	out.SecretAccessKeySecret = direct.ValueOf(in.SecretAccessKeySecret)
+	out.Endpoint = direct.ValueOf(in.Endpoint)
+	out.Region = direct.ValueOf(in.Region)
+	return out
+}
+func GoldengateAzureDataLakeStorageConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAzureDataLakeStorageConnectionProperties) *krm.GoldengateAzureDataLakeStorageConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateAzureDataLakeStorageConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.Account = direct.LazyPtr(in.GetAccount())
+	out.AccountKeySecret = direct.LazyPtr(in.GetAccountKeySecret())
+	out.SasTokenSecret = direct.LazyPtr(in.GetSasTokenSecret())
+	out.AzureTenantID = direct.LazyPtr(in.GetAzureTenantId())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.ClientSecret = direct.LazyPtr(in.GetClientSecret())
+	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
+	out.AzureAuthorityHost = direct.LazyPtr(in.GetAzureAuthorityHost())
+	return out
+}
+func GoldengateAzureDataLakeStorageConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAzureDataLakeStorageConnectionProperties) *pb.GoldengateAzureDataLakeStorageConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateAzureDataLakeStorageConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateAzureDataLakeStorageConnectionProperties_AuthenticationType](mapCtx, in.AuthenticationType)
+	out.Account = direct.ValueOf(in.Account)
+	out.AccountKeySecret = direct.ValueOf(in.AccountKeySecret)
+	out.SasTokenSecret = direct.ValueOf(in.SasTokenSecret)
+	out.AzureTenantId = direct.ValueOf(in.AzureTenantID)
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.ClientSecret = direct.ValueOf(in.ClientSecret)
+	out.Endpoint = direct.ValueOf(in.Endpoint)
+	out.AzureAuthorityHost = direct.ValueOf(in.AzureAuthorityHost)
+	return out
+}
+func GoldengateAzureSynapseAnalyticsConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateAzureSynapseAnalyticsConnectionProperties) *krm.GoldengateAzureSynapseAnalyticsConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateAzureSynapseAnalyticsConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	return out
+}
+func GoldengateAzureSynapseAnalyticsConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateAzureSynapseAnalyticsConnectionProperties) *pb.GoldengateAzureSynapseAnalyticsConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateAzureSynapseAnalyticsConnectionProperties{}
+	if oneof := GoldengateAzureSynapseAnalyticsConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ConnectionString = direct.ValueOf(in.ConnectionString)
+	out.Username = direct.ValueOf(in.Username)
+	return out
+}
+func GoldengateAzureSynapseAnalyticsConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAzureSynapseAnalyticsConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateAzureSynapseAnalyticsConnectionProperties_Password{Password: *in}
+}
+func GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateAzureSynapseAnalyticsConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
 func GoldengateBackupScheduleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateBackupSchedule) *krm.GoldengateBackupScheduleObservedState {
 	if in == nil {
 		return nil
@@ -1214,6 +1440,344 @@ func GoldengateBackupScheduleObservedState_ToProto(mapCtx *direct.MapContext, in
 	out.Namespace = direct.ValueOf(in.Namespace)
 	out.BackupScheduledTime = direct.StringTimestamp_ToProto(mapCtx, in.BackupScheduledTime)
 	return out
+}
+func GoldengateConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionProperties) *krm.GoldengateConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateConnectionProperties{}
+	out.OracleConnectionProperties = GoldengateOracleConnectionProperties_FromProto(mapCtx, in.GetOracleConnectionProperties())
+	out.GoldengateConnectionProperties = GoldengateGoldengateConnectionProperties_FromProto(mapCtx, in.GetGoldengateConnectionProperties())
+	out.GenericConnectionProperties = GoldengateGenericConnectionProperties_FromProto(mapCtx, in.GetGenericConnectionProperties())
+	out.GoogleCloudStorageConnectionProperties = GoldengateGoogleCloudStorageConnectionProperties_FromProto(mapCtx, in.GetGoogleCloudStorageConnectionProperties())
+	out.GoogleBigQueryConnectionProperties = GoldengateGoogleBigQueryConnectionProperties_FromProto(mapCtx, in.GetGoogleBigQueryConnectionProperties())
+	out.MysqlConnectionProperties = GoldengateMysqlConnectionProperties_FromProto(mapCtx, in.GetMysqlConnectionProperties())
+	out.KafkaConnectionProperties = GoldengateKafkaConnectionProperties_FromProto(mapCtx, in.GetKafkaConnectionProperties())
+	out.KafkaSchemaRegistryConnectionProperties = GoldengateKafkaSchemaRegistryConnectionProperties_FromProto(mapCtx, in.GetKafkaSchemaRegistryConnectionProperties())
+	out.OciObjectStorageConnectionProperties = GoldengateOciObjectStorageConnectionProperties_FromProto(mapCtx, in.GetOciObjectStorageConnectionProperties())
+	out.AzureDataLakeStorageConnectionProperties = GoldengateAzureDataLakeStorageConnectionProperties_FromProto(mapCtx, in.GetAzureDataLakeStorageConnectionProperties())
+	out.AzureSynapseAnalyticsConnectionProperties = GoldengateAzureSynapseAnalyticsConnectionProperties_FromProto(mapCtx, in.GetAzureSynapseAnalyticsConnectionProperties())
+	out.PostgresqlConnectionProperties = GoldengatePostgresqlConnectionProperties_FromProto(mapCtx, in.GetPostgresqlConnectionProperties())
+	out.MicrosoftSqlserverConnectionProperties = GoldengateMicrosoftSqlserverConnectionProperties_FromProto(mapCtx, in.GetMicrosoftSqlserverConnectionProperties())
+	out.AmazonS3ConnectionProperties = GoldengateAmazonS3ConnectionProperties_FromProto(mapCtx, in.GetAmazonS3ConnectionProperties())
+	out.HdfsConnectionProperties = GoldengateHdfsConnectionProperties_FromProto(mapCtx, in.GetHdfsConnectionProperties())
+	out.JavaMessageServiceConnectionProperties = GoldengateJavaMessageServiceConnectionProperties_FromProto(mapCtx, in.GetJavaMessageServiceConnectionProperties())
+	out.MongodbConnectionProperties = GoldengateMongodbConnectionProperties_FromProto(mapCtx, in.GetMongodbConnectionProperties())
+	out.OracleNosqlConnectionProperties = GoldengateOracleNosqlConnectionProperties_FromProto(mapCtx, in.GetOracleNosqlConnectionProperties())
+	out.SnowflakeConnectionProperties = GoldengateSnowflakeConnectionProperties_FromProto(mapCtx, in.GetSnowflakeConnectionProperties())
+	out.AmazonRedshiftConnectionProperties = GoldengateAmazonRedshiftConnectionProperties_FromProto(mapCtx, in.GetAmazonRedshiftConnectionProperties())
+	out.ElasticsearchConnectionProperties = GoldengateElasticsearchConnectionProperties_FromProto(mapCtx, in.GetElasticsearchConnectionProperties())
+	out.AmazonKinesisConnectionProperties = GoldengateAmazonKinesisConnectionProperties_FromProto(mapCtx, in.GetAmazonKinesisConnectionProperties())
+	out.Db2ConnectionProperties = GoldengateDb2ConnectionProperties_FromProto(mapCtx, in.GetDb2ConnectionProperties())
+	out.RedisConnectionProperties = GoldengateRedisConnectionProperties_FromProto(mapCtx, in.GetRedisConnectionProperties())
+	out.DatabricksConnectionProperties = GoldengateDatabricksConnectionProperties_FromProto(mapCtx, in.GetDatabricksConnectionProperties())
+	out.GooglePubsubConnectionProperties = GoldengateGooglePubsubConnectionProperties_FromProto(mapCtx, in.GetGooglePubsubConnectionProperties())
+	out.MicrosoftFabricConnectionProperties = GoldengateMicrosoftFabricConnectionProperties_FromProto(mapCtx, in.GetMicrosoftFabricConnectionProperties())
+	out.OracleAiDataPlatformConnectionProperties = GoldengateOracleAiDataPlatformConnectionProperties_FromProto(mapCtx, in.GetOracleAiDataPlatformConnectionProperties())
+	out.IcebergConnectionProperties = GoldengateIcebergConnectionProperties_FromProto(mapCtx, in.GetIcebergConnectionProperties())
+	out.ConnectionType = direct.Enum_FromProto(mapCtx, in.GetConnectionType())
+	// MISSING: Ocid
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: LifecycleState
+	// MISSING: LifecycleDetails
+	// MISSING: UpdateTime
+	out.RoutingMethod = direct.Enum_FromProto(mapCtx, in.GetRoutingMethod())
+	// MISSING: IngressIPAddresses
+	return out
+}
+func GoldengateConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateConnectionProperties) *pb.GoldengateConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnectionProperties{}
+	if oneof := GoldengateOracleConnectionProperties_ToProto(mapCtx, in.OracleConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_OracleConnectionProperties{OracleConnectionProperties: oneof}
+	}
+	if oneof := GoldengateGoldengateConnectionProperties_ToProto(mapCtx, in.GoldengateConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_GoldengateConnectionProperties{GoldengateConnectionProperties: oneof}
+	}
+	if oneof := GoldengateGenericConnectionProperties_ToProto(mapCtx, in.GenericConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_GenericConnectionProperties{GenericConnectionProperties: oneof}
+	}
+	if oneof := GoldengateGoogleCloudStorageConnectionProperties_ToProto(mapCtx, in.GoogleCloudStorageConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_GoogleCloudStorageConnectionProperties{GoogleCloudStorageConnectionProperties: oneof}
+	}
+	if oneof := GoldengateGoogleBigQueryConnectionProperties_ToProto(mapCtx, in.GoogleBigQueryConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_GoogleBigQueryConnectionProperties{GoogleBigQueryConnectionProperties: oneof}
+	}
+	if oneof := GoldengateMysqlConnectionProperties_ToProto(mapCtx, in.MysqlConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_MysqlConnectionProperties{MysqlConnectionProperties: oneof}
+	}
+	if oneof := GoldengateKafkaConnectionProperties_ToProto(mapCtx, in.KafkaConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_KafkaConnectionProperties{KafkaConnectionProperties: oneof}
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_ToProto(mapCtx, in.KafkaSchemaRegistryConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_KafkaSchemaRegistryConnectionProperties{KafkaSchemaRegistryConnectionProperties: oneof}
+	}
+	if oneof := GoldengateOciObjectStorageConnectionProperties_ToProto(mapCtx, in.OciObjectStorageConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_OciObjectStorageConnectionProperties{OciObjectStorageConnectionProperties: oneof}
+	}
+	if oneof := GoldengateAzureDataLakeStorageConnectionProperties_ToProto(mapCtx, in.AzureDataLakeStorageConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_AzureDataLakeStorageConnectionProperties{AzureDataLakeStorageConnectionProperties: oneof}
+	}
+	if oneof := GoldengateAzureSynapseAnalyticsConnectionProperties_ToProto(mapCtx, in.AzureSynapseAnalyticsConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_AzureSynapseAnalyticsConnectionProperties{AzureSynapseAnalyticsConnectionProperties: oneof}
+	}
+	if oneof := GoldengatePostgresqlConnectionProperties_ToProto(mapCtx, in.PostgresqlConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_PostgresqlConnectionProperties{PostgresqlConnectionProperties: oneof}
+	}
+	if oneof := GoldengateMicrosoftSqlserverConnectionProperties_ToProto(mapCtx, in.MicrosoftSqlserverConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_MicrosoftSqlserverConnectionProperties{MicrosoftSqlserverConnectionProperties: oneof}
+	}
+	if oneof := GoldengateAmazonS3ConnectionProperties_ToProto(mapCtx, in.AmazonS3ConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_AmazonS3ConnectionProperties{AmazonS3ConnectionProperties: oneof}
+	}
+	if oneof := GoldengateHdfsConnectionProperties_ToProto(mapCtx, in.HdfsConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_HdfsConnectionProperties{HdfsConnectionProperties: oneof}
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_ToProto(mapCtx, in.JavaMessageServiceConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_JavaMessageServiceConnectionProperties{JavaMessageServiceConnectionProperties: oneof}
+	}
+	if oneof := GoldengateMongodbConnectionProperties_ToProto(mapCtx, in.MongodbConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_MongodbConnectionProperties{MongodbConnectionProperties: oneof}
+	}
+	if oneof := GoldengateOracleNosqlConnectionProperties_ToProto(mapCtx, in.OracleNosqlConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_OracleNosqlConnectionProperties{OracleNosqlConnectionProperties: oneof}
+	}
+	if oneof := GoldengateSnowflakeConnectionProperties_ToProto(mapCtx, in.SnowflakeConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_SnowflakeConnectionProperties{SnowflakeConnectionProperties: oneof}
+	}
+	if oneof := GoldengateAmazonRedshiftConnectionProperties_ToProto(mapCtx, in.AmazonRedshiftConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_AmazonRedshiftConnectionProperties{AmazonRedshiftConnectionProperties: oneof}
+	}
+	if oneof := GoldengateElasticsearchConnectionProperties_ToProto(mapCtx, in.ElasticsearchConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_ElasticsearchConnectionProperties{ElasticsearchConnectionProperties: oneof}
+	}
+	if oneof := GoldengateAmazonKinesisConnectionProperties_ToProto(mapCtx, in.AmazonKinesisConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_AmazonKinesisConnectionProperties{AmazonKinesisConnectionProperties: oneof}
+	}
+	if oneof := GoldengateDb2ConnectionProperties_ToProto(mapCtx, in.Db2ConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_Db2ConnectionProperties{Db2ConnectionProperties: oneof}
+	}
+	if oneof := GoldengateRedisConnectionProperties_ToProto(mapCtx, in.RedisConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_RedisConnectionProperties{RedisConnectionProperties: oneof}
+	}
+	if oneof := GoldengateDatabricksConnectionProperties_ToProto(mapCtx, in.DatabricksConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_DatabricksConnectionProperties{DatabricksConnectionProperties: oneof}
+	}
+	if oneof := GoldengateGooglePubsubConnectionProperties_ToProto(mapCtx, in.GooglePubsubConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_GooglePubsubConnectionProperties{GooglePubsubConnectionProperties: oneof}
+	}
+	if oneof := GoldengateMicrosoftFabricConnectionProperties_ToProto(mapCtx, in.MicrosoftFabricConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_MicrosoftFabricConnectionProperties{MicrosoftFabricConnectionProperties: oneof}
+	}
+	if oneof := GoldengateOracleAiDataPlatformConnectionProperties_ToProto(mapCtx, in.OracleAiDataPlatformConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_OracleAiDataPlatformConnectionProperties{OracleAiDataPlatformConnectionProperties: oneof}
+	}
+	if oneof := GoldengateIcebergConnectionProperties_ToProto(mapCtx, in.IcebergConnectionProperties); oneof != nil {
+		out.ConnectionDetails = &pb.GoldengateConnectionProperties_IcebergConnectionProperties{IcebergConnectionProperties: oneof}
+	}
+	out.ConnectionType = direct.Enum_ToProto[pb.GoldengateConnectionProperties_GoldengateConnectionType](mapCtx, in.ConnectionType)
+	// MISSING: Ocid
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: LifecycleState
+	// MISSING: LifecycleDetails
+	// MISSING: UpdateTime
+	out.RoutingMethod = direct.Enum_ToProto[pb.GoldengateConnectionProperties_GoldengateConnectionRoutingMethod](mapCtx, in.RoutingMethod)
+	// MISSING: IngressIPAddresses
+	return out
+}
+func GoldengateConnectionPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionProperties) *krm.GoldengateConnectionPropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateConnectionPropertiesObservedState{}
+	// MISSING: OracleConnectionProperties
+	// MISSING: GoldengateConnectionProperties
+	// MISSING: GenericConnectionProperties
+	// MISSING: GoogleCloudStorageConnectionProperties
+	// MISSING: GoogleBigQueryConnectionProperties
+	// MISSING: MysqlConnectionProperties
+	// MISSING: KafkaConnectionProperties
+	// MISSING: KafkaSchemaRegistryConnectionProperties
+	// MISSING: OciObjectStorageConnectionProperties
+	// MISSING: AzureDataLakeStorageConnectionProperties
+	// MISSING: AzureSynapseAnalyticsConnectionProperties
+	// MISSING: PostgresqlConnectionProperties
+	// MISSING: MicrosoftSqlserverConnectionProperties
+	// MISSING: AmazonS3ConnectionProperties
+	// MISSING: HdfsConnectionProperties
+	// MISSING: JavaMessageServiceConnectionProperties
+	// MISSING: MongodbConnectionProperties
+	// MISSING: OracleNosqlConnectionProperties
+	// MISSING: SnowflakeConnectionProperties
+	// MISSING: AmazonRedshiftConnectionProperties
+	// MISSING: ElasticsearchConnectionProperties
+	// MISSING: AmazonKinesisConnectionProperties
+	// MISSING: Db2ConnectionProperties
+	// MISSING: RedisConnectionProperties
+	// MISSING: DatabricksConnectionProperties
+	// MISSING: GooglePubsubConnectionProperties
+	// MISSING: MicrosoftFabricConnectionProperties
+	// MISSING: OracleAiDataPlatformConnectionProperties
+	// MISSING: IcebergConnectionProperties
+	// MISSING: ConnectionType
+	out.Ocid = direct.LazyPtr(in.GetOcid())
+	// MISSING: DisplayName
+	// MISSING: Description
+	out.LifecycleState = direct.Enum_FromProto(mapCtx, in.GetLifecycleState())
+	out.LifecycleDetails = direct.LazyPtr(in.GetLifecycleDetails())
+	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
+	// MISSING: RoutingMethod
+	out.IngressIPAddresses = in.IngressIpAddresses
+	return out
+}
+func GoldengateConnectionPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateConnectionPropertiesObservedState) *pb.GoldengateConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnectionProperties{}
+	// MISSING: OracleConnectionProperties
+	// MISSING: GoldengateConnectionProperties
+	// MISSING: GenericConnectionProperties
+	// MISSING: GoogleCloudStorageConnectionProperties
+	// MISSING: GoogleBigQueryConnectionProperties
+	// MISSING: MysqlConnectionProperties
+	// MISSING: KafkaConnectionProperties
+	// MISSING: KafkaSchemaRegistryConnectionProperties
+	// MISSING: OciObjectStorageConnectionProperties
+	// MISSING: AzureDataLakeStorageConnectionProperties
+	// MISSING: AzureSynapseAnalyticsConnectionProperties
+	// MISSING: PostgresqlConnectionProperties
+	// MISSING: MicrosoftSqlserverConnectionProperties
+	// MISSING: AmazonS3ConnectionProperties
+	// MISSING: HdfsConnectionProperties
+	// MISSING: JavaMessageServiceConnectionProperties
+	// MISSING: MongodbConnectionProperties
+	// MISSING: OracleNosqlConnectionProperties
+	// MISSING: SnowflakeConnectionProperties
+	// MISSING: AmazonRedshiftConnectionProperties
+	// MISSING: ElasticsearchConnectionProperties
+	// MISSING: AmazonKinesisConnectionProperties
+	// MISSING: Db2ConnectionProperties
+	// MISSING: RedisConnectionProperties
+	// MISSING: DatabricksConnectionProperties
+	// MISSING: GooglePubsubConnectionProperties
+	// MISSING: MicrosoftFabricConnectionProperties
+	// MISSING: OracleAiDataPlatformConnectionProperties
+	// MISSING: IcebergConnectionProperties
+	// MISSING: ConnectionType
+	out.Ocid = direct.ValueOf(in.Ocid)
+	// MISSING: DisplayName
+	// MISSING: Description
+	out.LifecycleState = direct.Enum_ToProto[pb.GoldengateConnectionProperties_GoldengateConnectionLifecycleState](mapCtx, in.LifecycleState)
+	out.LifecycleDetails = direct.ValueOf(in.LifecycleDetails)
+	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
+	// MISSING: RoutingMethod
+	out.IngressIpAddresses = in.IngressIPAddresses
+	return out
+}
+func GoldengateDatabricksConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDatabricksConnectionProperties) *krm.GoldengateDatabricksConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateDatabricksConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.ClientSecret = direct.LazyPtr(in.GetClientSecret())
+	out.StorageCredential = direct.LazyPtr(in.GetStorageCredential())
+	return out
+}
+func GoldengateDatabricksConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDatabricksConnectionProperties) *pb.GoldengateDatabricksConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDatabricksConnectionProperties{}
+	if oneof := GoldengateDatabricksConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateDatabricksConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateDatabricksConnectionProperties_DatabricksAuthenticationType](mapCtx, in.AuthenticationType)
+	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.ClientSecret = direct.ValueOf(in.ClientSecret)
+	out.StorageCredential = direct.ValueOf(in.StorageCredential)
+	return out
+}
+func GoldengateDatabricksConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDatabricksConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateDatabricksConnectionProperties_Password{Password: *in}
+}
+func GoldengateDatabricksConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDatabricksConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateDatabricksConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateDb2ConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDb2ConnectionProperties) *krm.GoldengateDb2ConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateDb2ConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Host = direct.LazyPtr(in.GetHost())
+	out.Port = direct.LazyPtr(in.GetPort())
+	out.Database = direct.LazyPtr(in.GetDatabase())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
+	out.SSLClientKeystoredbFile = direct.LazyPtr(in.GetSslClientKeystoredbFile())
+	out.SSLClientKeystashFile = direct.LazyPtr(in.GetSslClientKeystashFile())
+	out.SSLServerCertificateFile = direct.LazyPtr(in.GetSslServerCertificateFile())
+	return out
+}
+func GoldengateDb2ConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateDb2ConnectionProperties) *pb.GoldengateDb2ConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateDb2ConnectionProperties{}
+	if oneof := GoldengateDb2ConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateDb2ConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Host = direct.ValueOf(in.Host)
+	out.Port = direct.ValueOf(in.Port)
+	out.Database = direct.ValueOf(in.Database)
+	out.Username = direct.ValueOf(in.Username)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateDb2ConnectionProperties_Db2SecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
+	out.SslClientKeystoredbFile = direct.ValueOf(in.SSLClientKeystoredbFile)
+	out.SslClientKeystashFile = direct.ValueOf(in.SSLClientKeystashFile)
+	out.SslServerCertificateFile = direct.ValueOf(in.SSLServerCertificateFile)
+	return out
+}
+func GoldengateDb2ConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDb2ConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateDb2ConnectionProperties_Password{Password: *in}
+}
+func GoldengateDb2ConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateDb2ConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateDb2ConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
 }
 func GoldengateDeploymentLockObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeploymentLock) *krm.GoldengateDeploymentLockObservedState {
 	if in == nil {
@@ -1435,6 +1999,168 @@ func GoldengateDeploymentPropertiesObservedState_ToProto(mapCtx *direct.MapConte
 	out.Placements = direct.Slice_ToProto(mapCtx, in.Placements, GoldengatePlacementObservedState_ToProto)
 	return out
 }
+func GoldengateElasticsearchConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateElasticsearchConnectionProperties) *krm.GoldengateElasticsearchConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateElasticsearchConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Servers = direct.LazyPtr(in.GetServers())
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.Fingerprint = direct.LazyPtr(in.GetFingerprint())
+	return out
+}
+func GoldengateElasticsearchConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateElasticsearchConnectionProperties) *pb.GoldengateElasticsearchConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateElasticsearchConnectionProperties{}
+	if oneof := GoldengateElasticsearchConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateElasticsearchConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Servers = direct.ValueOf(in.Servers)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateElasticsearchConnectionProperties_ElasticsearchSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateElasticsearchConnectionProperties_ElasticsearchAuthenticationType](mapCtx, in.AuthenticationType)
+	out.Username = direct.ValueOf(in.Username)
+	out.Fingerprint = direct.ValueOf(in.Fingerprint)
+	return out
+}
+func GoldengateElasticsearchConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateElasticsearchConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateElasticsearchConnectionProperties_Password{Password: *in}
+}
+func GoldengateElasticsearchConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateElasticsearchConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateElasticsearchConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateGenericConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGenericConnectionProperties) *krm.GoldengateGenericConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateGenericConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Host = direct.LazyPtr(in.GetHost())
+	return out
+}
+func GoldengateGenericConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGenericConnectionProperties) *pb.GoldengateGenericConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateGenericConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Host = direct.ValueOf(in.Host)
+	return out
+}
+func GoldengateGoldengateConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGoldengateConnectionProperties) *krm.GoldengateGoldengateConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateGoldengateConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.GoldengateDeploymentID = direct.LazyPtr(in.GetGoldengateDeploymentId())
+	out.Host = direct.LazyPtr(in.GetHost())
+	out.Port = direct.LazyPtr(in.GetPort())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	return out
+}
+func GoldengateGoldengateConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGoldengateConnectionProperties) *pb.GoldengateGoldengateConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateGoldengateConnectionProperties{}
+	if oneof := GoldengateGoldengateConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateGoldengateConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.GoldengateDeploymentId = direct.ValueOf(in.GoldengateDeploymentID)
+	out.Host = direct.ValueOf(in.Host)
+	out.Port = direct.ValueOf(in.Port)
+	out.Username = direct.ValueOf(in.Username)
+	return out
+}
+func GoldengateGoldengateConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateGoldengateConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateGoldengateConnectionProperties_Password{Password: *in}
+}
+func GoldengateGoldengateConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateGoldengateConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateGoldengateConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateGoogleBigQueryConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGoogleBigQueryConnectionProperties) *krm.GoldengateGoogleBigQueryConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateGoogleBigQueryConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
+	return out
+}
+func GoldengateGoogleBigQueryConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGoogleBigQueryConnectionProperties) *pb.GoldengateGoogleBigQueryConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateGoogleBigQueryConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
+	return out
+}
+func GoldengateGoogleCloudStorageConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGoogleCloudStorageConnectionProperties) *krm.GoldengateGoogleCloudStorageConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateGoogleCloudStorageConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
+	return out
+}
+func GoldengateGoogleCloudStorageConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGoogleCloudStorageConnectionProperties) *pb.GoldengateGoogleCloudStorageConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateGoogleCloudStorageConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
+	return out
+}
+func GoldengateGooglePubsubConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGooglePubsubConnectionProperties) *krm.GoldengateGooglePubsubConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateGooglePubsubConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
+	return out
+}
+func GoldengateGooglePubsubConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateGooglePubsubConnectionProperties) *pb.GoldengateGooglePubsubConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateGooglePubsubConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
+	return out
+}
 func GoldengateGroupToRolesMappingObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateGroupToRolesMapping) *krm.GoldengateGroupToRolesMappingObservedState {
 	if in == nil {
 		return nil
@@ -1456,6 +2182,388 @@ func GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx *direct.MapContex
 	out.OperatorGroupId = direct.ValueOf(in.OperatorGroupID)
 	out.UserGroupId = direct.ValueOf(in.UserGroupID)
 	return out
+}
+func GoldengateHdfsConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateHdfsConnectionProperties) *krm.GoldengateHdfsConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateHdfsConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.CoreSiteXml = direct.LazyPtr(in.GetCoreSiteXml())
+	return out
+}
+func GoldengateHdfsConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateHdfsConnectionProperties) *pb.GoldengateHdfsConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateHdfsConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.CoreSiteXml = direct.ValueOf(in.CoreSiteXml)
+	return out
+}
+func GoldengateIcebergConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateIcebergConnectionProperties) *krm.GoldengateIcebergConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateIcebergConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Catalog = IcebergCatalog_FromProto(mapCtx, in.GetCatalog())
+	out.Storage = IcebergStorage_FromProto(mapCtx, in.GetStorage())
+	return out
+}
+func GoldengateIcebergConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateIcebergConnectionProperties) *pb.GoldengateIcebergConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateIcebergConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Catalog = IcebergCatalog_ToProto(mapCtx, in.Catalog)
+	out.Storage = IcebergStorage_ToProto(mapCtx, in.Storage)
+	return out
+}
+func GoldengateJavaMessageServiceConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateJavaMessageServiceConnectionProperties) *krm.GoldengateJavaMessageServiceConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateJavaMessageServiceConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
+	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
+	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
+	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
+	out.SSLKeyPassword = direct.LazyPtr(in.GetSslKeyPassword())
+	out.SSLKeyPasswordSecretVersion = direct.LazyPtr(in.GetSslKeyPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.UseJndi = direct.LazyPtr(in.GetUseJndi())
+	out.JndiConnectionFactory = direct.LazyPtr(in.GetJndiConnectionFactory())
+	out.JndiProviderURL = direct.LazyPtr(in.GetJndiProviderUrl())
+	out.JndiInitialContextFactory = direct.LazyPtr(in.GetJndiInitialContextFactory())
+	out.JndiSecurityPrincipal = direct.LazyPtr(in.GetJndiSecurityPrincipal())
+	out.JndiSecurityCredentialsSecret = direct.LazyPtr(in.GetJndiSecurityCredentialsSecret())
+	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
+	out.ConnectionFactory = direct.LazyPtr(in.GetConnectionFactory())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
+	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
+	return out
+}
+func GoldengateJavaMessageServiceConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateJavaMessageServiceConnectionProperties) *pb.GoldengateJavaMessageServiceConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateJavaMessageServiceConnectionProperties{}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword_ToProto(mapCtx, in.SSLKeyPassword); oneof != nil {
+		out.SslKeyPasswordOptions = oneof
+	}
+	if oneof := GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx, in.SSLKeyPasswordSecretVersion); oneof != nil {
+		out.SslKeyPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.UseJndi = direct.ValueOf(in.UseJndi)
+	out.JndiConnectionFactory = direct.ValueOf(in.JndiConnectionFactory)
+	out.JndiProviderUrl = direct.ValueOf(in.JndiProviderURL)
+	out.JndiInitialContextFactory = direct.ValueOf(in.JndiInitialContextFactory)
+	out.JndiSecurityPrincipal = direct.ValueOf(in.JndiSecurityPrincipal)
+	out.JndiSecurityCredentialsSecret = direct.ValueOf(in.JndiSecurityCredentialsSecret)
+	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
+	out.ConnectionFactory = direct.ValueOf(in.ConnectionFactory)
+	out.Username = direct.ValueOf(in.Username)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateJavaMessageServiceConnectionProperties_JmsSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateJavaMessageServiceConnectionProperties_JmsAuthenticationType](mapCtx, in.AuthenticationType)
+	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
+	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
+	return out
+}
+func GoldengateJavaMessageServiceConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_Password{Password: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPassword{SslKeyPassword: *in}
+}
+func GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateJavaMessageServiceConnectionProperties_SslKeyPasswordSecretVersion{SslKeyPasswordSecretVersion: *in}
+}
+func GoldengateKafkaConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateKafkaConnectionProperties) *krm.GoldengateKafkaConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateKafkaConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
+	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
+	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
+	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
+	out.SSLKeyPassword = direct.LazyPtr(in.GetSslKeyPassword())
+	out.SSLKeyPasswordSecretVersion = direct.LazyPtr(in.GetSslKeyPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.StreamPoolID = direct.LazyPtr(in.GetStreamPoolId())
+	out.ClusterID = direct.LazyPtr(in.GetClusterId())
+	out.BootstrapServers = direct.Slice_FromProto(mapCtx, in.BootstrapServers, KafkaBootstrapServer_FromProto)
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
+	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
+	out.ConsumerPropertiesFile = direct.LazyPtr(in.GetConsumerPropertiesFile())
+	out.ProducerPropertiesFile = direct.LazyPtr(in.GetProducerPropertiesFile())
+	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
+	return out
+}
+func GoldengateKafkaConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateKafkaConnectionProperties) *pb.GoldengateKafkaConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateKafkaConnectionProperties{}
+	if oneof := GoldengateKafkaConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_SslKeyPassword_ToProto(mapCtx, in.SSLKeyPassword); oneof != nil {
+		out.SslKeyPasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx, in.SSLKeyPasswordSecretVersion); oneof != nil {
+		out.SslKeyPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.StreamPoolId = direct.ValueOf(in.StreamPoolID)
+	out.ClusterId = direct.ValueOf(in.ClusterID)
+	out.BootstrapServers = direct.Slice_ToProto(mapCtx, in.BootstrapServers, KafkaBootstrapServer_ToProto)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateKafkaConnectionProperties_KafkaSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.Username = direct.ValueOf(in.Username)
+	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
+	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
+	out.ConsumerPropertiesFile = direct.ValueOf(in.ConsumerPropertiesFile)
+	out.ProducerPropertiesFile = direct.ValueOf(in.ProducerPropertiesFile)
+	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
+	return out
+}
+func GoldengateKafkaConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_Password{Password: *in}
+}
+func GoldengateKafkaConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateKafkaConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_TrustStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
+}
+func GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
+}
+func GoldengateKafkaConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_KeyStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
+}
+func GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
+}
+func GoldengateKafkaConnectionProperties_SslKeyPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_SslKeyPassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_SslKeyPassword{SslKeyPassword: *in}
+}
+func GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaConnectionProperties_SslKeyPasswordSecretVersion{SslKeyPasswordSecretVersion: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateKafkaSchemaRegistryConnectionProperties) *krm.GoldengateKafkaSchemaRegistryConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateKafkaSchemaRegistryConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
+	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
+	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
+	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
+	out.SSLKeyPassword = direct.LazyPtr(in.GetSslKeyPassword())
+	out.SSLKeyPasswordSecretVersion = direct.LazyPtr(in.GetSslKeyPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.URL = direct.LazyPtr(in.GetUrl())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
+	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
+	return out
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateKafkaSchemaRegistryConnectionProperties) *pb.GoldengateKafkaSchemaRegistryConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateKafkaSchemaRegistryConnectionProperties{}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword_ToProto(mapCtx, in.SSLKeyPassword); oneof != nil {
+		out.SslKeyPasswordOptions = oneof
+	}
+	if oneof := GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx, in.SSLKeyPasswordSecretVersion); oneof != nil {
+		out.SslKeyPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Url = direct.ValueOf(in.URL)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateKafkaSchemaRegistryConnectionProperties_AuthenticationType](mapCtx, in.AuthenticationType)
+	out.Username = direct.ValueOf(in.Username)
+	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
+	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
+	return out
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_Password{Password: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPassword{SslKeyPassword: *in}
+}
+func GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateKafkaSchemaRegistryConnectionProperties_SslKeyPasswordSecretVersion{SslKeyPasswordSecretVersion: *in}
 }
 func GoldengateMaintenanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMaintenanceConfig) *krm.GoldengateMaintenanceConfig {
 	if in == nil {
@@ -1497,6 +2605,240 @@ func GoldengateMaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.Gold
 	out := &pb.GoldengateMaintenanceWindow{}
 	out.Day = direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in.Day)
 	out.StartHour = direct.ValueOf(in.StartHour)
+	return out
+}
+func GoldengateMicrosoftFabricConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMicrosoftFabricConnectionProperties) *krm.GoldengateMicrosoftFabricConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateMicrosoftFabricConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.TenantID = direct.LazyPtr(in.GetTenantId())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.ClientSecret = direct.LazyPtr(in.GetClientSecret())
+	out.Endpoint = direct.LazyPtr(in.GetEndpoint())
+	return out
+}
+func GoldengateMicrosoftFabricConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMicrosoftFabricConnectionProperties) *pb.GoldengateMicrosoftFabricConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateMicrosoftFabricConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.TenantId = direct.ValueOf(in.TenantID)
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.ClientSecret = direct.ValueOf(in.ClientSecret)
+	out.Endpoint = direct.ValueOf(in.Endpoint)
+	return out
+}
+func GoldengateMicrosoftSqlserverConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMicrosoftSqlserverConnectionProperties) *krm.GoldengateMicrosoftSqlserverConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateMicrosoftSqlserverConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Database = direct.LazyPtr(in.GetDatabase())
+	out.Host = direct.LazyPtr(in.GetHost())
+	out.Port = direct.LazyPtr(in.GetPort())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.SSLCAFile = direct.LazyPtr(in.GetSslCaFile())
+	out.ServerCertificateValidationRequired = direct.LazyPtr(in.GetServerCertificateValidationRequired())
+	return out
+}
+func GoldengateMicrosoftSqlserverConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMicrosoftSqlserverConnectionProperties) *pb.GoldengateMicrosoftSqlserverConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateMicrosoftSqlserverConnectionProperties{}
+	if oneof := GoldengateMicrosoftSqlserverConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Database = direct.ValueOf(in.Database)
+	out.Host = direct.ValueOf(in.Host)
+	out.Port = direct.ValueOf(in.Port)
+	out.Username = direct.ValueOf(in.Username)
+	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateMicrosoftSqlserverConnectionProperties_MicrosoftSqlserverSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.SslCaFile = direct.ValueOf(in.SSLCAFile)
+	out.ServerCertificateValidationRequired = direct.ValueOf(in.ServerCertificateValidationRequired)
+	return out
+}
+func GoldengateMicrosoftSqlserverConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMicrosoftSqlserverConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMicrosoftSqlserverConnectionProperties_Password{Password: *in}
+}
+func GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMicrosoftSqlserverConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateMongodbConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMongodbConnectionProperties) *krm.GoldengateMongodbConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateMongodbConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TLSCertificateKeyFilePassword = direct.LazyPtr(in.GetTlsCertificateKeyFilePassword())
+	out.TLSCertificateKeyFilePasswordSecretVersion = direct.LazyPtr(in.GetTlsCertificateKeyFilePasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.DatabaseID = direct.LazyPtr(in.GetDatabaseId())
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.TLSCAFile = direct.LazyPtr(in.GetTlsCaFile())
+	out.TLSCertificateKeyFile = direct.LazyPtr(in.GetTlsCertificateKeyFile())
+	return out
+}
+func GoldengateMongodbConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMongodbConnectionProperties) *pb.GoldengateMongodbConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateMongodbConnectionProperties{}
+	if oneof := GoldengateMongodbConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateMongodbConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword_ToProto(mapCtx, in.TLSCertificateKeyFilePassword); oneof != nil {
+		out.TlsCertificateKeyFilePasswordOptions = oneof
+	}
+	if oneof := GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion_ToProto(mapCtx, in.TLSCertificateKeyFilePasswordSecretVersion); oneof != nil {
+		out.TlsCertificateKeyFilePasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ConnectionString = direct.ValueOf(in.ConnectionString)
+	out.Username = direct.ValueOf(in.Username)
+	out.DatabaseId = direct.ValueOf(in.DatabaseID)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateMongodbConnectionProperties_MongodbSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.TlsCaFile = direct.ValueOf(in.TLSCAFile)
+	out.TlsCertificateKeyFile = direct.ValueOf(in.TLSCertificateKeyFile)
+	return out
+}
+func GoldengateMongodbConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMongodbConnectionProperties_Password{Password: *in}
+}
+func GoldengateMongodbConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMongodbConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePassword{TlsCertificateKeyFilePassword: *in}
+}
+func GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMongodbConnectionProperties_TlsCertificateKeyFilePasswordSecretVersion{TlsCertificateKeyFilePasswordSecretVersion: *in}
+}
+func GoldengateMysqlConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateMysqlConnectionProperties) *krm.GoldengateMysqlConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateMysqlConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.Host = direct.LazyPtr(in.GetHost())
+	out.Port = direct.LazyPtr(in.GetPort())
+	out.Database = direct.LazyPtr(in.GetDatabase())
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.SSLMode = direct.Enum_FromProto(mapCtx, in.GetSslMode())
+	out.SSLCAFile = direct.LazyPtr(in.GetSslCaFile())
+	out.SSLCrlFile = direct.LazyPtr(in.GetSslCrlFile())
+	out.SSLCertFile = direct.LazyPtr(in.GetSslCertFile())
+	out.SSLKeyFile = direct.LazyPtr(in.GetSslKeyFile())
+	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
+	out.DbSystemID = direct.LazyPtr(in.GetDbSystemId())
+	return out
+}
+func GoldengateMysqlConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateMysqlConnectionProperties) *pb.GoldengateMysqlConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateMysqlConnectionProperties{}
+	if oneof := GoldengateMysqlConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateMysqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Username = direct.ValueOf(in.Username)
+	out.Host = direct.ValueOf(in.Host)
+	out.Port = direct.ValueOf(in.Port)
+	out.Database = direct.ValueOf(in.Database)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateMysqlConnectionProperties_MysqlSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.SslMode = direct.Enum_ToProto[pb.GoldengateMysqlConnectionProperties_SSLMode](mapCtx, in.SSLMode)
+	out.SslCaFile = direct.ValueOf(in.SSLCAFile)
+	out.SslCrlFile = direct.ValueOf(in.SSLCrlFile)
+	out.SslCertFile = direct.ValueOf(in.SSLCertFile)
+	out.SslKeyFile = direct.ValueOf(in.SSLKeyFile)
+	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
+	out.DbSystemId = direct.ValueOf(in.DbSystemID)
+	return out
+}
+func GoldengateMysqlConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMysqlConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMysqlConnectionProperties_Password{Password: *in}
+}
+func GoldengateMysqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateMysqlConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateMysqlConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateOciObjectStorageConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOciObjectStorageConnectionProperties) *krm.GoldengateOciObjectStorageConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateOciObjectStorageConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.TenancyID = direct.LazyPtr(in.GetTenancyId())
+	out.Region = direct.LazyPtr(in.GetRegion())
+	out.UserID = direct.LazyPtr(in.GetUserId())
+	out.PrivateKeyFile = direct.LazyPtr(in.GetPrivateKeyFile())
+	out.PrivateKeyPassphraseSecret = direct.LazyPtr(in.GetPrivateKeyPassphraseSecret())
+	out.PublicKeyFingerprint = direct.LazyPtr(in.GetPublicKeyFingerprint())
+	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
+	return out
+}
+func GoldengateOciObjectStorageConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOciObjectStorageConnectionProperties) *pb.GoldengateOciObjectStorageConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOciObjectStorageConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.TenancyId = direct.ValueOf(in.TenancyID)
+	out.Region = direct.ValueOf(in.Region)
+	out.UserId = direct.ValueOf(in.UserID)
+	out.PrivateKeyFile = direct.ValueOf(in.PrivateKeyFile)
+	out.PrivateKeyPassphraseSecret = direct.ValueOf(in.PrivateKeyPassphraseSecret)
+	out.PublicKeyFingerprint = direct.ValueOf(in.PublicKeyFingerprint)
+	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
 	return out
 }
 func GoldengateOggDeployment_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOggDeployment) *krm.GoldengateOggDeployment {
@@ -1583,6 +2925,116 @@ func GoldengateOggDeploymentObservedState_ToProto(mapCtx *direct.MapContext, in 
 	out.GroupRolesMapping = GoldengateGroupToRolesMappingObservedState_ToProto(mapCtx, in.GroupRolesMapping)
 	return out
 }
+func GoldengateOracleAiDataPlatformConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOracleAIDataPlatformConnectionProperties) *krm.GoldengateOracleAiDataPlatformConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateOracleAiDataPlatformConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
+	out.TenancyID = direct.LazyPtr(in.GetTenancyId())
+	out.Region = direct.LazyPtr(in.GetRegion())
+	out.UserID = direct.LazyPtr(in.GetUserId())
+	out.PrivateKeyFile = direct.LazyPtr(in.GetPrivateKeyFile())
+	out.PrivateKeyPassphraseSecret = direct.LazyPtr(in.GetPrivateKeyPassphraseSecret())
+	out.PublicKeyFingerprint = direct.LazyPtr(in.GetPublicKeyFingerprint())
+	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
+	return out
+}
+func GoldengateOracleAiDataPlatformConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOracleAiDataPlatformConnectionProperties) *pb.GoldengateOracleAIDataPlatformConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOracleAIDataPlatformConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
+	out.TenancyId = direct.ValueOf(in.TenancyID)
+	out.Region = direct.ValueOf(in.Region)
+	out.UserId = direct.ValueOf(in.UserID)
+	out.PrivateKeyFile = direct.ValueOf(in.PrivateKeyFile)
+	out.PrivateKeyPassphraseSecret = direct.ValueOf(in.PrivateKeyPassphraseSecret)
+	out.PublicKeyFingerprint = direct.ValueOf(in.PublicKeyFingerprint)
+	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
+	return out
+}
+func GoldengateOracleConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOracleConnectionProperties) *krm.GoldengateOracleConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateOracleConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.AuthenticationMode = direct.Enum_FromProto(mapCtx, in.GetAuthenticationMode())
+	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
+	out.SessionMode = direct.Enum_FromProto(mapCtx, in.GetSessionMode())
+	out.GcpOracleDatabaseID = direct.LazyPtr(in.GetGcpOracleDatabaseId())
+	out.WalletFile = direct.LazyPtr(in.GetWalletFile())
+	return out
+}
+func GoldengateOracleConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOracleConnectionProperties) *pb.GoldengateOracleConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOracleConnectionProperties{}
+	if oneof := GoldengateOracleConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateOracleConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Username = direct.ValueOf(in.Username)
+	out.AuthenticationMode = direct.Enum_ToProto[pb.GoldengateOracleConnectionProperties_OracleAuthenticationMode](mapCtx, in.AuthenticationMode)
+	out.ConnectionString = direct.ValueOf(in.ConnectionString)
+	out.SessionMode = direct.Enum_ToProto[pb.GoldengateOracleConnectionProperties_SessionMode](mapCtx, in.SessionMode)
+	out.GcpOracleDatabaseId = direct.ValueOf(in.GcpOracleDatabaseID)
+	out.WalletFile = direct.ValueOf(in.WalletFile)
+	return out
+}
+func GoldengateOracleConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOracleConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateOracleConnectionProperties_Password{Password: *in}
+}
+func GoldengateOracleConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateOracleConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateOracleConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateOracleNosqlConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateOracleNosqlConnectionProperties) *krm.GoldengateOracleNosqlConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateOracleNosqlConnectionProperties{}
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.TenancyID = direct.LazyPtr(in.GetTenancyId())
+	out.Region = direct.LazyPtr(in.GetRegion())
+	out.UserID = direct.LazyPtr(in.GetUserId())
+	out.PrivateKeyFile = direct.LazyPtr(in.GetPrivateKeyFile())
+	out.PrivateKeyPassphraseSecret = direct.LazyPtr(in.GetPrivateKeyPassphraseSecret())
+	out.PublicKeyFingerprint = direct.LazyPtr(in.GetPublicKeyFingerprint())
+	out.UseResourcePrincipal = direct.LazyPtr(in.GetUseResourcePrincipal())
+	return out
+}
+func GoldengateOracleNosqlConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOracleNosqlConnectionProperties) *pb.GoldengateOracleNosqlConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOracleNosqlConnectionProperties{}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.TenancyId = direct.ValueOf(in.TenancyID)
+	out.Region = direct.ValueOf(in.Region)
+	out.UserId = direct.ValueOf(in.UserID)
+	out.PrivateKeyFile = direct.ValueOf(in.PrivateKeyFile)
+	out.PrivateKeyPassphraseSecret = direct.ValueOf(in.PrivateKeyPassphraseSecret)
+	out.PublicKeyFingerprint = direct.ValueOf(in.PublicKeyFingerprint)
+	out.UseResourcePrincipal = direct.ValueOf(in.UseResourcePrincipal)
+	return out
+}
 func GoldengatePlacementObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengatePlacement) *krm.GoldengatePlacementObservedState {
 	if in == nil {
 		return nil
@@ -1599,6 +3051,282 @@ func GoldengatePlacementObservedState_ToProto(mapCtx *direct.MapContext, in *krm
 	out := &pb.GoldengatePlacement{}
 	out.AvailabilityDomain = direct.ValueOf(in.AvailabilityDomain)
 	out.FaultDomain = direct.ValueOf(in.FaultDomain)
+	return out
+}
+func GoldengatePostgresqlConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengatePostgresqlConnectionProperties) *krm.GoldengatePostgresqlConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengatePostgresqlConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Database = direct.LazyPtr(in.GetDatabase())
+	out.Host = direct.LazyPtr(in.GetHost())
+	out.Port = direct.LazyPtr(in.GetPort())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.AdditionalAttributes = direct.Slice_FromProto(mapCtx, in.AdditionalAttributes, NameValuePair_FromProto)
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.SSLMode = direct.Enum_FromProto(mapCtx, in.GetSslMode())
+	out.SSLCAFile = direct.LazyPtr(in.GetSslCaFile())
+	out.SSLCrlFile = direct.LazyPtr(in.GetSslCrlFile())
+	out.SSLCertFile = direct.LazyPtr(in.GetSslCertFile())
+	out.SSLKeyFile = direct.LazyPtr(in.GetSslKeyFile())
+	out.DbSystemID = direct.LazyPtr(in.GetDbSystemId())
+	return out
+}
+func GoldengatePostgresqlConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengatePostgresqlConnectionProperties) *pb.GoldengatePostgresqlConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengatePostgresqlConnectionProperties{}
+	if oneof := GoldengatePostgresqlConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengatePostgresqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Database = direct.ValueOf(in.Database)
+	out.Host = direct.ValueOf(in.Host)
+	out.Port = direct.ValueOf(in.Port)
+	out.Username = direct.ValueOf(in.Username)
+	out.AdditionalAttributes = direct.Slice_ToProto(mapCtx, in.AdditionalAttributes, NameValuePair_ToProto)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengatePostgresqlConnectionProperties_PostgresqlSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.SslMode = direct.Enum_ToProto[pb.GoldengatePostgresqlConnectionProperties_PostgresqlSslMode](mapCtx, in.SSLMode)
+	out.SslCaFile = direct.ValueOf(in.SSLCAFile)
+	out.SslCrlFile = direct.ValueOf(in.SSLCrlFile)
+	out.SslCertFile = direct.ValueOf(in.SSLCertFile)
+	out.SslKeyFile = direct.ValueOf(in.SSLKeyFile)
+	out.DbSystemId = direct.ValueOf(in.DbSystemID)
+	return out
+}
+func GoldengatePostgresqlConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengatePostgresqlConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengatePostgresqlConnectionProperties_Password{Password: *in}
+}
+func GoldengatePostgresqlConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengatePostgresqlConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengatePostgresqlConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateRedisConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateRedisConnectionProperties) *krm.GoldengateRedisConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateRedisConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TrustStorePassword = direct.LazyPtr(in.GetTrustStorePassword())
+	out.TrustStorePasswordSecretVersion = direct.LazyPtr(in.GetTrustStorePasswordSecretVersion())
+	out.KeyStorePassword = direct.LazyPtr(in.GetKeyStorePassword())
+	out.KeyStorePasswordSecretVersion = direct.LazyPtr(in.GetKeyStorePasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.Servers = direct.LazyPtr(in.GetServers())
+	out.SecurityProtocol = direct.Enum_FromProto(mapCtx, in.GetSecurityProtocol())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.RedisClusterID = direct.LazyPtr(in.GetRedisClusterId())
+	out.TrustStoreFile = direct.LazyPtr(in.GetTrustStoreFile())
+	out.KeyStoreFile = direct.LazyPtr(in.GetKeyStoreFile())
+	return out
+}
+func GoldengateRedisConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateRedisConnectionProperties) *pb.GoldengateRedisConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateRedisConnectionProperties{}
+	if oneof := GoldengateRedisConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateRedisConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateRedisConnectionProperties_TrustStorePassword_ToProto(mapCtx, in.TrustStorePassword); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx, in.TrustStorePasswordSecretVersion); oneof != nil {
+		out.TrustStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateRedisConnectionProperties_KeyStorePassword_ToProto(mapCtx, in.KeyStorePassword); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	if oneof := GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx, in.KeyStorePasswordSecretVersion); oneof != nil {
+		out.KeyStorePasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.Servers = direct.ValueOf(in.Servers)
+	out.SecurityProtocol = direct.Enum_ToProto[pb.GoldengateRedisConnectionProperties_RedisSecurityProtocol](mapCtx, in.SecurityProtocol)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateRedisConnectionProperties_RedisAuthenticationType](mapCtx, in.AuthenticationType)
+	out.Username = direct.ValueOf(in.Username)
+	out.RedisClusterId = direct.ValueOf(in.RedisClusterID)
+	out.TrustStoreFile = direct.ValueOf(in.TrustStoreFile)
+	out.KeyStoreFile = direct.ValueOf(in.KeyStoreFile)
+	return out
+}
+func GoldengateRedisConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateRedisConnectionProperties_Password{Password: *in}
+}
+func GoldengateRedisConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateRedisConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoldengateRedisConnectionProperties_TrustStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_TrustStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateRedisConnectionProperties_TrustStorePassword{TrustStorePassword: *in}
+}
+func GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateRedisConnectionProperties_TrustStorePasswordSecretVersion{TrustStorePasswordSecretVersion: *in}
+}
+func GoldengateRedisConnectionProperties_KeyStorePassword_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_KeyStorePassword {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateRedisConnectionProperties_KeyStorePassword{KeyStorePassword: *in}
+}
+func GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateRedisConnectionProperties_KeyStorePasswordSecretVersion{KeyStorePasswordSecretVersion: *in}
+}
+func GoldengateSnowflakeConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateSnowflakeConnectionProperties) *krm.GoldengateSnowflakeConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateSnowflakeConnectionProperties{}
+	out.Password = direct.LazyPtr(in.GetPassword())
+	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	out.TechnologyType = direct.LazyPtr(in.GetTechnologyType())
+	out.ConnectionURL = direct.LazyPtr(in.GetConnectionUrl())
+	out.AuthenticationType = direct.Enum_FromProto(mapCtx, in.GetAuthenticationType())
+	out.Username = direct.LazyPtr(in.GetUsername())
+	out.PrivateKeyFile = direct.LazyPtr(in.GetPrivateKeyFile())
+	out.PrivateKeyPassphraseSecret = direct.LazyPtr(in.GetPrivateKeyPassphraseSecret())
+	return out
+}
+func GoldengateSnowflakeConnectionProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateSnowflakeConnectionProperties) *pb.GoldengateSnowflakeConnectionProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateSnowflakeConnectionProperties{}
+	if oneof := GoldengateSnowflakeConnectionProperties_Password_ToProto(mapCtx, in.Password); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	if oneof := GoldengateSnowflakeConnectionProperties_PasswordSecretVersion_ToProto(mapCtx, in.PasswordSecretVersion); oneof != nil {
+		out.ConnectionPasswordOptions = oneof
+	}
+	out.TechnologyType = direct.ValueOf(in.TechnologyType)
+	out.ConnectionUrl = direct.ValueOf(in.ConnectionURL)
+	out.AuthenticationType = direct.Enum_ToProto[pb.GoldengateSnowflakeConnectionProperties_AuthenticationType](mapCtx, in.AuthenticationType)
+	out.Username = direct.ValueOf(in.Username)
+	out.PrivateKeyFile = direct.ValueOf(in.PrivateKeyFile)
+	out.PrivateKeyPassphraseSecret = direct.ValueOf(in.PrivateKeyPassphraseSecret)
+	return out
+}
+func GoldengateSnowflakeConnectionProperties_Password_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateSnowflakeConnectionProperties_Password {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateSnowflakeConnectionProperties_Password{Password: *in}
+}
+func GoldengateSnowflakeConnectionProperties_PasswordSecretVersion_ToProto(mapCtx *direct.MapContext, in *string) *pb.GoldengateSnowflakeConnectionProperties_PasswordSecretVersion {
+	if in == nil {
+		return nil
+	}
+	return &pb.GoldengateSnowflakeConnectionProperties_PasswordSecretVersion{PasswordSecretVersion: *in}
+}
+func GoogleCloudStorageIcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.GoogleCloudStorageIcebergStorage) *krm.GoogleCloudStorageIcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoogleCloudStorageIcebergStorage{}
+	out.Bucket = direct.LazyPtr(in.GetBucket())
+	out.ProjectID = direct.LazyPtr(in.GetProjectId())
+	out.ServiceAccountKeyFile = direct.LazyPtr(in.GetServiceAccountKeyFile())
+	return out
+}
+func GoogleCloudStorageIcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.GoogleCloudStorageIcebergStorage) *pb.GoogleCloudStorageIcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoogleCloudStorageIcebergStorage{}
+	out.Bucket = direct.ValueOf(in.Bucket)
+	out.ProjectId = direct.ValueOf(in.ProjectID)
+	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
+	return out
+}
+func IcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.IcebergCatalog) *krm.IcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &krm.IcebergCatalog{}
+	out.GlueIcebergCatalog = GlueIcebergCatalog_FromProto(mapCtx, in.GetGlueIcebergCatalog())
+	out.NessieIcebergCatalog = NessieIcebergCatalog_FromProto(mapCtx, in.GetNessieIcebergCatalog())
+	out.PolarisIcebergCatalog = PolarisIcebergCatalog_FromProto(mapCtx, in.GetPolarisIcebergCatalog())
+	out.RestIcebergCatalog = RestIcebergCatalog_FromProto(mapCtx, in.GetRestIcebergCatalog())
+	out.CatalogType = direct.Enum_FromProto(mapCtx, in.GetCatalogType())
+	return out
+}
+func IcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.IcebergCatalog) *pb.IcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &pb.IcebergCatalog{}
+	if oneof := GlueIcebergCatalog_ToProto(mapCtx, in.GlueIcebergCatalog); oneof != nil {
+		out.CatalogDetails = &pb.IcebergCatalog_GlueIcebergCatalog{GlueIcebergCatalog: oneof}
+	}
+	if oneof := NessieIcebergCatalog_ToProto(mapCtx, in.NessieIcebergCatalog); oneof != nil {
+		out.CatalogDetails = &pb.IcebergCatalog_NessieIcebergCatalog{NessieIcebergCatalog: oneof}
+	}
+	if oneof := PolarisIcebergCatalog_ToProto(mapCtx, in.PolarisIcebergCatalog); oneof != nil {
+		out.CatalogDetails = &pb.IcebergCatalog_PolarisIcebergCatalog{PolarisIcebergCatalog: oneof}
+	}
+	if oneof := RestIcebergCatalog_ToProto(mapCtx, in.RestIcebergCatalog); oneof != nil {
+		out.CatalogDetails = &pb.IcebergCatalog_RestIcebergCatalog{RestIcebergCatalog: oneof}
+	}
+	out.CatalogType = direct.Enum_ToProto[pb.IcebergCatalog_CatalogType](mapCtx, in.CatalogType)
+	return out
+}
+func IcebergStorage_FromProto(mapCtx *direct.MapContext, in *pb.IcebergStorage) *krm.IcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &krm.IcebergStorage{}
+	out.AmazonS3IcebergStorage = AmazonS3IcebergStorage_FromProto(mapCtx, in.GetAmazonS3IcebergStorage())
+	out.GoogleCloudStorageIcebergStorage = GoogleCloudStorageIcebergStorage_FromProto(mapCtx, in.GetGoogleCloudStorageIcebergStorage())
+	out.AzureDataLakeStorageIcebergStorage = AzureDataLakeStorageIcebergStorage_FromProto(mapCtx, in.GetAzureDataLakeStorageIcebergStorage())
+	out.StorageType = direct.Enum_FromProto(mapCtx, in.GetStorageType())
+	return out
+}
+func IcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm.IcebergStorage) *pb.IcebergStorage {
+	if in == nil {
+		return nil
+	}
+	out := &pb.IcebergStorage{}
+	if oneof := AmazonS3IcebergStorage_ToProto(mapCtx, in.AmazonS3IcebergStorage); oneof != nil {
+		out.StorageDetails = &pb.IcebergStorage_AmazonS3IcebergStorage{AmazonS3IcebergStorage: oneof}
+	}
+	if oneof := GoogleCloudStorageIcebergStorage_ToProto(mapCtx, in.GoogleCloudStorageIcebergStorage); oneof != nil {
+		out.StorageDetails = &pb.IcebergStorage_GoogleCloudStorageIcebergStorage{GoogleCloudStorageIcebergStorage: oneof}
+	}
+	if oneof := AzureDataLakeStorageIcebergStorage_ToProto(mapCtx, in.AzureDataLakeStorageIcebergStorage); oneof != nil {
+		out.StorageDetails = &pb.IcebergStorage_AzureDataLakeStorageIcebergStorage{AzureDataLakeStorageIcebergStorage: oneof}
+	}
+	out.StorageType = direct.Enum_ToProto[pb.IcebergStorage_StorageType](mapCtx, in.StorageType)
 	return out
 }
 func IdentityConnectorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.IdentityConnector) *krm.IdentityConnectorObservedState {
@@ -1641,6 +3369,26 @@ func IngressIPObservedState_ToProto(mapCtx *direct.MapContext, in *krm.IngressIP
 	out.IngressIpAddress = direct.ValueOf(in.IngressIPAddress)
 	return out
 }
+func KafkaBootstrapServer_FromProto(mapCtx *direct.MapContext, in *pb.KafkaBootstrapServer) *krm.KafkaBootstrapServer {
+	if in == nil {
+		return nil
+	}
+	out := &krm.KafkaBootstrapServer{}
+	out.Host = direct.LazyPtr(in.GetHost())
+	out.Port = direct.LazyPtr(in.GetPort())
+	out.PrivateIPAddress = direct.LazyPtr(in.GetPrivateIpAddress())
+	return out
+}
+func KafkaBootstrapServer_ToProto(mapCtx *direct.MapContext, in *krm.KafkaBootstrapServer) *pb.KafkaBootstrapServer {
+	if in == nil {
+		return nil
+	}
+	out := &pb.KafkaBootstrapServer{}
+	out.Host = direct.ValueOf(in.Host)
+	out.Port = direct.ValueOf(in.Port)
+	out.PrivateIpAddress = direct.ValueOf(in.PrivateIPAddress)
+	return out
+}
 func MaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.MaintenanceWindow) *krm.MaintenanceWindow {
 	if in == nil {
 		return nil
@@ -1671,6 +3419,42 @@ func MaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.MaintenanceWin
 	out.PatchingMode = direct.Enum_ToProto[pb.MaintenanceWindow_PatchingMode](mapCtx, in.PatchingMode)
 	out.CustomActionTimeoutMins = direct.ValueOf(in.CustomActionTimeoutMins)
 	out.IsCustomActionTimeoutEnabled = direct.ValueOf(in.IsCustomActionTimeoutEnabled)
+	return out
+}
+func NameValuePair_FromProto(mapCtx *direct.MapContext, in *pb.NameValuePair) *krm.NameValuePair {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NameValuePair{}
+	out.Key = direct.LazyPtr(in.GetKey())
+	out.Value = direct.LazyPtr(in.GetValue())
+	return out
+}
+func NameValuePair_ToProto(mapCtx *direct.MapContext, in *krm.NameValuePair) *pb.NameValuePair {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NameValuePair{}
+	out.Key = direct.ValueOf(in.Key)
+	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+func NessieIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.NessieIcebergCatalog) *krm.NessieIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &krm.NessieIcebergCatalog{}
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.Branch = direct.LazyPtr(in.GetBranch())
+	return out
+}
+func NessieIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.NessieIcebergCatalog) *pb.NessieIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NessieIcebergCatalog{}
+	out.Uri = direct.ValueOf(in.URI)
+	out.Branch = direct.ValueOf(in.Branch)
 	return out
 }
 func OracleDatabaseAutonomousDatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.AutonomousDatabase) *krm.OracleDatabaseAutonomousDatabaseObservedState {
@@ -1993,6 +3777,56 @@ func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext,
 	}
 	return out
 }
+func OracleDatabaseGoldengateConnectionObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnection) *krm.OracleDatabaseGoldengateConnectionObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseGoldengateConnectionObservedState{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionPropertiesObservedState_FromProto(mapCtx, in.GetProperties())
+	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.OciURL = direct.LazyPtr(in.GetOciUrl())
+	return out
+}
+func OracleDatabaseGoldengateConnectionObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateConnectionObservedState) *pb.GoldengateConnection {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnection{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionPropertiesObservedState_ToProto(mapCtx, in.Properties)
+	out.EntitlementId = direct.ValueOf(in.EntitlementID)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.OciUrl = direct.ValueOf(in.OciURL)
+	return out
+}
+func OracleDatabaseGoldengateConnectionSpec_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnection) *krm.OracleDatabaseGoldengateConnectionSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseGoldengateConnectionSpec{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionProperties_FromProto(mapCtx, in.GetProperties())
+	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
+	out.Labels = in.Labels
+	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
+	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
+	return out
+}
+func OracleDatabaseGoldengateConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateConnectionSpec) *pb.GoldengateConnection {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnection{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionProperties_ToProto(mapCtx, in.Properties)
+	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
+	out.Labels = in.Labels
+	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
+	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
+	return out
+}
 func OracleDatabaseGoldengateDeploymentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateDeployment) *krm.OracleDatabaseGoldengateDeploymentObservedState {
 	if in == nil {
 		return nil
@@ -2147,6 +3981,48 @@ func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceC
 	}
 	out := &pb.PscInterfaceConfig{}
 	out.NetworkAttachment = direct.ValueOf(in.NetworkAttachment)
+	return out
+}
+func PolarisIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.PolarisIcebergCatalog) *krm.PolarisIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &krm.PolarisIcebergCatalog{}
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.PolarisCatalog = direct.LazyPtr(in.GetPolarisCatalog())
+	out.ClientID = direct.LazyPtr(in.GetClientId())
+	out.PrincipalRole = direct.LazyPtr(in.GetPrincipalRole())
+	out.ClientSecret = direct.LazyPtr(in.GetClientSecret())
+	return out
+}
+func PolarisIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.PolarisIcebergCatalog) *pb.PolarisIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PolarisIcebergCatalog{}
+	out.Uri = direct.ValueOf(in.URI)
+	out.PolarisCatalog = direct.ValueOf(in.PolarisCatalog)
+	out.ClientId = direct.ValueOf(in.ClientID)
+	out.PrincipalRole = direct.ValueOf(in.PrincipalRole)
+	out.ClientSecret = direct.ValueOf(in.ClientSecret)
+	return out
+}
+func RestIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.RestIcebergCatalog) *krm.RestIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &krm.RestIcebergCatalog{}
+	out.URI = direct.LazyPtr(in.GetUri())
+	out.Properties = direct.LazyPtr(in.GetProperties())
+	return out
+}
+func RestIcebergCatalog_ToProto(mapCtx *direct.MapContext, in *krm.RestIcebergCatalog) *pb.RestIcebergCatalog {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RestIcebergCatalog{}
+	out.Uri = direct.ValueOf(in.URI)
+	out.Properties = direct.ValueOf(in.Properties)
 	return out
 }
 func ScheduledOperationDetailsObservedState_FromProto(mapCtx *direct.MapContext, in *pb.ScheduledOperationDetails) *krm.ScheduledOperationDetailsObservedState {

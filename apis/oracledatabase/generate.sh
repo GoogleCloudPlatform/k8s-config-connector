@@ -50,6 +50,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
+  --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone \
   --resource OracleDatabaseODBNetwork:OdbNetwork
@@ -61,6 +62,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
+  --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone \
   --resource OracleDatabaseODBNetwork:OdbNetwork
