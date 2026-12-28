@@ -49,6 +49,7 @@ func AutoscalingSettings_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Au
 	out.CoolDownPeriod = direct.StringDuration_FromProto(mapCtx, in.GetCoolDownPeriod())
 	return out
 }
+
 func AutoscalingSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.AutoscalingSettings) *pb.AutoscalingSettings {
 	if in == nil {
 		return nil
@@ -65,6 +66,7 @@ func AutoscalingSettings_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwa
 	out.CoolDownPeriod = direct.StringDuration_ToProto(mapCtx, in.CoolDownPeriod)
 	return out
 }
+
 func AutoscalingSettings_AutoscalingPolicy_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingSettings_AutoscalingPolicy) *krmvmwareenginev1alpha1.AutoscalingSettings_AutoscalingPolicy {
 	if in == nil {
 		return nil
@@ -78,6 +80,7 @@ func AutoscalingSettings_AutoscalingPolicy_v1alpha1_FromProto(mapCtx *direct.Map
 	out.StorageThresholds = AutoscalingSettings_Thresholds_v1alpha1_FromProto(mapCtx, in.GetStorageThresholds())
 	return out
 }
+
 func AutoscalingSettings_AutoscalingPolicy_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.AutoscalingSettings_AutoscalingPolicy) *pb.AutoscalingSettings_AutoscalingPolicy {
 	if in == nil {
 		return nil
@@ -91,6 +94,7 @@ func AutoscalingSettings_AutoscalingPolicy_v1alpha1_ToProto(mapCtx *direct.MapCo
 	out.StorageThresholds = AutoscalingSettings_Thresholds_v1alpha1_ToProto(mapCtx, in.StorageThresholds)
 	return out
 }
+
 func AutoscalingSettings_Thresholds_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingSettings_Thresholds) *krmvmwareenginev1alpha1.AutoscalingSettings_Thresholds {
 	if in == nil {
 		return nil
@@ -100,6 +104,7 @@ func AutoscalingSettings_Thresholds_v1alpha1_FromProto(mapCtx *direct.MapContext
 	out.ScaleIn = direct.LazyPtr(in.GetScaleIn())
 	return out
 }
+
 func AutoscalingSettings_Thresholds_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.AutoscalingSettings_Thresholds) *pb.AutoscalingSettings_Thresholds {
 	if in == nil {
 		return nil
@@ -109,6 +114,7 @@ func AutoscalingSettings_Thresholds_v1alpha1_ToProto(mapCtx *direct.MapContext, 
 	out.ScaleIn = direct.ValueOf(in.ScaleIn)
 	return out
 }
+
 func DNSForwarding_ForwardingRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding_ForwardingRule) *krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule {
 	if in == nil {
 		return nil
@@ -118,6 +124,7 @@ func DNSForwarding_ForwardingRule_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	out.NameServers = in.NameServers
 	return out
 }
+
 func DNSForwarding_ForwardingRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.DNSForwarding_ForwardingRule) *pb.DnsForwarding_ForwardingRule {
 	if in == nil {
 		return nil
@@ -127,6 +134,7 @@ func DNSForwarding_ForwardingRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	out.NameServers = in.NameServers
 	return out
 }
+
 func ExternalAccessRule_IPRange_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule_IpRange) *krmvmwareenginev1alpha1.ExternalAccessRule_IPRange {
 	if in == nil {
 		return nil
@@ -139,6 +147,7 @@ func ExternalAccessRule_IPRange_v1alpha1_FromProto(mapCtx *direct.MapContext, in
 	}
 	return out
 }
+
 func Hcx_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Hcx) *krmvmwareenginev1alpha1.Hcx {
 	if in == nil {
 		return nil
@@ -150,6 +159,7 @@ func Hcx_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Hcx) *krmvmwareeng
 	out.FQDN = direct.LazyPtr(in.GetFqdn())
 	return out
 }
+
 func Hcx_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.Hcx) *pb.Hcx {
 	if in == nil {
 		return nil
@@ -161,6 +171,7 @@ func Hcx_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1
 	out.Fqdn = direct.ValueOf(in.FQDN)
 	return out
 }
+
 func NetworkPolicy_NetworkService_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkPolicy_NetworkService) *krmvmwareenginev1alpha1.NetworkPolicy_NetworkService {
 	if in == nil {
 		return nil
@@ -170,6 +181,7 @@ func NetworkPolicy_NetworkService_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	// MISSING: State
 	return out
 }
+
 func NetworkPolicy_NetworkService_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.NetworkPolicy_NetworkService) *pb.NetworkPolicy_NetworkService {
 	if in == nil {
 		return nil
@@ -179,6 +191,7 @@ func NetworkPolicy_NetworkService_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	// MISSING: State
 	return out
 }
+
 func NetworkPolicy_NetworkServiceObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkPolicy_NetworkService) *krmvmwareenginev1alpha1.NetworkPolicy_NetworkServiceObservedState {
 	if in == nil {
 		return nil
@@ -188,6 +201,7 @@ func NetworkPolicy_NetworkServiceObservedState_v1alpha1_FromProto(mapCtx *direct
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	return out
 }
+
 func NetworkPolicy_NetworkServiceObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.NetworkPolicy_NetworkServiceObservedState) *pb.NetworkPolicy_NetworkService {
 	if in == nil {
 		return nil
@@ -197,6 +211,7 @@ func NetworkPolicy_NetworkServiceObservedState_v1alpha1_ToProto(mapCtx *direct.M
 	out.State = direct.Enum_ToProto[pb.NetworkPolicy_NetworkService_State](mapCtx, in.State)
 	return out
 }
+
 func NodeTypeConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NodeTypeConfig) *krmvmwareenginev1alpha1.NodeTypeConfig {
 	if in == nil {
 		return nil
@@ -206,6 +221,7 @@ func NodeTypeConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NodeTyp
 	out.CustomCoreCount = direct.LazyPtr(in.GetCustomCoreCount())
 	return out
 }
+
 func NodeTypeConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.NodeTypeConfig) *pb.NodeTypeConfig {
 	if in == nil {
 		return nil
@@ -215,6 +231,7 @@ func NodeTypeConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareeng
 	out.CustomCoreCount = direct.ValueOf(in.CustomCoreCount)
 	return out
 }
+
 func Nsx_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Nsx) *krmvmwareenginev1alpha1.Nsx {
 	if in == nil {
 		return nil
@@ -226,6 +243,7 @@ func Nsx_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Nsx) *krmvmwareeng
 	out.FQDN = direct.LazyPtr(in.GetFqdn())
 	return out
 }
+
 func Nsx_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.Nsx) *pb.Nsx {
 	if in == nil {
 		return nil
@@ -237,6 +255,7 @@ func Nsx_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1
 	out.Fqdn = direct.ValueOf(in.FQDN)
 	return out
 }
+
 func Principal_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Principal) *krmvmwareenginev1alpha1.Principal {
 	if in == nil {
 		return nil
@@ -246,6 +265,7 @@ func Principal_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Principal) *
 	out.ServiceAccount = direct.LazyPtr(in.GetServiceAccount())
 	return out
 }
+
 func Principal_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.Principal) *pb.Principal {
 	if in == nil {
 		return nil
@@ -259,18 +279,21 @@ func Principal_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1
 	}
 	return out
 }
+
 func Principal_User_ToProto(mapCtx *direct.MapContext, in *string) *pb.Principal_User {
 	if in == nil {
 		return nil
 	}
 	return &pb.Principal_User{User: *in}
 }
+
 func Principal_ServiceAccount_ToProto(mapCtx *direct.MapContext, in *string) *pb.Principal_ServiceAccount {
 	if in == nil {
 		return nil
 	}
 	return &pb.Principal_ServiceAccount{ServiceAccount: *in}
 }
+
 func StretchedClusterConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.StretchedClusterConfig) *krmvmwareenginev1alpha1.StretchedClusterConfig {
 	if in == nil {
 		return nil
@@ -280,6 +303,7 @@ func StretchedClusterConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.SecondaryLocation = direct.LazyPtr(in.GetSecondaryLocation())
 	return out
 }
+
 func StretchedClusterConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.StretchedClusterConfig) *pb.StretchedClusterConfig {
 	if in == nil {
 		return nil
@@ -289,6 +313,7 @@ func StretchedClusterConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmv
 	out.SecondaryLocation = direct.ValueOf(in.SecondaryLocation)
 	return out
 }
+
 func VMwareEngineClusterObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmvmwareenginev1alpha1.VMwareEngineClusterObservedState {
 	if in == nil {
 		return nil
@@ -302,6 +327,7 @@ func VMwareEngineClusterObservedState_v1alpha1_FromProto(mapCtx *direct.MapConte
 	out.Uid = direct.LazyPtr(in.GetUid())
 	return out
 }
+
 func VMwareEngineClusterObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineClusterObservedState) *pb.Cluster {
 	if in == nil {
 		return nil
@@ -315,6 +341,7 @@ func VMwareEngineClusterObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	out.Uid = direct.ValueOf(in.Uid)
 	return out
 }
+
 func VMwareEngineClusterSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *krmvmwareenginev1alpha1.VMwareEngineClusterSpec {
 	if in == nil {
 		return nil
@@ -333,6 +360,7 @@ func VMwareEngineClusterSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	out.StretchedClusterConfig = StretchedClusterConfig_v1alpha1_FromProto(mapCtx, in.GetStretchedClusterConfig())
 	return out
 }
+
 func VMwareEngineClusterSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineClusterSpec) *pb.Cluster {
 	if in == nil {
 		return nil
@@ -349,6 +377,7 @@ func VMwareEngineClusterSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	out.StretchedClusterConfig = StretchedClusterConfig_v1alpha1_ToProto(mapCtx, in.StretchedClusterConfig)
 	return out
 }
+
 func VMwareEngineDNSBindPermissionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsBindPermission) *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionObservedState {
 	if in == nil {
 		return nil
@@ -358,6 +387,7 @@ func VMwareEngineDNSBindPermissionObservedState_v1alpha1_FromProto(mapCtx *direc
 	out.Principals = direct.Slice_FromProto(mapCtx, in.Principals, Principal_v1alpha1_FromProto)
 	return out
 }
+
 func VMwareEngineDNSBindPermissionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionObservedState) *pb.DnsBindPermission {
 	if in == nil {
 		return nil
@@ -367,6 +397,7 @@ func VMwareEngineDNSBindPermissionObservedState_v1alpha1_ToProto(mapCtx *direct.
 	out.Principals = direct.Slice_ToProto(mapCtx, in.Principals, Principal_v1alpha1_ToProto)
 	return out
 }
+
 func VMwareEngineDNSBindPermissionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsBindPermission) *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionSpec {
 	if in == nil {
 		return nil
@@ -375,6 +406,7 @@ func VMwareEngineDNSBindPermissionSpec_v1alpha1_FromProto(mapCtx *direct.MapCont
 	// MISSING: Name
 	return out
 }
+
 func VMwareEngineDNSBindPermissionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSBindPermissionSpec) *pb.DnsBindPermission {
 	if in == nil {
 		return nil
@@ -383,6 +415,7 @@ func VMwareEngineDNSBindPermissionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	// MISSING: Name
 	return out
 }
+
 func VMwareEngineDNSForwardingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding) *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState {
 	if in == nil {
 		return nil
@@ -393,6 +426,7 @@ func VMwareEngineDNSForwardingObservedState_v1alpha1_FromProto(mapCtx *direct.Ma
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	return out
 }
+
 func VMwareEngineDNSForwardingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingObservedState) *pb.DnsForwarding {
 	if in == nil {
 		return nil
@@ -403,6 +437,7 @@ func VMwareEngineDNSForwardingObservedState_v1alpha1_ToProto(mapCtx *direct.MapC
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	return out
 }
+
 func VMwareEngineDNSForwardingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.DnsForwarding) *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec {
 	if in == nil {
 		return nil
@@ -412,6 +447,7 @@ func VMwareEngineDNSForwardingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.ForwardingRules = direct.Slice_FromProto(mapCtx, in.ForwardingRules, DNSForwarding_ForwardingRule_v1alpha1_FromProto)
 	return out
 }
+
 func VMwareEngineDNSForwardingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineDNSForwardingSpec) *pb.DnsForwarding {
 	if in == nil {
 		return nil
@@ -421,6 +457,7 @@ func VMwareEngineDNSForwardingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.ForwardingRules = direct.Slice_ToProto(mapCtx, in.ForwardingRules, DNSForwarding_ForwardingRule_v1alpha1_ToProto)
 	return out
 }
+
 func VMwareEngineExternalAccessRuleObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule) *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleObservedState {
 	if in == nil {
 		return nil
@@ -434,6 +471,7 @@ func VMwareEngineExternalAccessRuleObservedState_v1alpha1_FromProto(mapCtx *dire
 	// (near miss): "Uid" vs "UID"
 	return out
 }
+
 func VMwareEngineExternalAccessRuleObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleObservedState) *pb.ExternalAccessRule {
 	if in == nil {
 		return nil
@@ -447,6 +485,7 @@ func VMwareEngineExternalAccessRuleObservedState_v1alpha1_ToProto(mapCtx *direct
 	// (near miss): "Uid" vs "UID"
 	return out
 }
+
 func VMwareEngineExternalAccessRuleSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAccessRule) *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleSpec {
 	if in == nil {
 		return nil
@@ -464,6 +503,7 @@ func VMwareEngineExternalAccessRuleSpec_v1alpha1_FromProto(mapCtx *direct.MapCon
 	// MISSING: Uid
 	return out
 }
+
 func VMwareEngineExternalAccessRuleSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineExternalAccessRuleSpec) *pb.ExternalAccessRule {
 	if in == nil {
 		return nil
@@ -481,6 +521,7 @@ func VMwareEngineExternalAccessRuleSpec_v1alpha1_ToProto(mapCtx *direct.MapConte
 	// MISSING: Uid
 	return out
 }
+
 func VMwareEngineExternalAddressObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAddress) *krmvmwareenginev1beta1.VMwareEngineExternalAddressObservedState {
 	if in == nil {
 		return nil
@@ -495,6 +536,7 @@ func VMwareEngineExternalAddressObservedState_v1beta1_FromProto(mapCtx *direct.M
 	// (near miss): "Uid" vs "UID"
 	return out
 }
+
 func VMwareEngineExternalAddressObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1beta1.VMwareEngineExternalAddressObservedState) *pb.ExternalAddress {
 	if in == nil {
 		return nil
@@ -509,6 +551,7 @@ func VMwareEngineExternalAddressObservedState_v1beta1_ToProto(mapCtx *direct.Map
 	// (near miss): "Uid" vs "UID"
 	return out
 }
+
 func VMwareEngineExternalAddressSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ExternalAddress) *krmvmwareenginev1beta1.VMwareEngineExternalAddressSpec {
 	if in == nil {
 		return nil
@@ -520,6 +563,7 @@ func VMwareEngineExternalAddressSpec_v1beta1_FromProto(mapCtx *direct.MapContext
 	out.Description = direct.LazyPtr(in.GetDescription())
 	return out
 }
+
 func VMwareEngineExternalAddressSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1beta1.VMwareEngineExternalAddressSpec) *pb.ExternalAddress {
 	if in == nil {
 		return nil
@@ -531,6 +575,7 @@ func VMwareEngineExternalAddressSpec_v1beta1_ToProto(mapCtx *direct.MapContext, 
 	out.Description = direct.ValueOf(in.Description)
 	return out
 }
+
 func VMwareEngineHCXActivationKeyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HcxActivationKey) *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState {
 	if in == nil {
 		return nil
@@ -543,6 +588,7 @@ func VMwareEngineHCXActivationKeyObservedState_v1alpha1_FromProto(mapCtx *direct
 	out.Uid = direct.LazyPtr(in.GetUid())
 	return out
 }
+
 func VMwareEngineHCXActivationKeyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeyObservedState) *pb.HcxActivationKey {
 	if in == nil {
 		return nil
@@ -555,6 +601,7 @@ func VMwareEngineHCXActivationKeyObservedState_v1alpha1_ToProto(mapCtx *direct.M
 	out.Uid = direct.ValueOf(in.Uid)
 	return out
 }
+
 func VMwareEngineHCXActivationKeySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.HcxActivationKey) *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec {
 	if in == nil {
 		return nil
@@ -563,6 +610,7 @@ func VMwareEngineHCXActivationKeySpec_v1alpha1_FromProto(mapCtx *direct.MapConte
 	// MISSING: Name
 	return out
 }
+
 func VMwareEngineHCXActivationKeySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineHCXActivationKeySpec) *pb.HcxActivationKey {
 	if in == nil {
 		return nil
@@ -571,6 +619,7 @@ func VMwareEngineHCXActivationKeySpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	// MISSING: Name
 	return out
 }
+
 func VMwareEngineLoggingServerObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LoggingServer) *krmvmwareenginev1alpha1.VMwareEngineLoggingServerObservedState {
 	if in == nil {
 		return nil
@@ -582,6 +631,7 @@ func VMwareEngineLoggingServerObservedState_v1alpha1_FromProto(mapCtx *direct.Ma
 	out.Uid = direct.LazyPtr(in.GetUid())
 	return out
 }
+
 func VMwareEngineLoggingServerObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineLoggingServerObservedState) *pb.LoggingServer {
 	if in == nil {
 		return nil
@@ -593,6 +643,7 @@ func VMwareEngineLoggingServerObservedState_v1alpha1_ToProto(mapCtx *direct.MapC
 	out.Uid = direct.ValueOf(in.Uid)
 	return out
 }
+
 func VMwareEngineLoggingServerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.LoggingServer) *krmvmwareenginev1alpha1.VMwareEngineLoggingServerSpec {
 	if in == nil {
 		return nil
@@ -605,6 +656,7 @@ func VMwareEngineLoggingServerSpec_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	out.SourceType = direct.Enum_FromProto(mapCtx, in.GetSourceType())
 	return out
 }
+
 func VMwareEngineLoggingServerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineLoggingServerSpec) *pb.LoggingServer {
 	if in == nil {
 		return nil
@@ -617,6 +669,7 @@ func VMwareEngineLoggingServerSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	out.SourceType = direct.Enum_ToProto[pb.LoggingServer_SourceType](mapCtx, in.SourceType)
 	return out
 }
+
 func VMwareEngineManagementDNSZoneBindingObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ManagementDnsZoneBinding) *krmvmwareenginev1alpha1.VMwareEngineManagementDNSZoneBindingObservedState {
 	if in == nil {
 		return nil
@@ -629,6 +682,7 @@ func VMwareEngineManagementDNSZoneBindingObservedState_v1alpha1_FromProto(mapCtx
 	out.Uid = direct.LazyPtr(in.GetUid())
 	return out
 }
+
 func VMwareEngineManagementDNSZoneBindingObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineManagementDNSZoneBindingObservedState) *pb.ManagementDnsZoneBinding {
 	if in == nil {
 		return nil
@@ -641,6 +695,7 @@ func VMwareEngineManagementDNSZoneBindingObservedState_v1alpha1_ToProto(mapCtx *
 	out.Uid = direct.ValueOf(in.Uid)
 	return out
 }
+
 func VMwareEngineManagementDNSZoneBindingSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ManagementDnsZoneBinding) *krmvmwareenginev1alpha1.VMwareEngineManagementDNSZoneBindingSpec {
 	if in == nil {
 		return nil
@@ -648,37 +703,29 @@ func VMwareEngineManagementDNSZoneBindingSpec_v1alpha1_FromProto(mapCtx *direct.
 	out := &krmvmwareenginev1alpha1.VMwareEngineManagementDNSZoneBindingSpec{}
 	// MISSING: Name
 	out.Description = direct.LazyPtr(in.GetDescription())
-	out.VPCNetwork = direct.LazyPtr(in.GetVpcNetwork())
-	out.VmwareEngineNetwork = direct.LazyPtr(in.GetVmwareEngineNetwork())
-	return out
-}
-func VMwareEngineManagementDNSZoneBindingSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineManagementDNSZoneBindingSpec) *pb.ManagementDnsZoneBinding {
-	if in == nil {
-		return nil
+	if in.GetVpcNetwork() != "" {
+		out.VPCNetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetVpcNetwork()}
 	}
-	out := &pb.ManagementDnsZoneBinding{}
-	// MISSING: Name
-	out.Description = direct.ValueOf(in.Description)
-	if oneof := VMwareEngineManagementDNSZoneBindingSpec_VpcNetwork_ToProto(mapCtx, in.VPCNetwork); oneof != nil {
-		out.BindNetwork = oneof
-	}
-	if oneof := VMwareEngineManagementDNSZoneBindingSpec_VmwareEngineNetwork_ToProto(mapCtx, in.VmwareEngineNetwork); oneof != nil {
-		out.BindNetwork = oneof
+	if in.GetVmwareEngineNetwork() != "" {
+		out.VmwareEngineNetworkRef = &krmvmwareenginev1alpha1.VmwareEngineNetworkRef{External: in.GetVmwareEngineNetwork()}
 	}
 	return out
 }
+
 func VMwareEngineManagementDNSZoneBindingSpec_VpcNetwork_ToProto(mapCtx *direct.MapContext, in *string) *pb.ManagementDnsZoneBinding_VpcNetwork {
 	if in == nil {
 		return nil
 	}
 	return &pb.ManagementDnsZoneBinding_VpcNetwork{VpcNetwork: *in}
 }
+
 func VMwareEngineManagementDNSZoneBindingSpec_VmwareEngineNetwork_ToProto(mapCtx *direct.MapContext, in *string) *pb.ManagementDnsZoneBinding_VmwareEngineNetwork {
 	if in == nil {
 		return nil
 	}
 	return &pb.ManagementDnsZoneBinding_VmwareEngineNetwork{VmwareEngineNetwork: *in}
 }
+
 func VMwareEngineNetworkObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmwareEngineNetwork) *krmvmwareenginev1alpha1.VMwareEngineNetworkObservedState {
 	if in == nil {
 		return nil
@@ -694,6 +741,7 @@ func VMwareEngineNetworkObservedState_v1alpha1_FromProto(mapCtx *direct.MapConte
 	// MISSING: Etag
 	return out
 }
+
 func VMwareEngineNetworkObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineNetworkObservedState) *pb.VmwareEngineNetwork {
 	if in == nil {
 		return nil
@@ -709,6 +757,7 @@ func VMwareEngineNetworkObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext
 	// MISSING: Etag
 	return out
 }
+
 func VMwareEngineNetworkPeeringObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkPeering) *krmvmwareenginev1alpha1.VMwareEngineNetworkPeeringObservedState {
 	if in == nil {
 		return nil
@@ -725,6 +774,7 @@ func VMwareEngineNetworkPeeringObservedState_v1alpha1_FromProto(mapCtx *direct.M
 	// MISSING: VmwareEngineNetwork
 	return out
 }
+
 func VMwareEngineNetworkPeeringObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineNetworkPeeringObservedState) *pb.NetworkPeering {
 	if in == nil {
 		return nil
@@ -741,6 +791,7 @@ func VMwareEngineNetworkPeeringObservedState_v1alpha1_ToProto(mapCtx *direct.Map
 	// MISSING: VmwareEngineNetwork
 	return out
 }
+
 func VMwareEngineNetworkPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkPolicy) *krmvmwareenginev1alpha1.VMwareEngineNetworkPolicyObservedState {
 	if in == nil {
 		return nil
@@ -758,6 +809,7 @@ func VMwareEngineNetworkPolicyObservedState_v1alpha1_FromProto(mapCtx *direct.Ma
 	// (near miss): "VmwareEngineNetworkCanonical" vs "VMwareEngineNetworkCanonical"
 	return out
 }
+
 func VMwareEngineNetworkPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineNetworkPolicyObservedState) *pb.NetworkPolicy {
 	if in == nil {
 		return nil
@@ -775,6 +827,7 @@ func VMwareEngineNetworkPolicyObservedState_v1alpha1_ToProto(mapCtx *direct.MapC
 	// (near miss): "VmwareEngineNetworkCanonical" vs "VMwareEngineNetworkCanonical"
 	return out
 }
+
 func VMwareEngineNetworkPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NetworkPolicy) *krmvmwareenginev1alpha1.VMwareEngineNetworkPolicySpec {
 	if in == nil {
 		return nil
@@ -790,6 +843,7 @@ func VMwareEngineNetworkPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext,
 	// MISSING: VmwareEngineNetworkCanonical
 	return out
 }
+
 func VMwareEngineNetworkPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineNetworkPolicySpec) *pb.NetworkPolicy {
 	if in == nil {
 		return nil
@@ -805,6 +859,7 @@ func VMwareEngineNetworkPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, i
 	// MISSING: VmwareEngineNetworkCanonical
 	return out
 }
+
 func VMwareEngineNetworkSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmwareEngineNetwork) *krmvmwareenginev1alpha1.VMwareEngineNetworkSpec {
 	if in == nil {
 		return nil
@@ -817,6 +872,7 @@ func VMwareEngineNetworkSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *p
 	// MISSING: Etag
 	return out
 }
+
 func VMwareEngineNetworkSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineNetworkSpec) *pb.VmwareEngineNetwork {
 	if in == nil {
 		return nil
@@ -829,6 +885,7 @@ func VMwareEngineNetworkSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krm
 	// MISSING: Etag
 	return out
 }
+
 func VMwareEnginePrivateCloudSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivateCloud) *krmvmwareenginev1alpha1.VMwareEnginePrivateCloudSpec {
 	if in == nil {
 		return nil
@@ -844,6 +901,7 @@ func VMwareEnginePrivateCloudSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
 	return out
 }
+
 func VMwareEnginePrivateCloudSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEnginePrivateCloudSpec) *pb.PrivateCloud {
 	if in == nil {
 		return nil
@@ -859,6 +917,7 @@ func VMwareEnginePrivateCloudSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	out.Type = direct.Enum_ToProto[pb.PrivateCloud_Type](mapCtx, in.Type)
 	return out
 }
+
 func VMwareEnginePrivateConnectionObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivateConnection) *krmvmwareenginev1alpha1.VMwareEnginePrivateConnectionObservedState {
 	if in == nil {
 		return nil
@@ -875,6 +934,7 @@ func VMwareEnginePrivateConnectionObservedState_v1alpha1_FromProto(mapCtx *direc
 	out.PeeringState = direct.Enum_FromProto(mapCtx, in.GetPeeringState())
 	return out
 }
+
 func VMwareEnginePrivateConnectionObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEnginePrivateConnectionObservedState) *pb.PrivateConnection {
 	if in == nil {
 		return nil
@@ -891,6 +951,7 @@ func VMwareEnginePrivateConnectionObservedState_v1alpha1_ToProto(mapCtx *direct.
 	out.PeeringState = direct.Enum_ToProto[pb.PrivateConnection_PeeringState](mapCtx, in.PeeringState)
 	return out
 }
+
 func VMwareEnginePrivateConnectionSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PrivateConnection) *krmvmwareenginev1alpha1.VMwareEnginePrivateConnectionSpec {
 	if in == nil {
 		return nil
@@ -906,6 +967,7 @@ func VMwareEnginePrivateConnectionSpec_v1alpha1_FromProto(mapCtx *direct.MapCont
 	}
 	return out
 }
+
 func VMwareEnginePrivateConnectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEnginePrivateConnectionSpec) *pb.PrivateConnection {
 	if in == nil {
 		return nil
@@ -921,6 +983,7 @@ func VMwareEnginePrivateConnectionSpec_v1alpha1_ToProto(mapCtx *direct.MapContex
 	}
 	return out
 }
+
 func VMwareEngineSubnetObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Subnet) *krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState {
 	if in == nil {
 		return nil
@@ -932,6 +995,7 @@ func VMwareEngineSubnetObservedState_v1alpha1_FromProto(mapCtx *direct.MapContex
 	out.VlanID = direct.LazyPtr(in.GetVlanId())
 	return out
 }
+
 func VMwareEngineSubnetObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineSubnetObservedState) *pb.Subnet {
 	if in == nil {
 		return nil
@@ -943,6 +1007,7 @@ func VMwareEngineSubnetObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext,
 	out.VlanId = direct.ValueOf(in.VlanID)
 	return out
 }
+
 func VMwareEngineSubnetSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Subnet) *krmvmwareenginev1alpha1.VMwareEngineSubnetSpec {
 	if in == nil {
 		return nil
@@ -953,6 +1018,7 @@ func VMwareEngineSubnetSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb
 	out.GatewayIP = direct.LazyPtr(in.GetGatewayIp())
 	return out
 }
+
 func VMwareEngineSubnetSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VMwareEngineSubnetSpec) *pb.Subnet {
 	if in == nil {
 		return nil
@@ -963,6 +1029,7 @@ func VMwareEngineSubnetSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmv
 	out.GatewayIp = direct.ValueOf(in.GatewayIP)
 	return out
 }
+
 func Vcenter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Vcenter) *krmvmwareenginev1alpha1.Vcenter {
 	if in == nil {
 		return nil
@@ -974,6 +1041,7 @@ func Vcenter_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.Vcenter) *krmv
 	out.FQDN = direct.LazyPtr(in.GetFqdn())
 	return out
 }
+
 func Vcenter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.Vcenter) *pb.Vcenter {
 	if in == nil {
 		return nil
@@ -985,6 +1053,7 @@ func Vcenter_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1al
 	out.Fqdn = direct.ValueOf(in.FQDN)
 	return out
 }
+
 func VmwareEngineNetwork_VPCNetworkObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.VmwareEngineNetwork_VpcNetwork) *krmvmwareenginev1alpha1.VmwareEngineNetwork_VPCNetworkObservedState {
 	if in == nil {
 		return nil
@@ -994,6 +1063,7 @@ func VmwareEngineNetwork_VPCNetworkObservedState_v1alpha1_FromProto(mapCtx *dire
 	out.Network = direct.LazyPtr(in.GetNetwork())
 	return out
 }
+
 func VmwareEngineNetwork_VPCNetworkObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmvmwareenginev1alpha1.VmwareEngineNetwork_VPCNetworkObservedState) *pb.VmwareEngineNetwork_VpcNetwork {
 	if in == nil {
 		return nil

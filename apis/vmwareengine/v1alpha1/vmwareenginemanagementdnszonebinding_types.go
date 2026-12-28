@@ -15,13 +15,12 @@
 // API sources for VMwareEngineManagementDNSZoneBinding, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/vmwareengine/v1/vmwareengine_resources.proto
 // +kcc:source:service-docs=https://cloud.google.com/solutions/vmware-as-a-service
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/solutions/vmware-as-a-service/docs/reference/rest/v1/projects.locations.privateClouds.managementDnsZoneBindings
+// +kcc:source:resource-docs=https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.managementDnsZoneBindings
 
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,19 +30,16 @@ var VMwareEngineManagementDNSZoneBindingGVK = GroupVersion.WithKind("VMwareEngin
 // VMwareEngineManagementDNSZoneBindingSpec defines the desired state of VMwareEngineManagementDNSZoneBinding
 // +kcc:spec:proto=google.cloud.vmwareengine.v1.ManagementDnsZoneBinding
 // +kcc:required-from-proto
+// +kubebuilder:validation:XValidation:rule="has(self.vpcNetworkRef) != has(self.vmwareEngineNetworkRef)",message="Exactly one of vpcNetworkRef or vmwareEngineNetworkRef must be specified"
 type VMwareEngineManagementDNSZoneBindingSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/privateClouds/{private_cloud} this resource belongs to.
-	// +kcc:guess
-	// PrivateCloudRef *PrivateCloudRef `json:"privateCloudRef,omitempty"`
+	// The VMwareEnginePrivateCloud this VMwareEngineManagementDNSZoneBinding is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *PrivateCloudRef `json:"parentRef"`
 
 	// The VMwareEngineManagementDNSZoneBinding name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// User-provided description for this resource.
 	// +kcc:proto:field=google.cloud.vmwareengine.v1.ManagementDnsZoneBinding.description
 	Description *string `json:"description,omitempty"`
@@ -53,14 +49,14 @@ type VMwareEngineManagementDNSZoneBindingSpec struct {
 	//  VPC network: `projects/{project}/global/networks/{network_id}`.
 	//  `{project}` can either be a project number or a project ID.
 	// +kcc:proto:field=google.cloud.vmwareengine.v1.ManagementDnsZoneBinding.vpc_network
-	VPCNetwork *string `json:"vpcNetwork,omitempty"`
+	VPCNetworkRef *computerefs.ComputeNetworkRef `json:"vpcNetworkRef,omitempty"`
 
 	// Network to bind is a VMware Engine network.
 	//  Specify the name in the following form for VMware engine network:
 	//  `projects/{project}/locations/global/vmwareEngineNetworks/{vmware_engine_network_id}`.
 	//  `{project}` can either be a project number or a project ID.
 	// +kcc:proto:field=google.cloud.vmwareengine.v1.ManagementDnsZoneBinding.vmware_engine_network
-	VmwareEngineNetwork *string `json:"vmwareEngineNetwork,omitempty"`
+	VmwareEngineNetworkRef *VmwareEngineNetworkRef `json:"vmwareEngineNetworkRef,omitempty"`
 }
 
 // VMwareEngineManagementDNSZoneBindingStatus defines the config connector machine state of VMwareEngineManagementDNSZoneBinding

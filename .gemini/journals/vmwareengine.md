@@ -88,6 +88,15 @@
 - **Documentation**: Updated resource docs URL in `vmwareenginesubnet_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.subnets` and resolved `verify-resource-docs-link`.
 - **Queue Resolution**: Resolved all 6 entries for `VMwareEngineSubnet` in `apis/vmwareengine/judgement_queue.yaml`. Regenerated CRDs, identity, deepcopy, and updated `alpha-missingfields.txt`.
 
+### [2026-12-28] VMwareEngineManagementDNSZoneBinding Greenfield Step 1b Types Judgement & Identity
+- **Context**: Triaged `judgement_queue.yaml` and finalized KRM types, identity, and references for `VMwareEngineManagementDNSZoneBinding` (proto `google.cloud.vmwareengine.v1.ManagementDnsZoneBinding`).
+- **Parent & Reference**: `VMwareEngineManagementDNSZoneBinding` is a child resource under `VMwareEnginePrivateCloud` with URL pattern `projects/{project}/locations/{location}/privateClouds/{private_cloud}/managementDnsZoneBindings/{management_dns_zone_binding}`. Modeled parent as required, immutable `ParentRef *PrivateCloudRef` (`apis/vmwareengine/v1alpha1/vmwareengineprivatecloud_reference.go`) on `VMwareEngineManagementDNSZoneBindingSpec`, removing separate `ProjectRef` and `Location` fields per `PARENT_AND_IDENTITY.md` Case B.
+- **Identity & Creation**: Verified `CreateManagementDnsZoneBindingRequest` specifies `management_dns_zone_binding_id`, confirming client-specified ID despite `.name` being marked `OUTPUT_ONLY` in proto. `VMwareEngineManagementDNSZoneBindingIdentity` implements `identity.IdentityV2`.
+- **References & Oneof**: Modeled proto oneof `bind_network` as `VPCNetworkRef *computerefs.ComputeNetworkRef` and `VmwareEngineNetworkRef *VmwareEngineNetworkRef` with CEL validation ensuring exactly one is specified. Added custom `VMwareEngineManagementDNSZoneBindingSpec_v1alpha1_ToProto` mapper in `pkg/controller/direct/vmwareengine/vmwareenginemanagementdnszonebinding_mapper.go` to assign the proto oneof `BindNetwork` wrappers (`ManagementDnsZoneBinding_VpcNetwork` and `ManagementDnsZoneBinding_VmwareEngineNetwork`).
+- **Documentation**: Updated resource docs URL in `vmwareenginemanagementdnszonebinding_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.managementDnsZoneBindings` and resolved `verify-resource-docs-link`.
+- **Controller/Fuzzer**: Regenerated controller and fuzzer via one-shot controllerbuilder commands in lockstep with updated types and references. Fuzzer and apichecks passed cleanly.
+
+
 
 
 
