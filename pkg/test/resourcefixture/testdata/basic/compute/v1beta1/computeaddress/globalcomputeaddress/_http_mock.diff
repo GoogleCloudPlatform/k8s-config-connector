@@ -1,62 +1,39 @@
-0a1
-> # Phase: CREATE
-28c29
+29c29
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-29a31
-> X-Goog-Api-Version: 2026-11-01
-57c59
+58c58
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses?alt=json
 ---
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses
-58a61
-> X-Goog-Api-Version: 2026-11-01
-62a66
+63a64
 >   "ipVersion": "IPV4",
-100c104,106
+101c102,103
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-> X-Goog-Api-Version: 2026-11-01
-130c136
+131c133
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-131a138
-> X-Goog-Api-Version: 2026-11-01
-148a156
+149a152
 >   "ipVersion": "IPV4",
-164c172,173
+165c168,169
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels?alt=json
 ---
 > # Phase: UPDATE
 > POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels
-165a175
-> X-Goog-Api-Version: 2026-11-01
-171c181,182
+172c176,177
 <     "managed-by-cnrm": "true"
 ---
 >     "managed-by-cnrm": "true",
 >     "test-label": "updated-value"
-198c209
+199c204
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
-200,242c211
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
+213,256d217
 <   "address": "8.8.8.8",
 <   "addressType": "INTERNAL",
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
@@ -77,6 +54,7 @@
 < 
 < ---
 < 
+< # Phase: UPDATE
 < POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels?alt=json
 < Content-Type: application/json
 < 
@@ -88,26 +66,30 @@
 <     "test-label": "updated-value"
 <   }
 < }
----
-> X-Goog-Api-Version: 2026-11-01
-267c236
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+269c230
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-268a238
-> X-Goog-Api-Version: 2026-11-01
-285a256
+287a249
 >   "ipVersion": "IPV4",
-302c273,274
+305c267
 < DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}?alt=json
 ---
-> # Phase: DELETE
 > DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
-303a276
-> X-Goog-Api-Version: 2026-11-01
-332c305,307
+335c297,298
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
 ---
 > GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 > Content-Type: application/json
-> X-Goog-Api-Version: 2026-11-01

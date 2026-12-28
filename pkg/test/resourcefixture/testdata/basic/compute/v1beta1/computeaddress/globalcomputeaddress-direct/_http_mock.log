@@ -28,7 +28,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -58,7 +57,6 @@ X-Xss-Protection: 0
 
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 {
   "addressType": "INTERNAL",
@@ -103,7 +101,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -135,7 +132,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -172,7 +168,6 @@ X-Xss-Protection: 0
 # Phase: UPDATE
 POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}/setLabels
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 {
   "labelFingerprint": "abcdef0123A=",
@@ -208,7 +203,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -235,7 +229,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -273,7 +266,6 @@ X-Xss-Protection: 0
 # Phase: DELETE
 DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/addresses/${addressID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -304,7 +296,6 @@ X-Xss-Protection: 0
 
 GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}
 Content-Type: application/json
-X-Goog-Api-Version: 2026-11-01
 
 200 OK
 Content-Type: application/json; charset=UTF-8
