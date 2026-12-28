@@ -12,3 +12,7 @@
 - **Fields & Mappings**:
   - `displayName`: Required string in `Spec`.
   - `customerOnboardingState`, `isOnboarded`, `organizationDomain`: Output-only fields in `ObservedState`.
+- **Mock-Only Release**:
+  - Direct controller calls `common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)` in `AdapterForObject`.
+  - MockGCP service implemented in `mockgcp/mockcloudcontrolspartner` backing `CloudControlsPartnerCore` service (`cloudcontrolspartner.googleapis.com`).
+  - Marked experimental with `cnrm.cloud.google.com/experimental=true` label and released from `BLOCKED_KINDS`.
