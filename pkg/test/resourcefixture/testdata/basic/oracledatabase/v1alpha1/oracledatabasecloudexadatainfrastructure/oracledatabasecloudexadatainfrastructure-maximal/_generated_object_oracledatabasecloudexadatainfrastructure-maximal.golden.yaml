@@ -1,0 +1,67 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudExadataInfrastructure
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: cloudexadatainfrastructure-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Maximal Cloud Exadata Infrastructure
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: staging
+    team: database-ops
+  location: us-east4
+  projectRef:
+    external: ${projectId}
+  properties:
+    computeCount: 2
+    customerContacts:
+    - email: admin@example.com
+    databaseServerType: X9M
+    maintenanceWindow:
+      customActionTimeoutMins: 30
+      daysOfWeek:
+      - MONDAY
+      - FRIDAY
+      hoursOfDay:
+      - 0
+      - 4
+      isCustomActionTimeoutEnabled: true
+      leadTimeWeek: 2
+      months:
+      - JANUARY
+      - APRIL
+      - JULY
+      - OCTOBER
+      patchingMode: ROLLING
+      preference: CUSTOM_PREFERENCE
+      weeksOfMonth:
+      - 1
+      - 3
+    shape: Exadata.X9M
+    storageCount: 3
+    storageServerType: X9M
+    totalStorageSizeGB: 1000
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    entitlementID: entitlement-cloudexadatainfrastructure-${uniqueId}
+    properties:
+      availableStorageSizeGB: 1000
+      maxCPUCount: 252
+      ociURL: https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}
+      ocid: ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}
+      state: AVAILABLE

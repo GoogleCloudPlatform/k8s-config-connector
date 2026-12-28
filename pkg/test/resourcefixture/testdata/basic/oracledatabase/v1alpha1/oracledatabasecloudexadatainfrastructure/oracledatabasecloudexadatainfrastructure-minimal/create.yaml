@@ -1,0 +1,10 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudExadataInfrastructure
+metadata:
+  name: cloudexadatainfrastructure-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  properties:
+    shape: Exadata.X9M

@@ -163,7 +163,6 @@ BLOCKED_KINDS=(
     "NotebooksRuntime"
     "NotebooksSchedule"
     "OracleDatabaseAutonomousDatabase"
-    "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
     "OracleDatabaseGoldengateDeployment"
     "OracleDatabaseODBNetwork"

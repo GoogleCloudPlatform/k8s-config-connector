@@ -100,6 +100,7 @@ type OracleDatabaseCloudExadataInfrastructureObservedState struct {
 
 // OracleDatabaseCloudExadataInfrastructure is the Schema for the OracleDatabaseCloudExadataInfrastructure API
 // +k8s:openapi-gen=true
+// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"
 type OracleDatabaseCloudExadataInfrastructure struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

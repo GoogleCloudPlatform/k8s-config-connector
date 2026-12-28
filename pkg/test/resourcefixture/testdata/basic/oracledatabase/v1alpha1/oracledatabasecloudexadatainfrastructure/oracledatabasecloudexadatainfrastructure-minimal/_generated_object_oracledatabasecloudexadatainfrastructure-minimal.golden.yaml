@@ -1,0 +1,33 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudExadataInfrastructure
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: cloudexadatainfrastructure-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  location: us-east4
+  projectRef:
+    external: ${projectId}
+  properties:
+    shape: Exadata.X9M
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    entitlementID: entitlement-cloudexadatainfrastructure-${uniqueId}
+    properties:
+      ociURL: https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}
+      ocid: ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}
+      state: AVAILABLE
