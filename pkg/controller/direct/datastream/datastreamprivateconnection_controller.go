@@ -23,14 +23,12 @@ package datastream
 import (
 	"context"
 	"fmt"
-	"reflect"
-
-	"google.golang.org/protobuf/proto"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/datastream/v1alpha1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
@@ -172,52 +170,33 @@ func (a *PrivateConnectionAdapter) Update(ctx context.Context, updateOp *directb
 		return err
 	}
 
-	mapCtx := &direct.MapContext{}
-	desired := a.desired.DeepCopy()
-	resource := DatastreamPrivateConnectionSpec_ToProto(mapCtx, &desired.Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		DatastreamPrivateConnectionSpec_FromProto,
+		DatastreamPrivateConnectionSpec_ToProto,
+		nil,
+	)
+	if err != nil {
+		return err
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	paths := a.findDiffs(resource, report)
-
-	if len(paths) != 0 {
-		structuredreporting.ReportDiff(ctx, report)
-		return fmt.Errorf("updating PrivateConnection is not supported, fields: %v", paths)
+	if !diffRes.Empty() {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		return fmt.Errorf("updating PrivateConnection is not supported, fields: %v", diffRes.FieldMask.Paths)
 	}
 
 	// still need to update status (in the event of acquiring an existing resource)
 	status := &krm.DatastreamPrivateConnectionStatus{}
+	mapCtx := &direct.MapContext{}
 	status.ObservedState = DatastreamPrivateConnectionObservedState_FromProto(mapCtx, a.actual)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
-}
-
-func (a *PrivateConnectionAdapter) findDiffs(resource *pb.PrivateConnection, report *structuredreporting.Diff) []string {
-	paths := []string{}
-	if a.desired.Spec.DisplayName != nil && resource.DisplayName != a.actual.DisplayName {
-		if report != nil {
-			report.AddField("display_name", a.actual.DisplayName, resource.DisplayName)
-		}
-		paths = append(paths, "display_name")
-	}
-	if a.desired.Spec.Labels != nil && !reflect.DeepEqual(resource.Labels, a.actual.Labels) {
-		if report != nil {
-			report.AddField("labels", a.actual.Labels, resource.Labels)
-		}
-		paths = append(paths, "labels")
-	}
-	if a.desired.Spec.VPCPeeringConfig != nil && !proto.Equal(resource.VpcPeeringConfig, a.actual.VpcPeeringConfig) {
-		if report != nil {
-			report.AddField("vpc_peering_config", a.actual.VpcPeeringConfig, resource.VpcPeeringConfig)
-		}
-		paths = append(paths, "vpc_peering_config")
-	}
-	return paths
 }
 
 // Export maps the GCP object to a Config Connector resource `spec`.
