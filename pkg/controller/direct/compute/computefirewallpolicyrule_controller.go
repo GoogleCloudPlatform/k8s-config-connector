@@ -172,9 +172,7 @@ func (a *firewallPolicyRuleAdapter) Create(ctx context.Context, createOp *direct
 	status := &krm.ComputeFirewallPolicyRuleStatus{}
 	status = ComputeFirewallPolicyRuleStatus_v1beta1_FromProto(mapCtx, created)
 
-	priority := strconv.Itoa(int(*created.Priority))
-	externalRef := a.id.Parent().String() + "/rules/" + priority
-	status.ExternalRef = &externalRef
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -259,6 +257,7 @@ func (a *firewallPolicyRuleAdapter) Update(ctx context.Context, updateOp *direct
 	}
 	status := &krm.ComputeFirewallPolicyRuleStatus{}
 	status = ComputeFirewallPolicyRuleStatus_v1beta1_FromProto(mapCtx, updated)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

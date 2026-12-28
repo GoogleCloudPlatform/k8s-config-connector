@@ -76,8 +76,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"RedisClusterEndpoint":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"ComputeFirewallPolicyRule":         true,
-	"ComputeTargetTCPProxy":             true,
 	"KMSImportJob":                      true,
 	"OrgPolicyCustomConstraint":         true,
 	"SecureSourceManagerRepository":     true,
@@ -125,7 +123,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"CCInsightsView":                        true,
 	"CloudSecurityComplianceCloudControl":   true,
 	"CloudSecurityComplianceFramework":      true,
-	"ComputeNetworkEdgeSecurityService":     true,
 	"ConfigDeploymentGroup":                 true,
 	"DeviceStreamingSession":                true,
 	"DiscoveryEngineLicenseConfig":          true,

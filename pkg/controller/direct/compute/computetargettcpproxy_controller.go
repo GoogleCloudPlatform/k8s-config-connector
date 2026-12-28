@@ -195,8 +195,7 @@ func (a *targetTCPProxyAdapter) Create(ctx context.Context, createOp *directbase
 	status := &krm.ComputeTargetTCPProxyStatus{}
 	status = ComputeTargetTCPProxyStatus_v1beta1_FromProto(mapCtx, created)
 
-	externalRef := a.id.String()
-	status.ExternalRef = &externalRef
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -302,6 +301,7 @@ func (a *targetTCPProxyAdapter) Update(ctx context.Context, updateOp *directbase
 
 	status := &krm.ComputeTargetTCPProxyStatus{}
 	status = ComputeTargetTCPProxyStatus_v1beta1_FromProto(mapCtx, updated)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
