@@ -604,13 +604,6 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 
 	// 5d. Status diff: fail when status after acquire differs from status before abandon,
 	// ignoring fields that change on every run.
-	switch acquired.GetKind() {
-	case "SQLSSLCert":
-		// Private key and server CA cert are only returned on creation by the GCP API
-		// and cannot be retrieved on acquire.
-		return
-	}
-
 	snapshotCopy := snapshot.DeepCopy()
 	acquiredCopy := acquired.DeepCopy()
 
@@ -663,6 +656,18 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	if acquiredStatus != nil {
 		delete(acquiredStatus, "conditions")
 		delete(acquiredStatus, "observedGeneration")
+	}
+
+	// Exclude fields that are only returned on creation by the GCP API and cannot be retrieved on acquire.
+	if acquired.GetKind() == "SQLSSLCert" {
+		if snapshotStatus != nil {
+			delete(snapshotStatus, "privateKey")
+			delete(snapshotStatus, "serverCaCert")
+		}
+		if acquiredStatus != nil {
+			delete(acquiredStatus, "privateKey")
+			delete(acquiredStatus, "serverCaCert")
+		}
 	}
 
 	// TODO(#19701): Once #19701 is done, re-enable status.externalRef check unconditionally.
