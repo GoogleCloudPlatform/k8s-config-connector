@@ -49,6 +49,7 @@ ${CONTROLLERBUILDER} generate-types \
   --prepopulate-resource \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
+  --resource OracleDatabaseDatabaseConnection:DatabaseConnection \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
   --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
@@ -62,6 +63,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --api-version oracledatabase.cnrm.cloud.google.com/v1alpha1 \
   --resource OracleDatabaseCloudExadataInfrastructure:CloudExadataInfrastructure \
   --resource OracleDatabaseCloudVMCluster:CloudVmCluster \
+  --resource OracleDatabaseDatabaseConnection:DatabaseConnection \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
   --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
