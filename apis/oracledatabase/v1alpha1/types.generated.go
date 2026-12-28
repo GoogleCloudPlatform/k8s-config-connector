@@ -2092,17 +2092,6 @@ type PolarisIcebergCatalog struct {
 	ClientSecret *string `json:"clientSecret,omitempty"`
 }
 
-// +kcc:proto=google.cloud.oracledatabase.v1.PscInterfaceConfig
-type PSCInterfaceConfig struct {
-	// Optional. The resource name of the Network Attachment that
-	//  Oracledatabase@Google Cloud will use to establish private connectivity to
-	//  the database via a Private Service Connect Interface (PSC-I).
-	//  Format:
-	//  projects/{project}/regions/{region}/networkAttachments/{network_attachment}
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.PscInterfaceConfig.network_attachment
-	NetworkAttachment *string `json:"networkAttachment,omitempty"`
-}
-
 // +kcc:proto=google.cloud.oracledatabase.v1.RestIcebergCatalog
 type RestIcebergCatalog struct {
 	// Required. The REST uri.
