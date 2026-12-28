@@ -124,7 +124,6 @@ var acquireExceptions = map[string]string{
 	"ComputeRoute":                       "direct controller does not support in-place update for immutable fields",
 	"DataflowJob":                        "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataprocJob":                        "cannot be acquired without status.jobId; controller fails with 409 already exists",
-	"DataprocSession":                    "direct controller does not support in-place update for immutable fields",
 	"DatastreamPrivateConnection":        "direct controller rejects update of immutable vpcPeeringConfig on acquire",
 	"DialogflowKnowledgeBase":            "server-generated ID cannot be acquired with fixture spec.resourceID",
 	"DiscoveryEngineDataStoreTargetSite": "server-generated ID cannot be specified for acquisition",
