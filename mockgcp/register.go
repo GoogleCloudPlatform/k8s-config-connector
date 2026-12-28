@@ -138,6 +138,7 @@ import (
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvectorsearch"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvisionai"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvmmigration"
+	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockvmwareengine"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockwebsecurityscanner"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockworkflowexecution"
 	_ "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockworkloadmanager"
