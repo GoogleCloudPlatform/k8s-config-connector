@@ -121,7 +121,6 @@ var acquireExceptions = map[string]string{
 	"ComputeAddress":                     "direct controller does not support in-place update for immutable fields",
 	"ComputeFirewallPolicy":              "server-generated ID; Terraform controller cannot acquire without status.selfLink",
 	"ComputeOrganizationSecurityPolicy":  "server-generated ID; Terraform controller cannot acquire without status.policyId",
-	"ComputeRoute":                       "direct controller does not support in-place update for immutable fields",
 	"DataflowJob":                        "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataprocJob":                        "cannot be acquired without status.jobId; controller fails with 409 already exists",
 	"DataprocSession":                    "direct controller does not support in-place update for immutable fields",

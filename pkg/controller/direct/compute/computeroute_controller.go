@@ -23,6 +23,7 @@ package compute
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	compute "cloud.google.com/go/compute/apiv1"
 	computepb "cloud.google.com/go/compute/apiv1/computepb"
@@ -35,6 +36,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -184,7 +186,7 @@ func (a *RouteAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOp
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ComputeRoute", "name", a.id)
 
-	diffs, _, err := compareComputeRoute(ctx, a.actual, a.desired)
+	diffs, _, err := compareComputeRoute(ctx, a.actual, a.desired, a.id)
 	if err != nil {
 		return err
 	}
@@ -269,7 +271,7 @@ func (a *RouteAdapter) updateStatus(ctx context.Context, op directbase.Operation
 	return op.UpdateStatus(ctx, status, nil)
 }
 
-func compareComputeRoute(ctx context.Context, actual, desired *computepb.Route) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
+func compareComputeRoute(ctx context.Context, actual, desired *computepb.Route, id *krm.ComputeRouteIdentity) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
 	maskedActual, err := mappers.OnlySpecFields(actual, ComputeRouteSpec_v1beta1_FromProto, ComputeRouteSpec_v1beta1_ToProto)
 	if err != nil {
 		return nil, nil, err
@@ -278,9 +280,41 @@ func compareComputeRoute(ctx context.Context, actual, desired *computepb.Route) 
 
 	clonedDesired := proto.CloneOf(desired)
 
+	canonicalizeComputeURL := func(t *string) *string {
+		if t == nil {
+			return nil
+		}
+		trimmed := refs.TrimComputeURIPrefix(*t)
+		return &trimmed
+	}
+
+	canonicalizeGateway := func(t *string) *string {
+		if t == nil {
+			return nil
+		}
+		val := refs.TrimComputeURIPrefix(*t)
+		if (val == "default-internet-gateway" || val == "global/gateways/default-internet-gateway") && id != nil && id.Project != "" {
+			val = fmt.Sprintf("projects/%s/global/gateways/default-internet-gateway", id.Project)
+		}
+		return &val
+	}
+
 	populateDefaults := func(obj *computepb.Route) {
 		if obj.Priority == nil {
 			obj.Priority = direct.PtrTo[uint32](1000)
+		}
+		if obj.Description != nil && *obj.Description == "" {
+			obj.Description = nil
+		}
+		obj.Network = canonicalizeComputeURL(obj.Network)
+		obj.NextHopGateway = canonicalizeGateway(obj.NextHopGateway)
+		obj.NextHopIlb = canonicalizeComputeURL(obj.NextHopIlb)
+		obj.NextHopInstance = canonicalizeComputeURL(obj.NextHopInstance)
+		obj.NextHopVpnTunnel = canonicalizeComputeURL(obj.NextHopVpnTunnel)
+		if len(obj.Tags) == 0 {
+			obj.Tags = nil
+		} else {
+			slices.Sort(obj.Tags)
 		}
 	}
 	populateDefaults(maskedActual)
