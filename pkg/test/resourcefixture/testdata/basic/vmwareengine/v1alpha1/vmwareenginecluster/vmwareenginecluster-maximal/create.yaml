@@ -1,0 +1,49 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+apiVersion: vmwareengine.cnrm.cloud.google.com/v1alpha1
+kind: VMwareEngineCluster
+metadata:
+  name: cluster-max-${uniqueId}
+spec:
+  parentRef:
+    name: vmwareengineprivatecloud-clumax-${uniqueId}
+  nodeTypeConfigs:
+    standard-72:
+      nodeTypeID: standard-72
+      nodeCount: 3
+      customCoreCount: 32
+  autoscalingSettings:
+    minClusterNodeCount: 3
+    maxClusterNodeCount: 8
+    coolDownPeriod: 1800s
+    autoscalingPolicies:
+      default:
+        nodeTypeID: standard-72
+        scaleOutSize: 1
+        cpuThresholds:
+          scaleIn: 20
+          scaleOut: 80
+        grantedMemoryThresholds:
+          scaleIn: 20
+          scaleOut: 80
+        consumedMemoryThresholds:
+          scaleIn: 20
+          scaleOut: 80
+        storageThresholds:
+          scaleIn: 20
+          scaleOut: 80
+  stretchedClusterConfig:
+    preferredLocation: projects/${projectId}/locations/us-west2-a
+    secondaryLocation: projects/${projectId}/locations/us-west2-b

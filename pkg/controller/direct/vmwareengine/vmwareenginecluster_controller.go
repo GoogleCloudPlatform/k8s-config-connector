@@ -68,6 +68,10 @@ func (m *modelCluster) AdapterForObject(ctx context.Context, op *directbase.Adap
 	}
 	id := i.(*krm.VMwareEngineClusterIdentity)
 
+	if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+		return nil, fmt.Errorf("normalizing references: %w", err)
+	}
+
 	// Get vmwareengine GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {
@@ -183,7 +187,7 @@ func (a *ClusterAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Cluster", "name", a.id)
 
-	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -195,15 +199,15 @@ func (a *ClusterAdapter) Update(ctx context.Context, updateOp *directbase.Update
 		return err
 	}
 	updated := a.actual
-	if !report.HasDiff() {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		resource.Name = a.id.String()
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		diffRes.MergedDesired.Name = a.id.String()
 		req := &vmwareenginepb.UpdateClusterRequest{
-			UpdateMask: updateMask,
-			Cluster:    resource,
+			UpdateMask: diffRes.FieldMask,
+			Cluster:    diffRes.MergedDesired,
 		}
 		op, err := a.gcpClient.UpdateCluster(ctx, req)
 		if err != nil {
