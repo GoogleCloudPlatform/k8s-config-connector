@@ -118,7 +118,6 @@ BLOCKED_KINDS=(
     "CloudNumberRegistryIpamAdminScope"
     "CloudRunInstance"
     "CloudRunWorkerPool"
-    "CloudSupportSupportEventSubscription"
     "CloudTasksQueue"
     "ComputeInstanceGroupManagerResizeRequest"
     "ComputePublicAdvertisedPrefix"

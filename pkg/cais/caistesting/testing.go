@@ -84,6 +84,10 @@ func ReplacePlaceholdersInCAIS(caisYAMLStr string, dir string, createBytes []byt
 func NormalizeDynamicIDs(s string) string {
 	lines := strings.Split(s, "\n")
 	for i, line := range lines {
+		// Normalize CloudSupportSupportEventSubscription server-generated IDs: .../supportEventSubscriptions/<subscriptionId>
+		if idx := strings.Index(line, "/supportEventSubscriptions/"); idx != -1 {
+			lines[i] = line[:idx+len("/supportEventSubscriptions/")] + "${subscriptionId}"
+		}
 		// Normalize CloudTalentSolutionCompany server-generated company IDs
 		if idx := strings.Index(line, "/companies/"); idx != -1 {
 			if strings.Contains(line, "max") {

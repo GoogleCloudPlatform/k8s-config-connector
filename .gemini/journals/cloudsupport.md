@@ -25,3 +25,18 @@
   - However, `POST https://cloudsupport.googleapis.com/v2/organizations/${organizationID}/supportEventSubscriptions` failed with HTTP 400 Bad Request (`FAILED_PRECONDITION`):
     `"The organization 'organizations/${organizationID}' is not eligible to create support event subscriptions. Premium support is required."`
   - Real-GCP golden recording cannot complete until the test organization has Premium support enabled. CloudSupportSupportEventSubscription remains safely in `BLOCKED_KINDS`.
+
+### [2026-12-28] Greenfield (Mock-Only): MockGCP implementation and release CloudSupportSupportEventSubscription
+- **Context**: Release `CloudSupportSupportEventSubscription` as mock-only Greenfield under `kcc-greenfield-mock-only` graph (#19944).
+- **Action**:
+  1. Copied proto `support_event_subscription*.proto` to `mockgcp/apis/google/cloud/support/v2/` and generated grpc-gateway bindings in `mockgcp/generated/google/cloud/support/v2/`.
+  2. Implemented `mockgcp/mockcloudsupport` supporting `SupportEventSubscriptionServiceServer` (Create, Get, List, Update with updateMask, Delete).
+  3. Added normalizers in `mockgcp/mockcloudsupport/normalize.go` for server-generated `subscriptionId`, `deleteTime`, and `purgeTime`.
+  4. Added `supportEventSubscriptions` ID normalization in `pkg/cais/caistesting/testing.go`.
+  5. Registered mock service in `mockgcp/register.go` and `config/tests/samples/create/harness.go`.
+  6. Generated mock golden outputs (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) with `WRITE_GOLDEN_OUTPUT=1` without real GCP calls.
+  7. Added `cnrm.cloud.google.com/experimental="true"` label to `CloudSupportSupportEventSubscription` CRD and regenerated CRDs.
+  8. Verified parent fields conform to organization root reference (`organizationRef`).
+  9. Removed `CloudSupportSupportEventSubscription` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  10. Ran and passed `./dev/ci/presubmits/tests-e2e-fixtures-suite cloudsupport`, `pkg/test/resourcefixture/...`, and `tests/apichecks/...`.
+
