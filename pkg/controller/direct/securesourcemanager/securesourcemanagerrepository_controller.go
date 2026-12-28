@@ -168,15 +168,22 @@ func (a *SecureSourceManagerRepositoryAdapter) Create(ctx context.Context, creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	externalRef := created.Name
-	status.ExternalRef = &externalRef
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *SecureSourceManagerRepositoryAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.Info("update of SecureSourceManagerRepository not supported")
-	return nil
+	log.V(2).Info("updating Repository", "name", a.id)
+
+	mapCtx := &direct.MapContext{}
+	status := &krm.SecureSourceManagerRepositoryStatus{}
+	status.ObservedState = SecureSourceManagerRepositoryObservedState_v1beta1_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *SecureSourceManagerRepositoryAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
