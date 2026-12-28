@@ -41,6 +41,8 @@ func vMwareEngineManagementDNSZoneBindingFuzzer() fuzztesting.KRMFuzzer {
 
 	// Spec fields
 	f.SpecField(".description")
+	f.SpecField(".vmware_engine_network")
+	f.SpecField(".vpc_network")
 
 	// Status fields
 	f.StatusField(".create_time")
@@ -50,10 +52,6 @@ func vMwareEngineManagementDNSZoneBindingFuzzer() fuzztesting.KRMFuzzer {
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
-
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".vmware_engine_network")
-	f.Unimplemented_NotYetTriaged(".vpc_network")
 
 	return f
 }

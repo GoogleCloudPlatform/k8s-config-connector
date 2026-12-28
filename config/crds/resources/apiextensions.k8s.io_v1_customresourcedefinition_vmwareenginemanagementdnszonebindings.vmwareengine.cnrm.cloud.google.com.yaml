@@ -66,11 +66,9 @@ spec:
               description:
                 description: User-provided description for this resource.
                 type: string
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The VMwareEnginePrivateCloud this VMwareEngineManagementDNSZoneBinding
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -87,38 +85,90 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed VMwareEnginePrivateCloud
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/privateClouds/{{privatecloudID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a VMwareEnginePrivateCloud resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a VMwareEnginePrivateCloud resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               resourceID:
                 description: The VMwareEngineManagementDNSZoneBinding name. If not
                   given, the metadata.name will be used.
                 type: string
-              vmwareEngineNetwork:
+              vmwareEngineNetworkRef:
                 description: 'Network to bind is a VMware Engine network. Specify
                   the name in the following form for VMware engine network: `projects/{project}/locations/global/vmwareEngineNetworks/{vmware_engine_network_id}`.
                   `{project}` can either be a project number or a project ID.'
-                type: string
-              vpcNetwork:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed VMwareEngineNetwork
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/vmwareEngineNetworks/{{vmwareenginenetworkID}}".
+                    type: string
+                  name:
+                    description: The name of a VMwareEngineNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a VMwareEngineNetwork resource.
+                    type: string
+                type: object
+              vpcNetworkRef:
                 description: 'Network to bind is a standard consumer VPC. Specify
                   the name in the following form for consumer VPC network: `projects/{project}/global/networks/{network_id}`.
                   `{project}` can either be a project number or a project ID.'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeNetwork
+                      resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".
+                    type: string
+                  name:
+                    description: The name of a ComputeNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeNetwork resource.
+                    type: string
+                type: object
             required:
-            - location
-            - projectRef
+            - parentRef
             type: object
+            x-kubernetes-validations:
+            - message: Exactly one of vpcNetworkRef or vmwareEngineNetworkRef must
+                be specified
+              rule: has(self.vpcNetworkRef) != has(self.vmwareEngineNetworkRef)
           status:
             description: VMwareEngineManagementDNSZoneBindingStatus defines the config
               connector machine state of VMwareEngineManagementDNSZoneBinding
