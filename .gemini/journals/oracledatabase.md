@@ -142,3 +142,11 @@
 - **Blocked Kinds**: Added `OracleDatabaseDatabaseConnection` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
 - **Queue**: Judgement queue entries generated with status `open` and untriaged-bulk-generation preserved for Step 1b triage.
 
+### [2026-12-28] Greenfield Types Judgement for OracleDatabaseODBSubnet
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, IdentityV2, and CRD for `OracleDatabaseODBSubnet` (under issue #20028).
+- **Hierarchy & Parent Reference**: `OracleDatabaseODBSubnet` is a child resource of `OracleDatabaseODBNetwork` (`projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}`). Replaced `projectRef`, `location`, and guessed `odbNetworkRef` with a single required, immutable `spec.parentRef` (`*OracleDatabaseODBNetworkRef`), which reuses the existing reference type `OracleDatabaseODBNetworkRef`.
+- **Identity & References**: Removed placeholder `OracleDatabaseODBSubnetRef` and `OracleDatabaseODBSubnetIdentity` from `apis/oracledatabase/v1alpha1/oracledatabase_references.go` (and deleted the file since it was the last placeholder in it). Running `apis/oracledatabase/generate.sh` generated `oracledatabaseodbsubnet_reference.generated.go` (registering `refs.Register(&OracleDatabaseODBSubnetRef{}, &OracleDatabaseODBSubnet{})`) and generated canonical `oracledatabaseodbsubnet_identity.generated.go` with `getIdentityFromOracleDatabaseODBSubnetSpec` resolving `spec.parentRef`.
+- **Labels & Docs**: Preserved `spec.labels` on `OracleDatabaseODBSubnetSpec` per greenfield direct resource conventions. Verified `resource-docs` link (`https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.odbNetworks.odbSubnets`).
+- **Judgement Queue & Validation**: Resolved all 4 judgement queue entries for `OracleDatabaseODBSubnet`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `TestRegisteredTemplatesMatchCAI`, `TestVerifyLabelsTestCasesExist`, and `apichecks` pass cleanly.
+
+
