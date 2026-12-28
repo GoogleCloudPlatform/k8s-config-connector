@@ -112,6 +112,641 @@ entries:
     status: resolved
     resolution: edited
     note: replaced projectRef and location with inlined *parent.ProjectAndLocationRef
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    reason: untriaged-bulk-generation
+    detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.location
+    reason: location-or-parent-ref
+    detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.odbNetwork
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbNetwork (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.odbSubnet
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbSubnet (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonKinesisConnectionProperties.accessKeyID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonKinesisConnectionProperties.secretAccessKeySecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonRedshiftConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonRedshiftConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonS3ConnectionProperties.accessKeyID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonS3ConnectionProperties.region
+    reason: location-or-parent-ref
+    detail: proto defines a region field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.amazonS3ConnectionProperties.secretAccessKeySecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureDataLakeStorageConnectionProperties.accountKeySecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureDataLakeStorageConnectionProperties.azureTenantID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureDataLakeStorageConnectionProperties.clientID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureDataLakeStorageConnectionProperties.clientSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureDataLakeStorageConnectionProperties.sasTokenSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureSynapseAnalyticsConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.azureSynapseAnalyticsConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.databricksConnectionProperties.clientID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.databricksConnectionProperties.clientSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.databricksConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.databricksConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.db2ConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.db2ConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.elasticsearchConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.elasticsearchConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.goldengateConnectionProperties.goldengateDeploymentID
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to oracledatabase.googleapis.com/GoldengateDeployment (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.goldengateConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.goldengateConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.catalog.glueIcebergCatalog.glueID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.catalog.polarisIcebergCatalog.clientID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.catalog.polarisIcebergCatalog.clientSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.storage.amazonS3IcebergStorage.accessKeyID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.storage.amazonS3IcebergStorage.region
+    reason: location-or-parent-ref
+    detail: proto defines a region field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.storage.amazonS3IcebergStorage.secretAccessKeySecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.storage.azureDataLakeStorageIcebergStorage.accountKeySecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.storage.googleCloudStorageIcebergStorage.bucket
+    reason: possible-reference-by-description
+    detail: the field name has bucket and the description mentions Cloud Storage
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.icebergConnectionProperties.storage.googleCloudStorageIcebergStorage.projectID
+    reason: possible-reference-by-name
+    detail: ProjectRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.jndiSecurityCredentialsSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.keyStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.keyStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.sslKeyPassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.sslKeyPasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.trustStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.javaMessageServiceConnectionProperties.trustStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.clusterID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.keyStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.keyStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.sslKeyPassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.sslKeyPasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.streamPoolID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.trustStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaConnectionProperties.trustStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.keyStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.keyStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.sslKeyPassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.sslKeyPasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.trustStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.kafkaSchemaRegistryConnectionProperties.trustStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.microsoftFabricConnectionProperties.clientID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.microsoftFabricConnectionProperties.clientSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.microsoftFabricConnectionProperties.tenantID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.microsoftSqlserverConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.microsoftSqlserverConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mongodbConnectionProperties.databaseID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mongodbConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mongodbConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mongodbConnectionProperties.tlsCertificateKeyFilePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mongodbConnectionProperties.tlsCertificateKeyFilePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mysqlConnectionProperties.dbSystemID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mysqlConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.mysqlConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.ociObjectStorageConnectionProperties.privateKeyPassphraseSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.ociObjectStorageConnectionProperties.region
+    reason: location-or-parent-ref
+    detail: proto defines a region field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.ociObjectStorageConnectionProperties.tenancyID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.ociObjectStorageConnectionProperties.userID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleAiDataPlatformConnectionProperties.privateKeyPassphraseSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleAiDataPlatformConnectionProperties.region
+    reason: location-or-parent-ref
+    detail: proto defines a region field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleAiDataPlatformConnectionProperties.tenancyID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleAiDataPlatformConnectionProperties.userID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleConnectionProperties.gcpOracleDatabaseID
+    reason: possible-reference-by-description
+    detail: the description has the resource-name template "projects/{project}/locations/{location}/autonomousDatabases/{autonomous_database}"
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleNosqlConnectionProperties.privateKeyPassphraseSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleNosqlConnectionProperties.region
+    reason: location-or-parent-ref
+    detail: proto defines a region field in Spec; confirm whether it should be a reference, replaced by a parent reference, or kept as a plain string
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleNosqlConnectionProperties.tenancyID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.oracleNosqlConnectionProperties.userID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.postgresqlConnectionProperties.dbSystemID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.postgresqlConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.postgresqlConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.keyStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.keyStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.redisClusterID
+    reason: possible-reference-by-name
+    detail: the field name ends in ID/IDs; confirm whether it references another resource
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.trustStorePassword
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.redisConnectionProperties.trustStorePasswordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.snowflakeConnectionProperties.password
+    reason: sensitive-field
+    detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.snowflakeConnectionProperties.passwordSecretVersion
+    reason: authoritative-proto-reference
+    detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
+    status: open
+  - kind: OracleDatabaseGoldengateConnection
+    group: oracledatabase.cnrm.cloud.google.com
+    field: .spec.properties.snowflakeConnectionProperties.privateKeyPassphraseSecret
+    reason: possible-reference-by-name
+    detail: SecretManagerSecretVersionRef
+    status: open
   - kind: OracleDatabaseGoldengateDeployment
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

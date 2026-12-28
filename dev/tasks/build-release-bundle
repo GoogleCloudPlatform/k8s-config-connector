@@ -163,6 +163,7 @@ BLOCKED_KINDS=(
     "OracleDatabaseAutonomousDatabase"
     "OracleDatabaseCloudExadataInfrastructure"
     "OracleDatabaseCloudVMCluster"
+    "OracleDatabaseGoldengateConnection"
     "OracleDatabaseGoldengateDeployment"
     "OracleDatabaseODBNetwork"
     "ParallelstoreInstance"

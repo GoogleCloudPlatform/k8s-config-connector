@@ -73,3 +73,10 @@
 - **Controller & Fuzzer**: Regenerated direct controller and fuzzer with `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer`. The regenerated controller cleanly handles updates with `CompareSpecifiedSpec` and field masks. Verified round-trip fuzzing passes with `FOCUS=OracleDatabaseCloudExadataInfrastructure`.
 - **Judgement Queue**: Resolved `location-or-parent-ref` and `untriaged-bulk-generation` entries as `edited` in `apis/oracledatabase/judgement_queue.yaml`.
 - **Validation**: All `apichecks`, identity conformance, and package tests pass cleanly.
+
+### [2026-12-28] Greenfield Prepopulation for OracleDatabaseGoldengateConnection
+- **Context**: Prepopulating Greenfield direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseGoldengateConnection` (under issue #19936).
+- **Generation & Scripts**: Added `OracleDatabaseGoldengateConnection:GoldengateConnection` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`. Pinned proto SHA `9c0bfc06db6841da058b88c7054153ac22fc2465` already contained `google/cloud/oracledatabase/v1/goldengate_connection.proto` and client library `cloud.google.com/go/oracledatabase` v1.9.0 already included `GoldengateConnection` proto structures.
+- **Release Bundle**: Added `OracleDatabaseGoldengateConnection` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` along with reference and sensitive field triage items for Step 1b.
+- **Tests & Exceptions**: Recorded missing field and sensitive field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `sensitive.txt`. Verified that all unit tests and `apichecks` pass cleanly.
