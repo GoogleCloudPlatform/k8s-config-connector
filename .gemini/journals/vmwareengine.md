@@ -96,6 +96,14 @@
 - **Documentation**: Updated resource docs URL in `vmwareenginemanagementdnszonebinding_types.go` to `https://cloud.google.com/vmware-engine/docs/reference/rest/v1/projects.locations.privateClouds.managementDnsZoneBindings` and resolved `verify-resource-docs-link`.
 - **Controller/Fuzzer**: Regenerated controller and fuzzer via one-shot controllerbuilder commands in lockstep with updated types and references. Fuzzer and apichecks passed cleanly.
 
+### [2026-12-28] VMwareEngineLoggingServer Greenfield Mock-Only Direct Controller, MockGCP & Release
+- **Context**: Implemented MockGCP service, mock-only E2E fixtures, and release for `VMwareEngineLoggingServer` under `vmwareengine.cnrm.cloud.google.com/v1alpha1`.
+- **Preconditions**: Verified listed in `tests/apichecks/testdata/experimental_kinds.txt`, `v1alpha1`-only CRD, and zero open judgement queue items.
+- **Direct Controller**: Updated `Update` to use `common.CompareSpecifiedSpec` with `diffRes.FieldMask` and `diffRes.MergedDesired`. Verified 200-seed focused round-trip fuzzer passes.
+- **MockGCP Implementation**: Added `CreateLoggingServer`, `GetLoggingServer`, `UpdateLoggingServer`, `DeleteLoggingServer`, and `ListLoggingServers` in `mockgcp/mockvmwareengine/loggingserver.go` with LRO support and update mask handling. Registered in `mockgcp/register.go` and `config/tests/samples/create/harness.go`.
+- **E2E Fixtures & Golden Files**: Created minimal and maximal test fixtures with `VMwareEngineNetwork` and `VMwareEnginePrivateCloud` dependencies, and recorded mock golden files (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) with zero live GCP API calls or real golden files. Removed entries from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **CRD Experimental Label & Release**: Added `cnrm.cloud.google.com/experimental=true` to `VMwareEngineLoggingServer` in `apis/vmwareengine/v1alpha1/vmwareengineloggingserver_types.go`, regenerated CRDs, verified child parent hierarchy (`spec.parentRef` only), and removed `VMwareEngineLoggingServer` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
 
 
 

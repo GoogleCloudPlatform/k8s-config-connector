@@ -187,7 +187,7 @@ func (a *LoggingServerAdapter) Update(ctx context.Context, updateOp *directbase.
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating LoggingServer", "name", a.id)
 
-	resource, report, updateMask, err := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -199,15 +199,15 @@ func (a *LoggingServerAdapter) Update(ctx context.Context, updateOp *directbase.
 		return err
 	}
 	updated := a.actual
-	if !report.HasDiff() {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		resource.Name = a.id.String()
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		diffRes.MergedDesired.Name = a.id.String()
 		req := &vmwareenginepb.UpdateLoggingServerRequest{
-			UpdateMask:    updateMask,
-			LoggingServer: resource,
+			UpdateMask:    diffRes.FieldMask,
+			LoggingServer: diffRes.MergedDesired,
 		}
 		op, err := a.gcpClient.UpdateLoggingServer(ctx, req)
 		if err != nil {
