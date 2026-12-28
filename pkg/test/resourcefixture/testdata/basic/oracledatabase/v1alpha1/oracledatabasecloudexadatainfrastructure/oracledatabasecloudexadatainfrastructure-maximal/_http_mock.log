@@ -1,0 +1,558 @@
+# Phase: CREATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures?%24alt=json%3Benum-encoding%3Dint&cloudExadataInfrastructureId=cloudexadatainfrastructure-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "displayName": "Maximal Cloud Exadata Infrastructure",
+  "gcpOracleZone": "us-east4-b-r1",
+  "labels": {
+    "env": "test",
+    "team": "database"
+  },
+  "properties": {
+    "computeCount": 2,
+    "customerContacts": [
+      {
+        "email": "admin@example.com"
+      }
+    ],
+    "databaseServerType": "X9M",
+    "maintenanceWindow": {
+      "customActionTimeoutMins": 30,
+      "daysOfWeek": [
+        1,
+        5
+      ],
+      "hoursOfDay": [
+        0,
+        4
+      ],
+      "isCustomActionTimeoutEnabled": true,
+      "leadTimeWeek": 2,
+      "months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "patchingMode": 1,
+      "preference": 1,
+      "weeksOfMonth": [
+        1,
+        3
+      ]
+    },
+    "shape": "Exadata.X9M",
+    "storageCount": 3,
+    "storageServerType": "X9M",
+    "totalStorageSizeGb": 1000
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.CloudExadataInfrastructure",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Cloud Exadata Infrastructure",
+    "entitlementId": "entitlement-cloudexadatainfrastructure-${uniqueId}",
+    "gcpOracleZone": "us-east4-b-r1",
+    "labels": {
+      "env": "test",
+      "team": "database"
+    },
+    "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "properties": {
+      "availableStorageSizeGb": 1000,
+      "computeCount": 2,
+      "customerContacts": [
+        {
+          "email": "admin@example.com"
+        }
+      ],
+      "databaseServerType": "X9M",
+      "maintenanceWindow": {
+        "customActionTimeoutMins": 30,
+        "daysOfWeek": [
+          "MONDAY",
+          "FRIDAY"
+        ],
+        "hoursOfDay": [
+          0,
+          4
+        ],
+        "isCustomActionTimeoutEnabled": true,
+        "leadTimeWeek": 2,
+        "months": [
+          "JANUARY",
+          "APRIL",
+          "JULY",
+          "OCTOBER"
+        ],
+        "patchingMode": "ROLLING",
+        "preference": "CUSTOM_PREFERENCE",
+        "weeksOfMonth": [
+          1,
+          3
+        ]
+      },
+      "maxCpuCount": 252,
+      "ociUrl": "https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+      "ocid": "ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+      "shape": "Exadata.X9M",
+      "state": "AVAILABLE",
+      "storageCount": 3,
+      "storageServerType": "X9M",
+      "totalStorageSizeGb": 1000
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Cloud Exadata Infrastructure",
+  "entitlementId": "entitlement-cloudexadatainfrastructure-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r1",
+  "labels": {
+    "env": "test",
+    "team": "database"
+  },
+  "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "properties": {
+    "availableStorageSizeGb": 1000,
+    "computeCount": 2,
+    "customerContacts": [
+      {
+        "email": "admin@example.com"
+      }
+    ],
+    "databaseServerType": "X9M",
+    "maintenanceWindow": {
+      "customActionTimeoutMins": 30,
+      "daysOfWeek": [
+        1,
+        5
+      ],
+      "hoursOfDay": [
+        0,
+        4
+      ],
+      "isCustomActionTimeoutEnabled": true,
+      "leadTimeWeek": 2,
+      "months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "patchingMode": 1,
+      "preference": 1,
+      "weeksOfMonth": [
+        1,
+        3
+      ]
+    },
+    "maxCpuCount": 252,
+    "ociUrl": "https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+    "ocid": "ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+    "shape": "Exadata.X9M",
+    "state": 2,
+    "storageCount": 3,
+    "storageServerType": "X9M",
+    "totalStorageSizeGb": 1000
+  }
+}
+
+---
+
+PATCH https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: cloud_exadata_infrastructure.name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+{
+  "displayName": "Maximal Cloud Exadata Infrastructure",
+  "gcpOracleZone": "us-east4-b-r1",
+  "labels": {
+    "env": "staging",
+    "team": "database-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "properties": {
+    "computeCount": 2,
+    "customerContacts": [
+      {
+        "email": "admin@example.com"
+      }
+    ],
+    "databaseServerType": "X9M",
+    "maintenanceWindow": {
+      "customActionTimeoutMins": 30,
+      "daysOfWeek": [
+        1,
+        5
+      ],
+      "hoursOfDay": [
+        0,
+        4
+      ],
+      "isCustomActionTimeoutEnabled": true,
+      "leadTimeWeek": 2,
+      "months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "patchingMode": 1,
+      "preference": 1,
+      "weeksOfMonth": [
+        1,
+        3
+      ]
+    },
+    "shape": "Exadata.X9M",
+    "storageCount": 3,
+    "storageServerType": "X9M",
+    "totalStorageSizeGb": 1000
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.CloudExadataInfrastructure",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Cloud Exadata Infrastructure",
+    "entitlementId": "entitlement-cloudexadatainfrastructure-${uniqueId}",
+    "gcpOracleZone": "us-east4-b-r1",
+    "labels": {
+      "env": "staging",
+      "team": "database-ops"
+    },
+    "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "properties": {
+      "availableStorageSizeGb": 1000,
+      "computeCount": 2,
+      "customerContacts": [
+        {
+          "email": "admin@example.com"
+        }
+      ],
+      "databaseServerType": "X9M",
+      "maintenanceWindow": {
+        "customActionTimeoutMins": 30,
+        "daysOfWeek": [
+          "MONDAY",
+          "FRIDAY"
+        ],
+        "hoursOfDay": [
+          0,
+          4
+        ],
+        "isCustomActionTimeoutEnabled": true,
+        "leadTimeWeek": 2,
+        "months": [
+          "JANUARY",
+          "APRIL",
+          "JULY",
+          "OCTOBER"
+        ],
+        "patchingMode": "ROLLING",
+        "preference": "CUSTOM_PREFERENCE",
+        "weeksOfMonth": [
+          1,
+          3
+        ]
+      },
+      "maxCpuCount": 252,
+      "ociUrl": "https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+      "ocid": "ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+      "shape": "Exadata.X9M",
+      "state": "AVAILABLE",
+      "storageCount": 3,
+      "storageServerType": "X9M",
+      "totalStorageSizeGb": 1000
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Cloud Exadata Infrastructure",
+  "entitlementId": "entitlement-cloudexadatainfrastructure-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r1",
+  "labels": {
+    "env": "staging",
+    "team": "database-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "properties": {
+    "availableStorageSizeGb": 1000,
+    "computeCount": 2,
+    "customerContacts": [
+      {
+        "email": "admin@example.com"
+      }
+    ],
+    "databaseServerType": "X9M",
+    "maintenanceWindow": {
+      "customActionTimeoutMins": 30,
+      "daysOfWeek": [
+        1,
+        5
+      ],
+      "hoursOfDay": [
+        0,
+        4
+      ],
+      "isCustomActionTimeoutEnabled": true,
+      "leadTimeWeek": 2,
+      "months": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "patchingMode": 1,
+      "preference": 1,
+      "weeksOfMonth": [
+        1,
+        3
+      ]
+    },
+    "maxCpuCount": 252,
+    "ociUrl": "https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+    "ocid": "ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+    "shape": "Exadata.X9M",
+    "state": 2,
+    "storageCount": 3,
+    "storageServerType": "X9M",
+    "totalStorageSizeGb": 1000
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

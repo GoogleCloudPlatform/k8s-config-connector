@@ -1,0 +1,42 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudExadataInfrastructure
+metadata:
+  name: cloudexadatainfrastructure-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Maximal Cloud Exadata Infrastructure
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: test
+    team: database
+  properties:
+    shape: Exadata.X9M
+    computeCount: 2
+    storageCount: 3
+    totalStorageSizeGB: 1000
+    databaseServerType: "X9M"
+    storageServerType: "X9M"
+    customerContacts:
+      - email: "admin@example.com"
+    maintenanceWindow:
+      preference: CUSTOM_PREFERENCE
+      months:
+        - JANUARY
+        - APRIL
+        - JULY
+        - OCTOBER
+      weeksOfMonth:
+        - 1
+        - 3
+      daysOfWeek:
+        - MONDAY
+        - FRIDAY
+      hoursOfDay:
+        - 0
+        - 4
+      leadTimeWeek: 2
+      patchingMode: ROLLING
+      customActionTimeoutMins: 30
+      isCustomActionTimeoutEnabled: true
