@@ -913,3 +913,24 @@ func GoogleCloudStorageIcebergStorage_ToProto(mapCtx *direct.MapContext, in *krm
 	out.ServiceAccountKeyFile = direct.ValueOf(in.ServiceAccountKeyFile)
 	return out
 }
+
+func GoldengateOggDeployment_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOggDeployment) *pb.GoldengateOggDeployment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateOggDeployment{}
+	if in.AdminPassword != nil {
+		out.DeploymentPasswordOptions = &pb.GoldengateOggDeployment_AdminPassword{
+			AdminPassword: *in.AdminPassword,
+		}
+	}
+	if in.AdminPasswordSecretVersionRef != nil {
+		out.DeploymentPasswordOptions = &pb.GoldengateOggDeployment_AdminPasswordSecretVersion{
+			AdminPasswordSecretVersion: in.AdminPasswordSecretVersionRef.External,
+		}
+	}
+	out.Deployment = direct.ValueOf(in.Deployment)
+	out.AdminUsername = direct.ValueOf(in.AdminUsername)
+	out.OggVersion = direct.ValueOf(in.OggVersion)
+	return out
+}

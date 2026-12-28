@@ -835,35 +835,6 @@ type GoldengateOciObjectStorageConnectionProperties struct {
 	UseResourcePrincipal *bool `json:"useResourcePrincipal,omitempty"`
 }
 
-// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateOggDeployment
-type GoldengateOggDeployment struct {
-	// Optional. Input only. The Goldengate deployment console password in plain
-	//  text.
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_password
-	AdminPassword *string `json:"adminPassword,omitempty"`
-
-	// Optional. Input only. The Goldengate deployment console password secret
-	//  version.
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_password_secret_version
-	AdminPasswordSecretVersion *string `json:"adminPasswordSecretVersion,omitempty"`
-
-	// Required. The name given to the Goldengate service deployment. The name
-	//  must be 1 to 32 characters long, must contain only alphanumeric characters
-	//  and must start with a letter.
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.deployment
-	// +required
-	Deployment *string `json:"deployment,omitempty"`
-
-	// Required. The Goldengate deployment console username.
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_username
-	// +required
-	AdminUsername *string `json:"adminUsername,omitempty"`
-
-	// Optional. Version of OGG
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.ogg_version
-	OggVersion *string `json:"oggVersion,omitempty"`
-}
-
 // +kcc:proto=google.cloud.oracledatabase.v1.GoldengateOracleAIDataPlatformConnectionProperties
 type GoldengateOracleAiDataPlatformConnectionProperties struct {
 	// Optional. The technology type of OracleAiDataPlatformConnection.

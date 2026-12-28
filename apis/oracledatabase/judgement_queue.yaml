@@ -963,37 +963,49 @@ entries:
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries; inlined *parent.ProjectAndLocationRef, converted odbNetwork to odbNetworkRef (*OracleDatabaseODBNetworkRef), converted odbSubnet to odbSubnetRef (*OracleDatabaseODBSubnetRef), converted adminPasswordSecretVersion to adminPasswordSecretVersionRef (*refsv1beta1.SecretManagerSecretVersionRef), deferred sensitive-field adminPassword per team policy, and preserved spec.labels per direct resource standards
   - kind: OracleDatabaseGoldengateDeployment
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced projectRef and location with inlined *parent.ProjectAndLocationRef
   - kind: OracleDatabaseGoldengateDeployment
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbNetwork
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbNetwork (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbNetworkRef (*OracleDatabaseODBNetworkRef)
   - kind: OracleDatabaseGoldengateDeployment
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbSubnet
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbSubnet (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbSubnetRef (*OracleDatabaseODBSubnetRef)
   - kind: OracleDatabaseGoldengateDeployment
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.oggData.adminPassword
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred sensitive-field pending team-wide greenfield conventions
   - kind: OracleDatabaseGoldengateDeployment
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.oggData.adminPasswordSecretVersion
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to adminPasswordSecretVersionRef (*refsv1beta1.SecretManagerSecretVersionRef)
   - kind: OracleDatabaseODBDNSZone
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

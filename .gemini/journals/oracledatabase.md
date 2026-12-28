@@ -105,3 +105,12 @@
 - **Custom Mappers**: Implemented custom mapping functions in `pkg/controller/direct/oracledatabase/custom_mappers.go` for the 17 connection properties structs and Iceberg storage struct to cleanly handle reference conversions and protobuf `oneof` password/credential options without modifying shared generator tooling.
 - **Judgement Queue**: Resolved all 106 entries for `OracleDatabaseGoldengateConnection` in `apis/oracledatabase/judgement_queue.yaml` (`untriaged-bulk-generation`, references, deferred sensitive password fields, and non-applicable third-party IDs/credentials).
 - **Validation**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseGoldengateDeployment
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseGoldengateDeployment` (under issue #19963).
+- **Parent & Location**: Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseGoldengateDeploymentSpec` per Greenfield direct resource standards, replacing individual `projectRef` and `location` fields.
+- **References**: Converted `odbNetwork` to `OdbNetworkRef *OracleDatabaseODBNetworkRef` and `odbSubnet` to `OdbSubnetRef *OracleDatabaseODBSubnetRef`. Converted `oggData.adminPasswordSecretVersion` to `AdminPasswordSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef` by moving `GoldengateOggDeployment` into `oracledatabasegoldengatedeployment_types.go`.
+- **Sensitive Fields**: Marked `properties.oggData.adminPassword` as `resolution: deferred` pending team-wide conventions on sensitive inputs in greenfield direct resources.
+- **Labels**: Retained `labels map[string]string` on `OracleDatabaseGoldengateDeploymentSpec` per direct resource standards.
+- **Oneof Mapping**: `GoldengateOggDeployment` has a proto oneof `deployment_password_options` covering `admin_password` and `admin_password_secret_version`. Implemented custom mapper `GoldengateOggDeployment_ToProto` in `pkg/controller/direct/oracledatabase/custom_mappers.go` to construct `DeploymentPasswordOptions` correctly from either `AdminPassword` or `AdminPasswordSecretVersionRef`.
+- **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for newly named reference fields. All unit tests, `apichecks`, and builds pass cleanly.

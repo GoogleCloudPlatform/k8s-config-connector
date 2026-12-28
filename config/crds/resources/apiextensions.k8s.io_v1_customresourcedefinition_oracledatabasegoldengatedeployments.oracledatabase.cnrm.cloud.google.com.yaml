@@ -77,18 +77,71 @@ spec:
                 description: Optional. The labels or tags associated with the GoldengateDeployment.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
-              odbNetwork:
-                description: Optional. Immutable. The name of the OdbNetwork associated
-                  with the GoldengateDeployment.
-                type: string
-              odbSubnet:
-                description: Required. Immutable. The name of the OdbSubnet associated
-                  with the GoldengateDeployment for IP allocation.
-                type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
+              odbNetworkRef:
+                description: Optional. Immutable. The OdbNetwork associated with the
+                  GoldengateDeployment.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBNetwork
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBNetwork resource.
+                    type: string
+                type: object
+              odbSubnetRef:
+                description: Required. Immutable. The OdbSubnet associated with the
+                  GoldengateDeployment for IP allocation.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBSubnet
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetwork}}/odbSubnets/{{odbSubnet}}".
+                    type: string
+                  name:
+                    description: The name of an OracleDatabaseODBSubnet resource.
+                    type: string
+                  namespace:
+                    description: The namespace of an OracleDatabaseODBSubnet resource.
+                    type: string
+                type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -208,10 +261,36 @@ spec:
                         description: Optional. Input only. The Goldengate deployment
                           console password in plain text.
                         type: string
-                      adminPasswordSecretVersion:
+                      adminPasswordSecretVersionRef:
                         description: Optional. Input only. The Goldengate deployment
-                          console password secret version.
-                        type: string
+                          console password secret version in Secret Manager.
+                        oneOf:
+                        - not:
+                            required:
+                            - external
+                          required:
+                          - name
+                        - not:
+                            anyOf:
+                            - required:
+                              - name
+                            - required:
+                              - namespace
+                          required:
+                          - external
+                        properties:
+                          external:
+                            description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                            type: string
+                          name:
+                            description: The `name` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                          namespace:
+                            description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                              resource.
+                            type: string
+                        type: object
                       adminUsername:
                         description: Required. The Goldengate deployment console username.
                         type: string
@@ -239,7 +318,7 @@ spec:
             required:
             - displayName
             - location
-            - odbSubnet
+            - odbSubnetRef
             - projectRef
             - properties
             type: object

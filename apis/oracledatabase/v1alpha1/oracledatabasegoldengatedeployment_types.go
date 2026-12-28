@@ -20,6 +20,7 @@
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -31,14 +32,11 @@ var OracleDatabaseGoldengateDeploymentGVK = GroupVersion.WithKind("OracleDatabas
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.GoldengateDeployment
 // +kcc:required-from-proto
 type OracleDatabaseGoldengateDeploymentSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The OracleDatabaseGoldengateDeployment name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. The properties of the GoldengateDeployment.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeployment.properties
 	// +required
@@ -54,21 +52,46 @@ type OracleDatabaseGoldengateDeploymentSpec struct {
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeployment.labels
 	Labels map[string]string `json:"labels,omitempty"`
 
-	// Optional. Immutable. The name of the OdbNetwork associated with the
-	//  GoldengateDeployment.
+	// Optional. Immutable. The OdbNetwork associated with the GoldengateDeployment.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeployment.odb_network
-	OdbNetwork *string `json:"odbNetwork,omitempty"`
+	OdbNetworkRef *OracleDatabaseODBNetworkRef `json:"odbNetworkRef,omitempty"`
 
-	// Required. Immutable. The name of the OdbSubnet associated with the
-	//  GoldengateDeployment for IP allocation.
+	// Required. Immutable. The OdbSubnet associated with the GoldengateDeployment for IP allocation.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeployment.odb_subnet
 	// +required
-	OdbSubnet *string `json:"odbSubnet,omitempty"`
+	OdbSubnetRef *OracleDatabaseODBSubnetRef `json:"odbSubnetRef,omitempty"`
 
 	// Required. Immutable. The display name for the GoldengateDeployment.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateDeployment.display_name
 	// +required
 	DisplayName *string `json:"displayName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateOggDeployment
+type GoldengateOggDeployment struct {
+	// Optional. Input only. The Goldengate deployment console password in plain text.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_password
+	AdminPassword *string `json:"adminPassword,omitempty"`
+
+	// Optional. Input only. The Goldengate deployment console password secret version in Secret Manager.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_password_secret_version
+	AdminPasswordSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"adminPasswordSecretVersionRef,omitempty"`
+
+	// Required. The name given to the Goldengate service deployment. The name
+	//  must be 1 to 32 characters long, must contain only alphanumeric characters
+	//  and must start with a letter.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.deployment
+	// +required
+	Deployment *string `json:"deployment,omitempty"`
+
+	// Required. The Goldengate deployment console username.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.admin_username
+	// +required
+	AdminUsername *string `json:"adminUsername,omitempty"`
+
+	// Optional. Version of OGG
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateOggDeployment.ogg_version
+	OggVersion *string `json:"oggVersion,omitempty"`
 }
 
 // OracleDatabaseGoldengateDeploymentStatus defines the config connector machine state of OracleDatabaseGoldengateDeployment
