@@ -1,0 +1,56 @@
+apiVersion: vmwareengine.cnrm.cloud.google.com/v1alpha1
+kind: VMwareEngineCluster
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: cluster-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  autoscalingSettings:
+    autoscalingPolicies:
+      default:
+        consumedMemoryThresholds:
+          scaleIn: 25
+          scaleOut: 75
+        cpuThresholds:
+          scaleIn: 25
+          scaleOut: 75
+        grantedMemoryThresholds:
+          scaleIn: 25
+          scaleOut: 75
+        nodeTypeID: standard-72
+        scaleOutSize: 2
+        storageThresholds:
+          scaleIn: 25
+          scaleOut: 75
+    coolDownPeriod: 3600s
+    maxClusterNodeCount: 10
+    minClusterNodeCount: 4
+  nodeTypeConfigs:
+    standard-72:
+      customCoreCount: 32
+      nodeCount: 4
+      nodeTypeID: standard-72
+  parentRef:
+    name: vmwareengineprivatecloud-clumax-${uniqueId}
+  stretchedClusterConfig:
+    preferredLocation: projects/${projectId}/locations/us-west2-a
+    secondaryLocation: projects/${projectId}/locations/us-west2-b
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-west2-a/privateClouds/vmwareengineprivatecloud-clumax-${uniqueId}/clusters/cluster-max-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    state: ACTIVE
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"

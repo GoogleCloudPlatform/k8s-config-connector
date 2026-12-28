@@ -197,7 +197,6 @@ BLOCKED_KINDS=(
     "VMMigrationDatacenterConnector"
     "VMMigrationMigratingVM"
     "VMMigrationSource"
-    "VMwareEngineCluster"
     "VMwareEngineLoggingServer"
     "VMwareEngineManagementDNSZoneBinding"
     "VMwareEnginePrivateConnection"
