@@ -174,7 +174,7 @@ func (a *SecureSourceManagerRepositoryAdapter) Create(ctx context.Context, creat
 
 func (a *SecureSourceManagerRepositoryAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating Repository", "name", a.id)
+	log.Info("update of SecureSourceManagerRepository not supported")
 
 	mapCtx := &direct.MapContext{}
 	status := &krm.SecureSourceManagerRepositoryStatus{}
