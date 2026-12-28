@@ -24,7 +24,7 @@ package compute
 import (
 	"context"
 	"fmt"
-	"slices"
+	"reflect"
 
 	compute "cloud.google.com/go/compute/apiv1"
 	pb "cloud.google.com/go/compute/apiv1/computepb"
@@ -243,12 +243,10 @@ func (a *ComputeAddressAdapter) Update(ctx context.Context, updateOp *directbase
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ComputeAddress", "name", a.id)
 
-	diffRes, err := common.CompareSpecifiedSpecAndLabels(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
-		updateOp.GetUnstructured(),
 		a.desiredSpec,
 		a.actual,
-		"labels",
 		ComputeAddressSpec_v1beta1_FromProto,
 		ComputeAddressSpec_v1beta1_ToProto,
 		normalizeAddressProto,
@@ -257,67 +255,70 @@ func (a *ComputeAddressAdapter) Update(ctx context.Context, updateOp *directbase
 		return err
 	}
 
-	if diffRes.Empty() {
+	desiredLabels := label.GCPLabels(updateOp.GetUnstructured())
+	labelsChanged := !reflect.DeepEqual(a.actual.Labels, desiredLabels)
+
+	if diffRes.Empty() && !labelsChanged {
 		log.V(2).Info("no field needs update", "name", a.id)
 		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
-	// Check if only labels changed
-	if slices.Equal(diffRes.FieldMask.GetPaths(), []string{"labels"}) {
-		log.V(2).Info("updating ComputeAddress labels", "name", a.id)
-		labels := diffRes.MergedDesired.GetLabels()
-		if labels == nil {
-			labels = make(map[string]string)
-		}
-		if a.id.IsGlobal() {
-			req := &pb.SetLabelsGlobalAddressRequest{
-				Project:  a.id.Project,
-				Resource: a.id.Address,
-				GlobalSetLabelsRequestResource: &pb.GlobalSetLabelsRequest{
-					Labels:           labels,
-					LabelFingerprint: a.actual.LabelFingerprint,
-				},
-			}
-			op, err := a.gcpGlobalClient.SetLabels(ctx, req)
-			if err != nil {
-				return fmt.Errorf("updating ComputeGlobalAddress labels %s: %w", a.id, err)
-			}
-			if err = op.Wait(ctx); err != nil {
-				return fmt.Errorf("waiting ComputeGlobalAddress %s labels update: %w", a.id, err)
-			}
-		} else {
-			req := &pb.SetLabelsAddressRequest{
-				Project:  a.id.Project,
-				Region:   a.id.Region,
-				Resource: a.id.Address,
-				RegionSetLabelsRequestResource: &pb.RegionSetLabelsRequest{
-					Labels:           labels,
-					LabelFingerprint: a.actual.LabelFingerprint,
-				},
-			}
-			op, err := a.gcpClient.SetLabels(ctx, req)
-			if err != nil {
-				return fmt.Errorf("updating ComputeRegionalAddress labels %s: %w", a.id, err)
-			}
-			if err = op.Wait(ctx); err != nil {
-				return fmt.Errorf("waiting ComputeRegionalAddress %s labels update: %w", a.id, err)
-			}
-		}
+	if !diffRes.Empty() {
+		// Surfacing exact diff back to the user
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
-		// Retrieve latest state after update
-		latest, err := a.get(ctx)
-		if err != nil {
-			return fmt.Errorf("getting ComputeAddress %s after labels update: %w", a.id, err)
-		}
-		return a.updateStatus(ctx, updateOp, latest)
+		// Since ComputeAddress spec is immutable, any change is not supported.
+		return fmt.Errorf("ComputeAddress is immutable and cannot be updated")
 	}
 
-	// Surfacing exact diff back to the user
-	diffRes.Diff.Object = updateOp.GetUnstructured()
-	structuredreporting.ReportDiff(ctx, diffRes.Diff)
+	// Only labels changed
+	log.V(2).Info("updating ComputeAddress labels", "name", a.id)
+	labels := desiredLabels
+	if labels == nil {
+		labels = make(map[string]string)
+	}
+	if a.id.IsGlobal() {
+		req := &pb.SetLabelsGlobalAddressRequest{
+			Project:  a.id.Project,
+			Resource: a.id.Address,
+			GlobalSetLabelsRequestResource: &pb.GlobalSetLabelsRequest{
+				Labels:           labels,
+				LabelFingerprint: a.actual.LabelFingerprint,
+			},
+		}
+		op, err := a.gcpGlobalClient.SetLabels(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating ComputeGlobalAddress labels %s: %w", a.id, err)
+		}
+		if err = op.Wait(ctx); err != nil {
+			return fmt.Errorf("waiting ComputeGlobalAddress %s labels update: %w", a.id, err)
+		}
+	} else {
+		req := &pb.SetLabelsAddressRequest{
+			Project:  a.id.Project,
+			Region:   a.id.Region,
+			Resource: a.id.Address,
+			RegionSetLabelsRequestResource: &pb.RegionSetLabelsRequest{
+				Labels:           labels,
+				LabelFingerprint: a.actual.LabelFingerprint,
+			},
+		}
+		op, err := a.gcpClient.SetLabels(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating ComputeRegionalAddress labels %s: %w", a.id, err)
+		}
+		if err = op.Wait(ctx); err != nil {
+			return fmt.Errorf("waiting ComputeRegionalAddress %s labels update: %w", a.id, err)
+		}
+	}
 
-	// Since ComputeAddress spec is immutable, any change is not supported.
-	return fmt.Errorf("ComputeAddress is immutable and cannot be updated")
+	// Retrieve latest state after update
+	latest, err := a.get(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ComputeAddress %s after labels update: %w", a.id, err)
+	}
+	return a.updateStatus(ctx, updateOp, latest)
 }
 
 func (a *ComputeAddressAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
