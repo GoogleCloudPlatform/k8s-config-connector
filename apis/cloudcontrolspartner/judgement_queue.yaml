@@ -25,10 +25,14 @@ entries:
     group: cloudcontrolspartner.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: accepted
+    note: verified spec, status observedState, identity, and references against proto
   - kind: CloudcontrolspartnerCustomer
     group: cloudcontrolspartner.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: the parent is organizations/{organization}/locations/{location}, and no shared reference type covers it yet; keep location unless one is added
-    status: open
+    status: resolved
+    resolution: accepted
+    note: kept OrganizationRef and Location as top-level parent fields since no shared OrganizationAndLocationRef exists
