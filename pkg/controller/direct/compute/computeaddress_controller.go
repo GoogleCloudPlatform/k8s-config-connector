@@ -249,7 +249,7 @@ func (a *ComputeAddressAdapter) Update(ctx context.Context, updateOp *directbase
 		a.actual,
 		ComputeAddressSpec_v1beta1_FromProto,
 		ComputeAddressSpec_v1beta1_ToProto,
-		normalizeAddressProto,
+		nil,
 	)
 	if err != nil {
 		return err
@@ -424,17 +424,4 @@ func (a *ComputeAddressAdapter) updateStatus(ctx context.Context, op directbase.
 	}
 
 	return op.UpdateStatus(ctx, status, nil)
-}
-
-func normalizeAddressProto(ctx context.Context, obj *pb.Address) error {
-	if obj.AddressType == nil {
-		obj.AddressType = direct.PtrTo("EXTERNAL")
-	}
-	if obj.IpVersion == nil {
-		obj.IpVersion = direct.PtrTo("IPV4")
-	}
-	if obj.NetworkTier == nil {
-		obj.NetworkTier = direct.PtrTo("PREMIUM")
-	}
-	return nil
 }
