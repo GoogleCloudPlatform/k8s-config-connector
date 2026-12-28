@@ -183,7 +183,7 @@ func (a *CloudExadataInfrastructureAdapter) Update(ctx context.Context, updateOp
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CloudExadataInfrastructure", "name", a.id)
 
-	_, report, updateMask, err := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -194,15 +194,31 @@ func (a *CloudExadataInfrastructureAdapter) Update(ctx context.Context, updateOp
 	if err != nil {
 		return err
 	}
-	if report.HasDiff() {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		return fmt.Errorf("updating OracleDatabaseCloudExadataInfrastructure is not supported, fields modified: %v", updateMask.Paths)
+	updated := a.actual
+	if diffRes.Empty() {
+		log.V(2).Info("no field needs update", "name", a.id)
+	} else {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		diffRes.MergedDesired.Name = a.id.String()
+		req := &oracledatabasepb.UpdateCloudExadataInfrastructureRequest{
+			UpdateMask:                 diffRes.FieldMask,
+			CloudExadataInfrastructure: diffRes.MergedDesired,
+		}
+		op, err := a.gcpClient.UpdateCloudExadataInfrastructure(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating CloudExadataInfrastructure %s: %w", a.id, err)
+		}
+		updated, err = op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("CloudExadataInfrastructure %s waiting update: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated CloudExadataInfrastructure", "name", a.id)
 	}
 
 	status := &krm.OracleDatabaseCloudExadataInfrastructureStatus{}
 	mapCtx := &direct.MapContext{}
-	status.ObservedState = OracleDatabaseCloudExadataInfrastructureObservedState_FromProto(mapCtx, a.actual)
+	status.ObservedState = OracleDatabaseCloudExadataInfrastructureObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}

@@ -65,3 +65,11 @@
 - **Release Bundle**: Added `OracleDatabaseODBNetwork` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field references (`location`, `network`, `networkAttachment`) for Step 1b triage.
 - **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseCloudExadataInfrastructure
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, controller, and fuzzer for `OracleDatabaseCloudExadataInfrastructure` (issue #19942).
+- **Parent & Location**: `CloudExadataInfrastructure` is a regional project-parented resource (`projects/{project}/locations/{location}/cloudExadataInfrastructures/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseCloudExadataInfrastructureSpec` to replace separate `ProjectRef` and `Location` fields.
+- **Labels**: Retained `labels map[string]string` in `OracleDatabaseCloudExadataInfrastructureSpec` per direct resource standards.
+- **Controller & Fuzzer**: Regenerated direct controller and fuzzer with `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer`. The regenerated controller cleanly handles updates with `CompareSpecifiedSpec` and field masks. Verified round-trip fuzzing passes with `FOCUS=OracleDatabaseCloudExadataInfrastructure`.
+- **Judgement Queue**: Resolved `location-or-parent-ref` and `untriaged-bulk-generation` entries as `edited` in `apis/oracledatabase/judgement_queue.yaml`.
+- **Validation**: All `apichecks`, identity conformance, and package tests pass cleanly.
