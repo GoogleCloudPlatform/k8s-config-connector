@@ -89,6 +89,7 @@ require (
 	cloud.google.com/go/networkservices v1.4.0
 	cloud.google.com/go/notebooks v1.17.0
 	cloud.google.com/go/observability v0.1.1
+	cloud.google.com/go/oracledatabase v1.9.0
 	cloud.google.com/go/orgpolicy v1.20.0
 	cloud.google.com/go/osconfig v1.21.0
 	cloud.google.com/go/oslogin v1.18.0
@@ -109,6 +110,7 @@ require (
 	cloud.google.com/go/sql v0.7.0
 	cloud.google.com/go/storage v1.70.0
 	cloud.google.com/go/storageinsights v1.8.0
+	cloud.google.com/go/support v1.14.0
 	cloud.google.com/go/translate v1.17.0
 	cloud.google.com/go/vectorsearch v1.3.0
 	cloud.google.com/go/video v1.36.0
