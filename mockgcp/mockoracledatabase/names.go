@@ -59,3 +59,61 @@ func (s *MockService) parseExascaleDbStorageVaultName(name string) (*exascaleDbS
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
 }
+
+// odbNetworkName is a parsed odbNetwork name
+type odbNetworkName struct {
+	Project    *projects.ProjectData
+	Location   string
+	OdbNetwork string
+}
+
+func (n *odbNetworkName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/odbNetworks/" + n.OdbNetwork
+}
+
+func (n *odbNetworkName) Parent() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location
+}
+
+// parseOdbNetworkName parses a string into an odbNetworkName.
+// The expected form is projects/<projectID>/locations/<location>/odbNetworks/<id>
+func (s *MockService) parseOdbNetworkName(name string) (*odbNetworkName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "odbNetworks" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &odbNetworkName{
+			Project:    project,
+			Location:   tokens[3],
+			OdbNetwork: tokens[5],
+		}
+
+		return name, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
+}
+
+// parseOdbNetworkParent parses a parent string into an odbNetworkName.
+// The expected form is projects/<projectID>/locations/<location>
+func (s *MockService) parseOdbNetworkParent(parent string) (*odbNetworkName, error) {
+	tokens := strings.Split(parent, "/")
+
+	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "locations" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &odbNetworkName{
+			Project:  project,
+			Location: tokens[3],
+		}
+
+		return name, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "parent %q is malformed", parent)
+}

@@ -114,3 +114,10 @@
 - **Labels**: Retained `labels map[string]string` on `OracleDatabaseGoldengateDeploymentSpec` per direct resource standards.
 - **Oneof Mapping**: `GoldengateOggDeployment` has a proto oneof `deployment_password_options` covering `admin_password` and `admin_password_secret_version`. Implemented custom mapper `GoldengateOggDeployment_ToProto` in `pkg/controller/direct/oracledatabase/custom_mappers.go` to construct `DeploymentPasswordOptions` correctly from either `AdminPassword` or `AdminPasswordSecretVersionRef`.
 - **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` for newly named reference fields. All unit tests, `apichecks`, and builds pass cleanly.
+
+### [2026-12-28] Greenfield Controller & MockGCP for OracleDatabaseODBNetwork (Mock-Only)
+- **Context**: Greenfield mock-only direct controller, round-trip fuzzer, MockGCP implementation, and release for `OracleDatabaseODBNetwork` (under issue #19990).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer using `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Registered `OracleDatabaseODBNetwork` in `pkg/controller/resourceconfig/static_config.go`.
+- **MockGCP Implementation**: Extended `mockoracledatabase` service with `GetOdbNetwork`, `CreateOdbNetwork`, `UpdateOdbNetwork`, `DeleteOdbNetwork`, and `ListOdbNetworks` methods supporting LROs, state initialization, entitlement ID population, and handling both camelCase and snake_case updateMask field names. Registered `OracleDatabaseODBNetwork` in `config/tests/samples/create/harness.go`.
+- **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseodbnetwork/`. Zero real-GCP HTTP logs or audit probe logs were generated.
+- **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseODBNetwork` CRD, verified parent field conventions (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseODBNetwork` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
