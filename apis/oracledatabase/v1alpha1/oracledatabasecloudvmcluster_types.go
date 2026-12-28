@@ -20,7 +20,8 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,20 +32,17 @@ var OracleDatabaseCloudVMClusterGVK = GroupVersion.WithKind("OracleDatabaseCloud
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.CloudVmCluster
 // +kcc:required-from-proto
 type OracleDatabaseCloudVMClusterSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The OracleDatabaseCloudVMCluster name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. The name of the Exadata Infrastructure resource on which VM
 	//  cluster resource is created, in the following format:
 	//  projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.exadata_infrastructure
 	// +required
-	ExadataInfrastructure *string `json:"exadataInfrastructure,omitempty"`
+	ExadataInfrastructureRef *OracleDatabaseCloudExadataInfrastructureRef `json:"exadataInfrastructureRef,omitempty"`
 
 	// Optional. User friendly name for this resource.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.display_name
@@ -69,7 +67,7 @@ type OracleDatabaseCloudVMClusterSpec struct {
 	// Optional. The name of the VPC network.
 	//  Format: projects/{project}/global/networks/{network}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.network
-	Network *string `json:"network,omitempty"`
+	NetworkRef *computerefs.ComputeNetworkRef `json:"networkRef,omitempty"`
 
 	// Optional. The name of the OdbNetwork associated with the VM Cluster.
 	//  Format:
@@ -77,25 +75,32 @@ type OracleDatabaseCloudVMClusterSpec struct {
 	//  It is optional but if specified, this should match the parent ODBNetwork of
 	//  the odb_subnet and backup_odb_subnet.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.odb_network
-	OdbNetwork *string `json:"odbNetwork,omitempty"`
+	OdbNetworkRef *OracleDatabaseODBNetworkRef `json:"odbNetworkRef,omitempty"`
 
 	// Optional. The name of the OdbSubnet associated with the VM Cluster for
 	//  IP allocation. Format:
 	//  projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.odb_subnet
-	OdbSubnet *string `json:"odbSubnet,omitempty"`
+	OdbSubnetRef *OracleDatabaseODBSubnetRef `json:"odbSubnetRef,omitempty"`
 
 	// Optional. The name of the backup OdbSubnet associated with the VM Cluster.
 	//  Format:
 	//  projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.backup_odb_subnet
-	BackupOdbSubnet *string `json:"backupOdbSubnet,omitempty"`
+	BackupOdbSubnetRef *OracleDatabaseODBSubnetRef `json:"backupOdbSubnetRef,omitempty"`
+
+	// Optional. The name of the OdbDnsZone for using custom domain name for the
+	//  VM Cluster.
+	//  Format:
+	//  projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.odb_dns_zone
+	OdbDNSZoneRef *OracleDatabaseODBDNSZoneRef `json:"odbDNSZoneRef,omitempty"`
 
 	// Optional. The name of ExascaleDbStorageVault associated with the VM
 	//  Cluster. Format:
 	//  projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascale_db_storage_vault}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.CloudVmCluster.exascale_db_storage_vault
-	ExascaleDbStorageVault *string `json:"exascaleDbStorageVault,omitempty"`
+	ExascaleDbStorageVaultRef *OracleDatabaseExascaleDBStorageVaultRef `json:"exascaleDbStorageVaultRef,omitempty"`
 }
 
 // OracleDatabaseCloudVMClusterStatus defines the config connector machine state of OracleDatabaseCloudVMCluster

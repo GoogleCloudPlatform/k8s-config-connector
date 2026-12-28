@@ -40,55 +40,73 @@ entries:
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries; inlined *parent.ProjectAndLocationRef, converted exadataInfrastructure, network, odbNetwork, odbSubnet, backupOdbSubnet, odbDNSZone, and exascaleDbStorageVault to typed references, and retained spec.labels per direct resource standards
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.backupOdbSubnet
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbSubnet (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to backupOdbSubnetRef (*OracleDatabaseODBSubnetRef)
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.exadataInfrastructure
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/CloudExadataInfrastructure (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to exadataInfrastructureRef (*OracleDatabaseCloudExadataInfrastructureRef)
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.exascaleDbStorageVault
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/ExascaleDbStorageVault (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to exascaleDbStorageVaultRef (*OracleDatabaseExascaleDBStorageVaultRef)
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.network
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to compute.googleapis.com/Network (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to networkRef (*computerefs.ComputeNetworkRef)
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbDNSZone
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbDnsZone (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbDNSZoneRef (*OracleDatabaseODBDNSZoneRef)
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbNetwork
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbNetwork (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbNetworkRef (*OracleDatabaseODBNetworkRef)
   - kind: OracleDatabaseCloudVMCluster
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbSubnet
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbSubnet (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbSubnetRef (*OracleDatabaseODBSubnetRef)
   - kind: OracleDatabaseDatabaseConnection
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

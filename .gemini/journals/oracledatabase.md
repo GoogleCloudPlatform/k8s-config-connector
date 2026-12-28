@@ -149,4 +149,17 @@
 - **Labels & Docs**: Preserved `spec.labels` on `OracleDatabaseODBSubnetSpec` per greenfield direct resource conventions. Verified `resource-docs` link (`https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.odbNetworks.odbSubnets`).
 - **Judgement Queue & Validation**: Resolved all 4 judgement queue entries for `OracleDatabaseODBSubnet`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `TestRegisteredTemplatesMatchCAI`, `TestVerifyLabelsTestCasesExist`, and `apichecks` pass cleanly.
 
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseCloudVMCluster
+- **Context**: Triaged `apis/oracledatabase/judgement_queue.yaml` and finalized direct KRM types, identity, and references for `OracleDatabaseCloudVMCluster` (under issue #20027).
+- **Parent & Location**: Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseCloudVMClusterSpec` per Greenfield direct resource standards, replacing separate `projectRef` and `location` fields.
+- **References**: Converted string fields with authoritative proto references into typed references:
+  - `exadataInfrastructure` -> `ExadataInfrastructureRef *OracleDatabaseCloudExadataInfrastructureRef` (required)
+  - `network` -> `NetworkRef *computerefs.ComputeNetworkRef`
+  - `odbNetwork` -> `OdbNetworkRef *OracleDatabaseODBNetworkRef`
+  - `odbSubnet` -> `OdbSubnetRef *OracleDatabaseODBSubnetRef`
+  - `backupOdbSubnet` -> `BackupOdbSubnetRef *OracleDatabaseODBSubnetRef`
+  - `odbDNSZone` -> `OdbDNSZoneRef *OracleDatabaseODBDNSZoneRef`
+  - `exascaleDbStorageVault` -> `ExascaleDbStorageVaultRef *OracleDatabaseExascaleDBStorageVaultRef`
+- **Labels**: Retained `labels map[string]string` on `OracleDatabaseCloudVMClusterSpec` per direct resource standards.
+- **Code Generation & Testing**: Regenerated mappers, deepcopy code, and CRDs via `./apis/oracledatabase/generate.sh`. Verified round-trip focused fuzzer (`FOCUS=OracleDatabaseCloudVMCluster go test ./pkg/fuzztesting/fuzztests`), unit tests, and `apichecks` pass cleanly after updating `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
