@@ -60,7 +60,7 @@ X-Gfe-Server: ESF
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-172535af61ba479faff4a64c9d8d84b24cf6-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -290,7 +290,7 @@ X-Gfe-Server: ESF
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.44.0.0/14",
+        "podIpv4CidrBlock": "10.40.0.0/14",
         "podIpv4RangeUtilization": 0.003,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -315,6 +315,11 @@ X-Gfe-Server: ESF
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "kernel.sem",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -379,7 +384,7 @@ X-Gfe-Server: ESF
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.44.0.0/14",
+        "podIpv4CidrBlock": "10.40.0.0/14",
         "podIpv4RangeUtilization": 0.003,
         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -447,7 +452,7 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
-  "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
+  "baseInstanceName": "gke-cluster-sample-el7mi-default-pool-6d460a69",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -473,7 +478,7 @@ X-Gfe-Server: ESF
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -521,7 +526,7 @@ X-Gfe-Server: ESF
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
       "targetSize": {
         "calculated": 1
       }
@@ -549,6 +554,11 @@ X-Gfe-Server: ESF
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "kernel.sem",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -636,7 +646,7 @@ X-Audit-Probe: true
 X-Gfe-Server: ESF
 
 {
-  "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
+  "baseInstanceName": "gke-cluster-sample-e-nodepool-sample--4e1a2989",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -662,7 +672,7 @@ X-Gfe-Server: ESF
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--05d6cc46",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -710,7 +720,7 @@ X-Gfe-Server: ESF
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--05d6cc46",
       "targetSize": {
         "calculated": 1
       }

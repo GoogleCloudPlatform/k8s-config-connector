@@ -523,6 +523,10 @@ func (a *nodePoolAdapter) buildUpdateNodePoolRequest(diffRes *common.SpecDiffRes
 		updatePaths = append(updatePaths, "config.linux_node_config")
 	}
 	if diffRes.HasPathWithPrefix("config.kubelet_config") {
+		// Note: common.CompareSpecifiedSpec converts desired to proto where []string{} and nil
+		// are indistinguishable in protobuf, so clearing allowedUnsafeSysctls to []string{}
+		// results in an empty diff unless other fields in kubelet_config are modified or
+		// explicitly diffed.
 		updateReq.KubeletConfig = mergedDesired.GetConfig().GetKubeletConfig()
 		updatePaths = append(updatePaths, "config.kubelet_config")
 	}

@@ -683,6 +683,10 @@ type KubeletConfig struct {
 	/* Enable or disable Kubelet read only port. */
 	// +kcc:proto:field=google.container.v1.NodeKubeletConfig.insecure_kubelet_readonly_port_enabled
 	InsecureKubeletReadonlyPortEnabled *bool `json:"insecureKubeletReadonlyPortEnabled,omitempty"`
+
+	/* Defines a comma-separated allowlist of unsafe sysctls or sysctl patterns which can be set on the Pods. */
+	// +kcc:proto:field=google.container.v1.NodeKubeletConfig.allowed_unsafe_sysctls
+	AllowedUnsafeSysctls []string `json:"allowedUnsafeSysctls,omitempty"`
 }
 
 // +kcc:proto=google.container.v1.LinuxNodeConfig

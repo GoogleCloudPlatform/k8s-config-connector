@@ -73,6 +73,10 @@ User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/Goog
     "networkPolicy": {},
     "nodeConfig": {
       "kubeletConfig": {
+        "allowedUnsafeSysctls": [
+          "kernel.msg*",
+          "net.core.somaxconn"
+        ],
         "cpuCfsQuota": true,
         "cpuCfsQuotaPeriod": "100ms",
         "cpuManagerPolicy": "none",
@@ -151,11 +155,11 @@ X-Xss-Protection: 0
         "name": "CLUSTER_CONFIGURING_TOTAL"
       },
       {
-        "intValue": "12",
+        "intValue": "10",
         "name": "CLUSTER_DEPLOYING"
       },
       {
-        "intValue": "12",
+        "intValue": "10",
         "name": "CLUSTER_DEPLOYING_TOTAL"
       },
       {
@@ -198,13 +202,17 @@ X-Xss-Protection: 0
     "gcePersistentDiskCsiDriverConfig": {
       "enabled": true
     },
+    "gcpFilestoreCsiDriverConfig": {
+      "enabled": true
+    },
     "kubernetesDashboard": {
       "disabled": true
     },
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -242,7 +250,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-6a944f98d75d4e5fbdbd6392553f808a3d6b-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-9f956a43b13d48be917dbc0dc5f83207b81b-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -255,9 +263,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "currentMasterVersion": "1.35.5-gke.1241004",
+  "currentMasterVersion": "1.30.5-gke.1014001",
   "currentNodeCount": 1,
-  "currentNodeVersion": "1.35.5-gke.1241004",
+  "currentNodeVersion": "1.30.5-gke.1014001",
   "databaseEncryption": {
     "currentState": "CURRENT_STATE_DECRYPTED",
     "state": "DECRYPTED"
@@ -271,15 +279,15 @@ X-Xss-Protection: 0
   },
   "etag": "abcdef0123A=",
   "id": "000000000000000000000",
-  "initialClusterVersion": "1.35.5-gke.1241004",
+  "initialClusterVersion": "1.30.5-gke.1014001",
   "initialNodeCount": 1,
   "instanceGroupUrls": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
   ],
   "ipAllocationPolicy": {
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
-    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-6a944f98",
+    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -310,7 +318,7 @@ X-Xss-Protection: 0
   "master": {},
   "masterAuth": {
     "clientCertificateConfig": {},
-    "clusterCaCertificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQU13enIyRGhObXJ4UzBidFlHdTBjeW93RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa1kyWTNPREptTUdVdFpHSTFPUzAwTWpWbExXRXpabU10T1dSbU56Z3lOREJsWXpFMwpNQ0FYRFRJMk1EY3hNREF3TWpJd05sb1lEekl3TlRZd056QXlNREV5TWpBMldqQXZNUzB3S3dZRFZRUURFeVJqClpqYzRNbVl3WlMxa1lqVTVMVFF5TldVdFlUTm1ZeTA1WkdZM09ESTBNR1ZqTVRjd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDcGFzWXVidDlFNVFtOEdVRTEwWVlub1RBWXY1S1dieFJHS3FtNQpyWklEQ2NBUTVISHp2Um9KY1dibElHMzBONnllTE10eUt1WXhXSFRKL0wxK1IvZlp6d0FOVnZJcWpOc0lTTHMyClZNb29peGJJd0lCdkRnN1ByaFkrMDRDYzZ4Zm1sS1A3U0dhTlQ1Sm9CUVM5UUFjSXFWWjV3MS8yUE9mcFVIUWYKcmpPbDJ6RzJlcFpiWGdyeEdhem8zKy9RbXJsdVB1S2p1ZXp0aXhlL3ZtSHJZTk11L0ZUOEYvQWtJNWxyY0hLNApGMjRoN0VNTVZwV0xYdzdRWnFmenpvSWNmR0dJaG9GWUw0bkJTaHI4WklYVmdMSTJRakI3NEx4NGtJOHd6QlRtCllsWktCMzVZVHJtdCtlU3VTYXowQkV4WFJYUllHeDFVTkUwb3RFYmtmNHJqNzZrQ1phOW4zeWt0cVo4eXlBRnAKZkkyU3R0SmtKT3c1cEV6YnExQTRWLzlDWjNJbDlZYWQycHBBT2ZTYWltbzNsaDJRT1NrcW0vZlBqWk84RVBneApoSTR0RklNZld3TkI2Yy82aVljTEZtd3A4bUhybWdqYlVXMGV6Ym1hS0pwbW9LY25US0Y5c1BKQU9BUG1kV1RMCk0vcHVGQlBKWUQvMnBxVlVpODlJQzF1TEtHMENBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSVFiYmhSQ1VxdkRlZy9CemtRS0MvSmhIakoyTUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQnBTMnRQcTc1c3cvekpIeEM5U3B3c0VxYkppSk9SRkFoc1l1V2RhdXdYCmhzdER1S00xckcrWTRsd3FmREtBdVFoN0NlbEFHSUpEY0h2QjBMcC9FaWVvd0V0cXpsY3k0cnFhVEoxTnFjYnIKZmthUW1Hc3FreGhGUjVvc0FTdzk5MjhkR3Nmb2l5alVXZXhwSlpwd245Um8yempnbURYTkpZdm5nOGF1VWVWZApDM0xmK2x5Z3lOaU92QVBKQ09nZkFxTms3YkVucys2NjJLQkFFU1dTNEdkN0Z4eUFLM3cyUU9FbGFKY1ZCS28zClJQSFFyVGJoRkZHTi8rVm1ZOStqR21SOVVEZXZWRTFxaWhaNFAvWFFLYjRZaW11RU1BSytyT0UrUzlXOU5RbDMKd21oZ3EwckZ3bHoySjZMZFpVT0NTakFRVml3MnlPdDBBSUJaZjZqVVdBYlFGQUNUa1dOczVXOU42bVBIVDlmTQpDd3lmbDM2a203WE5jT3N2M29CbEJzSjNDL0FzaG1odDBSbG1BbjNpNUJlWDJFVWNkbkZVRUtDZHVrek5VenBMCjFoTmxzMUJlTVl0NEJlY2YxaVYyM0RzLzIwTktBR1M5NWd3dThxMDVjcW1EZG5Sd2tUYlF1RUJXQ1NhbmlXWEkKMjNoNzJncUxBcE41N2hGdVA3TlBNZUk9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+    "clusterCaCertificate": "1234567890abcdefghijklmn"
   },
   "masterAuthorizedNetworksConfig": {
     "gcpPublicCidrsAccessEnabled": true
@@ -355,6 +363,10 @@ X-Xss-Protection: 0
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -364,7 +376,11 @@ X-Xss-Protection: 0
       "imageMinimumGcAge": "1m0s",
       "insecureKubeletReadonlyPortEnabled": false,
       "maxParallelImagePulls": 2,
-      "podPidsLimit": "1024"
+      "podPidsLimit": "1024",
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "loggingConfig": {
       "variantConfig": {
@@ -376,7 +392,7 @@ X-Xss-Protection: 0
       "disable-legacy-endpoints": "true"
     },
     "nodeImageConfig": {
-      "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+      "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
       "imageProject": "gke-node-images"
     },
     "oauthScopes": [
@@ -428,6 +444,10 @@ X-Xss-Protection: 0
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -449,7 +469,7 @@ X-Xss-Protection: 0
           "disable-legacy-endpoints": "true"
         },
         "nodeImageConfig": {
-          "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+          "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
           "imageProject": "gke-node-images"
         },
         "oauthScopes": [
@@ -469,11 +489,14 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "b6e90000-41dd-47db-b06f-f63ea37bcf3e",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
-        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
       ],
+      "kubeletCertInfo": {
+        "tpmBootstrapCertExpireTime": "2024-04-01T12:34:56.123456Z"
+      },
       "locations": [
         "us-central1-a"
       ],
@@ -489,8 +512,8 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.56.0.0/14",
-        "podRange": "gke-containercluster-${uniqueId}-pods-6a944f98",
+        "podIpv4CidrBlock": "10.104.0.0/14",
+        "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
       "podIpv4CidrSize": 24,
@@ -500,7 +523,7 @@ X-Xss-Protection: 0
         "maxSurge": 1,
         "strategy": "SURGE"
       },
-      "version": "1.35.5-gke.1241004"
+      "version": "1.30.5-gke.1014001"
     }
   ],
   "notificationConfig": {
@@ -548,7 +571,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -562,7 +585,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-containercluster-swx-default-pool-df62fe11",
+  "baseInstanceName": "gke-containercluster-ajx-default-pool-9f5c6f20",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -573,6 +596,7 @@ X-Xss-Protection: 0
     "recreating": 0,
     "refreshing": 0,
     "restarting": 0,
+    "restartingInPlace": 0,
     "resuming": 0,
     "starting": 0,
     "stopping": 0,
@@ -581,18 +605,18 @@ X-Xss-Protection: 0
   },
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
-  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp",
   "instanceLifecyclePolicy": {
     "defaultActionOnFailure": "REPAIR",
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
-  "name": "gke-containercluster-swx-default-pool-df62fe11-grp",
+  "name": "gke-containercluster-abcdef-normalized-grp",
   "satisfiesPzs": true,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp",
   "serviceAccount": "service-${projectNumber}@container-engine-robot.iam.gserviceaccount.com",
   "standbyPolicy": {
     "mode": "MANUAL"
@@ -635,7 +659,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
       "targetSize": {
         "calculated": 1
       }
@@ -667,13 +691,17 @@ X-Xss-Protection: 0
     "gcePersistentDiskCsiDriverConfig": {
       "enabled": true
     },
+    "gcpFilestoreCsiDriverConfig": {
+      "enabled": true
+    },
     "kubernetesDashboard": {
       "disabled": true
     },
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -711,7 +739,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-6a944f98d75d4e5fbdbd6392553f808a3d6b-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-9f956a43b13d48be917dbc0dc5f83207b81b-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -724,9 +752,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "currentMasterVersion": "1.35.5-gke.1241004",
+  "currentMasterVersion": "1.30.5-gke.1014001",
   "currentNodeCount": 1,
-  "currentNodeVersion": "1.35.5-gke.1241004",
+  "currentNodeVersion": "1.30.5-gke.1014001",
   "databaseEncryption": {
     "currentState": "CURRENT_STATE_DECRYPTED",
     "state": "DECRYPTED"
@@ -740,15 +768,15 @@ X-Xss-Protection: 0
   },
   "etag": "abcdef0123A=",
   "id": "000000000000000000000",
-  "initialClusterVersion": "1.35.5-gke.1241004",
+  "initialClusterVersion": "1.30.5-gke.1014001",
   "initialNodeCount": 1,
   "instanceGroupUrls": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
   ],
   "ipAllocationPolicy": {
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
-    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-6a944f98",
+    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -779,7 +807,7 @@ X-Xss-Protection: 0
   "master": {},
   "masterAuth": {
     "clientCertificateConfig": {},
-    "clusterCaCertificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQU13enIyRGhObXJ4UzBidFlHdTBjeW93RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa1kyWTNPREptTUdVdFpHSTFPUzAwTWpWbExXRXpabU10T1dSbU56Z3lOREJsWXpFMwpNQ0FYRFRJMk1EY3hNREF3TWpJd05sb1lEekl3TlRZd056QXlNREV5TWpBMldqQXZNUzB3S3dZRFZRUURFeVJqClpqYzRNbVl3WlMxa1lqVTVMVFF5TldVdFlUTm1ZeTA1WkdZM09ESTBNR1ZqTVRjd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDcGFzWXVidDlFNVFtOEdVRTEwWVlub1RBWXY1S1dieFJHS3FtNQpyWklEQ2NBUTVISHp2Um9KY1dibElHMzBONnllTE10eUt1WXhXSFRKL0wxK1IvZlp6d0FOVnZJcWpOc0lTTHMyClZNb29peGJJd0lCdkRnN1ByaFkrMDRDYzZ4Zm1sS1A3U0dhTlQ1Sm9CUVM5UUFjSXFWWjV3MS8yUE9mcFVIUWYKcmpPbDJ6RzJlcFpiWGdyeEdhem8zKy9RbXJsdVB1S2p1ZXp0aXhlL3ZtSHJZTk11L0ZUOEYvQWtJNWxyY0hLNApGMjRoN0VNTVZwV0xYdzdRWnFmenpvSWNmR0dJaG9GWUw0bkJTaHI4WklYVmdMSTJRakI3NEx4NGtJOHd6QlRtCllsWktCMzVZVHJtdCtlU3VTYXowQkV4WFJYUllHeDFVTkUwb3RFYmtmNHJqNzZrQ1phOW4zeWt0cVo4eXlBRnAKZkkyU3R0SmtKT3c1cEV6YnExQTRWLzlDWjNJbDlZYWQycHBBT2ZTYWltbzNsaDJRT1NrcW0vZlBqWk84RVBneApoSTR0RklNZld3TkI2Yy82aVljTEZtd3A4bUhybWdqYlVXMGV6Ym1hS0pwbW9LY25US0Y5c1BKQU9BUG1kV1RMCk0vcHVGQlBKWUQvMnBxVlVpODlJQzF1TEtHMENBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSVFiYmhSQ1VxdkRlZy9CemtRS0MvSmhIakoyTUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQnBTMnRQcTc1c3cvekpIeEM5U3B3c0VxYkppSk9SRkFoc1l1V2RhdXdYCmhzdER1S00xckcrWTRsd3FmREtBdVFoN0NlbEFHSUpEY0h2QjBMcC9FaWVvd0V0cXpsY3k0cnFhVEoxTnFjYnIKZmthUW1Hc3FreGhGUjVvc0FTdzk5MjhkR3Nmb2l5alVXZXhwSlpwd245Um8yempnbURYTkpZdm5nOGF1VWVWZApDM0xmK2x5Z3lOaU92QVBKQ09nZkFxTms3YkVucys2NjJLQkFFU1dTNEdkN0Z4eUFLM3cyUU9FbGFKY1ZCS28zClJQSFFyVGJoRkZHTi8rVm1ZOStqR21SOVVEZXZWRTFxaWhaNFAvWFFLYjRZaW11RU1BSytyT0UrUzlXOU5RbDMKd21oZ3EwckZ3bHoySjZMZFpVT0NTakFRVml3MnlPdDBBSUJaZjZqVVdBYlFGQUNUa1dOczVXOU42bVBIVDlmTQpDd3lmbDM2a203WE5jT3N2M29CbEJzSjNDL0FzaG1odDBSbG1BbjNpNUJlWDJFVWNkbkZVRUtDZHVrek5VenBMCjFoTmxzMUJlTVl0NEJlY2YxaVYyM0RzLzIwTktBR1M5NWd3dThxMDVjcW1EZG5Sd2tUYlF1RUJXQ1NhbmlXWEkKMjNoNzJncUxBcE41N2hGdVA3TlBNZUk9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+    "clusterCaCertificate": "1234567890abcdefghijklmn"
   },
   "masterAuthorizedNetworksConfig": {
     "gcpPublicCidrsAccessEnabled": true
@@ -824,6 +852,10 @@ X-Xss-Protection: 0
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -833,7 +865,11 @@ X-Xss-Protection: 0
       "imageMinimumGcAge": "1m0s",
       "insecureKubeletReadonlyPortEnabled": false,
       "maxParallelImagePulls": 2,
-      "podPidsLimit": "1024"
+      "podPidsLimit": "1024",
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "loggingConfig": {
       "variantConfig": {
@@ -845,7 +881,7 @@ X-Xss-Protection: 0
       "disable-legacy-endpoints": "true"
     },
     "nodeImageConfig": {
-      "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+      "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
       "imageProject": "gke-node-images"
     },
     "oauthScopes": [
@@ -897,6 +933,10 @@ X-Xss-Protection: 0
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -918,7 +958,7 @@ X-Xss-Protection: 0
           "disable-legacy-endpoints": "true"
         },
         "nodeImageConfig": {
-          "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+          "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
           "imageProject": "gke-node-images"
         },
         "oauthScopes": [
@@ -938,11 +978,14 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "b6e90000-41dd-47db-b06f-f63ea37bcf3e",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
-        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
       ],
+      "kubeletCertInfo": {
+        "tpmBootstrapCertExpireTime": "2024-04-01T12:34:56.123456Z"
+      },
       "locations": [
         "us-central1-a"
       ],
@@ -958,8 +1001,8 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.56.0.0/14",
-        "podRange": "gke-containercluster-${uniqueId}-pods-6a944f98",
+        "podIpv4CidrBlock": "10.104.0.0/14",
+        "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
       "podIpv4CidrSize": 24,
@@ -969,7 +1012,7 @@ X-Xss-Protection: 0
         "maxSurge": 1,
         "strategy": "SURGE"
       },
-      "version": "1.35.5-gke.1241004"
+      "version": "1.30.5-gke.1014001"
     }
   ],
   "notificationConfig": {
@@ -1017,7 +1060,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1031,7 +1074,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-containercluster-swx-default-pool-df62fe11",
+  "baseInstanceName": "gke-containercluster-ajx-default-pool-9f5c6f20",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1042,6 +1085,7 @@ X-Xss-Protection: 0
     "recreating": 0,
     "refreshing": 0,
     "restarting": 0,
+    "restartingInPlace": 0,
     "resuming": 0,
     "starting": 0,
     "stopping": 0,
@@ -1050,18 +1094,18 @@ X-Xss-Protection: 0
   },
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
-  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp",
   "instanceLifecyclePolicy": {
     "defaultActionOnFailure": "REPAIR",
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
-  "name": "gke-containercluster-swx-default-pool-df62fe11-grp",
+  "name": "gke-containercluster-abcdef-normalized-grp",
   "satisfiesPzs": true,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp",
   "serviceAccount": "service-${projectNumber}@container-engine-robot.iam.gserviceaccount.com",
   "standbyPolicy": {
     "mode": "MANUAL"
@@ -1104,7 +1148,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
       "targetSize": {
         "calculated": 1
       }
@@ -1136,13 +1180,17 @@ X-Xss-Protection: 0
     "gcePersistentDiskCsiDriverConfig": {
       "enabled": true
     },
+    "gcpFilestoreCsiDriverConfig": {
+      "enabled": true
+    },
     "kubernetesDashboard": {
       "disabled": true
     },
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -1180,7 +1228,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-6a944f98d75d4e5fbdbd6392553f808a3d6b-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-9f956a43b13d48be917dbc0dc5f83207b81b-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -1193,9 +1241,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "currentMasterVersion": "1.35.5-gke.1241004",
+  "currentMasterVersion": "1.30.5-gke.1014001",
   "currentNodeCount": 1,
-  "currentNodeVersion": "1.35.5-gke.1241004",
+  "currentNodeVersion": "1.30.5-gke.1014001",
   "databaseEncryption": {
     "currentState": "CURRENT_STATE_DECRYPTED",
     "state": "DECRYPTED"
@@ -1209,15 +1257,15 @@ X-Xss-Protection: 0
   },
   "etag": "abcdef0123A=",
   "id": "000000000000000000000",
-  "initialClusterVersion": "1.35.5-gke.1241004",
+  "initialClusterVersion": "1.30.5-gke.1014001",
   "initialNodeCount": 1,
   "instanceGroupUrls": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
   ],
   "ipAllocationPolicy": {
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
-    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-6a944f98",
+    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -1248,7 +1296,7 @@ X-Xss-Protection: 0
   "master": {},
   "masterAuth": {
     "clientCertificateConfig": {},
-    "clusterCaCertificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQU13enIyRGhObXJ4UzBidFlHdTBjeW93RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa1kyWTNPREptTUdVdFpHSTFPUzAwTWpWbExXRXpabU10T1dSbU56Z3lOREJsWXpFMwpNQ0FYRFRJMk1EY3hNREF3TWpJd05sb1lEekl3TlRZd056QXlNREV5TWpBMldqQXZNUzB3S3dZRFZRUURFeVJqClpqYzRNbVl3WlMxa1lqVTVMVFF5TldVdFlUTm1ZeTA1WkdZM09ESTBNR1ZqTVRjd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDcGFzWXVidDlFNVFtOEdVRTEwWVlub1RBWXY1S1dieFJHS3FtNQpyWklEQ2NBUTVISHp2Um9KY1dibElHMzBONnllTE10eUt1WXhXSFRKL0wxK1IvZlp6d0FOVnZJcWpOc0lTTHMyClZNb29peGJJd0lCdkRnN1ByaFkrMDRDYzZ4Zm1sS1A3U0dhTlQ1Sm9CUVM5UUFjSXFWWjV3MS8yUE9mcFVIUWYKcmpPbDJ6RzJlcFpiWGdyeEdhem8zKy9RbXJsdVB1S2p1ZXp0aXhlL3ZtSHJZTk11L0ZUOEYvQWtJNWxyY0hLNApGMjRoN0VNTVZwV0xYdzdRWnFmenpvSWNmR0dJaG9GWUw0bkJTaHI4WklYVmdMSTJRakI3NEx4NGtJOHd6QlRtCllsWktCMzVZVHJtdCtlU3VTYXowQkV4WFJYUllHeDFVTkUwb3RFYmtmNHJqNzZrQ1phOW4zeWt0cVo4eXlBRnAKZkkyU3R0SmtKT3c1cEV6YnExQTRWLzlDWjNJbDlZYWQycHBBT2ZTYWltbzNsaDJRT1NrcW0vZlBqWk84RVBneApoSTR0RklNZld3TkI2Yy82aVljTEZtd3A4bUhybWdqYlVXMGV6Ym1hS0pwbW9LY25US0Y5c1BKQU9BUG1kV1RMCk0vcHVGQlBKWUQvMnBxVlVpODlJQzF1TEtHMENBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSVFiYmhSQ1VxdkRlZy9CemtRS0MvSmhIakoyTUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQnBTMnRQcTc1c3cvekpIeEM5U3B3c0VxYkppSk9SRkFoc1l1V2RhdXdYCmhzdER1S00xckcrWTRsd3FmREtBdVFoN0NlbEFHSUpEY0h2QjBMcC9FaWVvd0V0cXpsY3k0cnFhVEoxTnFjYnIKZmthUW1Hc3FreGhGUjVvc0FTdzk5MjhkR3Nmb2l5alVXZXhwSlpwd245Um8yempnbURYTkpZdm5nOGF1VWVWZApDM0xmK2x5Z3lOaU92QVBKQ09nZkFxTms3YkVucys2NjJLQkFFU1dTNEdkN0Z4eUFLM3cyUU9FbGFKY1ZCS28zClJQSFFyVGJoRkZHTi8rVm1ZOStqR21SOVVEZXZWRTFxaWhaNFAvWFFLYjRZaW11RU1BSytyT0UrUzlXOU5RbDMKd21oZ3EwckZ3bHoySjZMZFpVT0NTakFRVml3MnlPdDBBSUJaZjZqVVdBYlFGQUNUa1dOczVXOU42bVBIVDlmTQpDd3lmbDM2a203WE5jT3N2M29CbEJzSjNDL0FzaG1odDBSbG1BbjNpNUJlWDJFVWNkbkZVRUtDZHVrek5VenBMCjFoTmxzMUJlTVl0NEJlY2YxaVYyM0RzLzIwTktBR1M5NWd3dThxMDVjcW1EZG5Sd2tUYlF1RUJXQ1NhbmlXWEkKMjNoNzJncUxBcE41N2hGdVA3TlBNZUk9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+    "clusterCaCertificate": "1234567890abcdefghijklmn"
   },
   "masterAuthorizedNetworksConfig": {
     "gcpPublicCidrsAccessEnabled": true
@@ -1293,6 +1341,10 @@ X-Xss-Protection: 0
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -1302,7 +1354,11 @@ X-Xss-Protection: 0
       "imageMinimumGcAge": "1m0s",
       "insecureKubeletReadonlyPortEnabled": false,
       "maxParallelImagePulls": 2,
-      "podPidsLimit": "1024"
+      "podPidsLimit": "1024",
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "loggingConfig": {
       "variantConfig": {
@@ -1314,7 +1370,7 @@ X-Xss-Protection: 0
       "disable-legacy-endpoints": "true"
     },
     "nodeImageConfig": {
-      "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+      "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
       "imageProject": "gke-node-images"
     },
     "oauthScopes": [
@@ -1366,6 +1422,10 @@ X-Xss-Protection: 0
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -1387,7 +1447,7 @@ X-Xss-Protection: 0
           "disable-legacy-endpoints": "true"
         },
         "nodeImageConfig": {
-          "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+          "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
           "imageProject": "gke-node-images"
         },
         "oauthScopes": [
@@ -1407,11 +1467,14 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "b6e90000-41dd-47db-b06f-f63ea37bcf3e",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
-        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
       ],
+      "kubeletCertInfo": {
+        "tpmBootstrapCertExpireTime": "2024-04-01T12:34:56.123456Z"
+      },
       "locations": [
         "us-central1-a"
       ],
@@ -1427,8 +1490,8 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.56.0.0/14",
-        "podRange": "gke-containercluster-${uniqueId}-pods-6a944f98",
+        "podIpv4CidrBlock": "10.104.0.0/14",
+        "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
       "podIpv4CidrSize": 24,
@@ -1438,7 +1501,7 @@ X-Xss-Protection: 0
         "maxSurge": 1,
         "strategy": "SURGE"
       },
-      "version": "1.35.5-gke.1241004"
+      "version": "1.30.5-gke.1014001"
     }
   ],
   "notificationConfig": {
@@ -1486,7 +1549,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1500,7 +1563,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-containercluster-swx-default-pool-df62fe11",
+  "baseInstanceName": "gke-containercluster-ajx-default-pool-9f5c6f20",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1511,6 +1574,7 @@ X-Xss-Protection: 0
     "recreating": 0,
     "refreshing": 0,
     "restarting": 0,
+    "restartingInPlace": 0,
     "resuming": 0,
     "starting": 0,
     "stopping": 0,
@@ -1519,18 +1583,18 @@ X-Xss-Protection: 0
   },
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
-  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp",
   "instanceLifecyclePolicy": {
     "defaultActionOnFailure": "REPAIR",
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
-  "name": "gke-containercluster-swx-default-pool-df62fe11-grp",
+  "name": "gke-containercluster-abcdef-normalized-grp",
   "satisfiesPzs": true,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp",
   "serviceAccount": "service-${projectNumber}@container-engine-robot.iam.gserviceaccount.com",
   "standbyPolicy": {
     "mode": "MANUAL"
@@ -1573,7 +1637,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
       "targetSize": {
         "calculated": 1
       }
@@ -1605,13 +1669,17 @@ X-Xss-Protection: 0
     "gcePersistentDiskCsiDriverConfig": {
       "enabled": true
     },
+    "gcpFilestoreCsiDriverConfig": {
+      "enabled": true
+    },
     "kubernetesDashboard": {
       "disabled": true
     },
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -1649,7 +1717,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-6a944f98d75d4e5fbdbd6392553f808a3d6b-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-9f956a43b13d48be917dbc0dc5f83207b81b-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -1662,9 +1730,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "currentMasterVersion": "1.35.5-gke.1241004",
+  "currentMasterVersion": "1.30.5-gke.1014001",
   "currentNodeCount": 1,
-  "currentNodeVersion": "1.35.5-gke.1241004",
+  "currentNodeVersion": "1.30.5-gke.1014001",
   "databaseEncryption": {
     "currentState": "CURRENT_STATE_DECRYPTED",
     "state": "DECRYPTED"
@@ -1678,15 +1746,15 @@ X-Xss-Protection: 0
   },
   "etag": "abcdef0123A=",
   "id": "000000000000000000000",
-  "initialClusterVersion": "1.35.5-gke.1241004",
+  "initialClusterVersion": "1.30.5-gke.1014001",
   "initialNodeCount": 1,
   "instanceGroupUrls": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
   ],
   "ipAllocationPolicy": {
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
-    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-6a944f98",
+    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -1717,7 +1785,7 @@ X-Xss-Protection: 0
   "master": {},
   "masterAuth": {
     "clientCertificateConfig": {},
-    "clusterCaCertificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQU13enIyRGhObXJ4UzBidFlHdTBjeW93RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa1kyWTNPREptTUdVdFpHSTFPUzAwTWpWbExXRXpabU10T1dSbU56Z3lOREJsWXpFMwpNQ0FYRFRJMk1EY3hNREF3TWpJd05sb1lEekl3TlRZd056QXlNREV5TWpBMldqQXZNUzB3S3dZRFZRUURFeVJqClpqYzRNbVl3WlMxa1lqVTVMVFF5TldVdFlUTm1ZeTA1WkdZM09ESTBNR1ZqTVRjd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDcGFzWXVidDlFNVFtOEdVRTEwWVlub1RBWXY1S1dieFJHS3FtNQpyWklEQ2NBUTVISHp2Um9KY1dibElHMzBONnllTE10eUt1WXhXSFRKL0wxK1IvZlp6d0FOVnZJcWpOc0lTTHMyClZNb29peGJJd0lCdkRnN1ByaFkrMDRDYzZ4Zm1sS1A3U0dhTlQ1Sm9CUVM5UUFjSXFWWjV3MS8yUE9mcFVIUWYKcmpPbDJ6RzJlcFpiWGdyeEdhem8zKy9RbXJsdVB1S2p1ZXp0aXhlL3ZtSHJZTk11L0ZUOEYvQWtJNWxyY0hLNApGMjRoN0VNTVZwV0xYdzdRWnFmenpvSWNmR0dJaG9GWUw0bkJTaHI4WklYVmdMSTJRakI3NEx4NGtJOHd6QlRtCllsWktCMzVZVHJtdCtlU3VTYXowQkV4WFJYUllHeDFVTkUwb3RFYmtmNHJqNzZrQ1phOW4zeWt0cVo4eXlBRnAKZkkyU3R0SmtKT3c1cEV6YnExQTRWLzlDWjNJbDlZYWQycHBBT2ZTYWltbzNsaDJRT1NrcW0vZlBqWk84RVBneApoSTR0RklNZld3TkI2Yy82aVljTEZtd3A4bUhybWdqYlVXMGV6Ym1hS0pwbW9LY25US0Y5c1BKQU9BUG1kV1RMCk0vcHVGQlBKWUQvMnBxVlVpODlJQzF1TEtHMENBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSVFiYmhSQ1VxdkRlZy9CemtRS0MvSmhIakoyTUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQnBTMnRQcTc1c3cvekpIeEM5U3B3c0VxYkppSk9SRkFoc1l1V2RhdXdYCmhzdER1S00xckcrWTRsd3FmREtBdVFoN0NlbEFHSUpEY0h2QjBMcC9FaWVvd0V0cXpsY3k0cnFhVEoxTnFjYnIKZmthUW1Hc3FreGhGUjVvc0FTdzk5MjhkR3Nmb2l5alVXZXhwSlpwd245Um8yempnbURYTkpZdm5nOGF1VWVWZApDM0xmK2x5Z3lOaU92QVBKQ09nZkFxTms3YkVucys2NjJLQkFFU1dTNEdkN0Z4eUFLM3cyUU9FbGFKY1ZCS28zClJQSFFyVGJoRkZHTi8rVm1ZOStqR21SOVVEZXZWRTFxaWhaNFAvWFFLYjRZaW11RU1BSytyT0UrUzlXOU5RbDMKd21oZ3EwckZ3bHoySjZMZFpVT0NTakFRVml3MnlPdDBBSUJaZjZqVVdBYlFGQUNUa1dOczVXOU42bVBIVDlmTQpDd3lmbDM2a203WE5jT3N2M29CbEJzSjNDL0FzaG1odDBSbG1BbjNpNUJlWDJFVWNkbkZVRUtDZHVrek5VenBMCjFoTmxzMUJlTVl0NEJlY2YxaVYyM0RzLzIwTktBR1M5NWd3dThxMDVjcW1EZG5Sd2tUYlF1RUJXQ1NhbmlXWEkKMjNoNzJncUxBcE41N2hGdVA3TlBNZUk9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+    "clusterCaCertificate": "1234567890abcdefghijklmn"
   },
   "masterAuthorizedNetworksConfig": {
     "gcpPublicCidrsAccessEnabled": true
@@ -1762,6 +1830,10 @@ X-Xss-Protection: 0
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -1771,7 +1843,11 @@ X-Xss-Protection: 0
       "imageMinimumGcAge": "1m0s",
       "insecureKubeletReadonlyPortEnabled": false,
       "maxParallelImagePulls": 2,
-      "podPidsLimit": "1024"
+      "podPidsLimit": "1024",
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "loggingConfig": {
       "variantConfig": {
@@ -1783,7 +1859,7 @@ X-Xss-Protection: 0
       "disable-legacy-endpoints": "true"
     },
     "nodeImageConfig": {
-      "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+      "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
       "imageProject": "gke-node-images"
     },
     "oauthScopes": [
@@ -1835,6 +1911,10 @@ X-Xss-Protection: 0
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -1856,7 +1936,7 @@ X-Xss-Protection: 0
           "disable-legacy-endpoints": "true"
         },
         "nodeImageConfig": {
-          "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+          "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
           "imageProject": "gke-node-images"
         },
         "oauthScopes": [
@@ -1876,11 +1956,14 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "b6e90000-41dd-47db-b06f-f63ea37bcf3e",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
-        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
       ],
+      "kubeletCertInfo": {
+        "tpmBootstrapCertExpireTime": "2024-04-01T12:34:56.123456Z"
+      },
       "locations": [
         "us-central1-a"
       ],
@@ -1896,8 +1979,8 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.56.0.0/14",
-        "podRange": "gke-containercluster-${uniqueId}-pods-6a944f98",
+        "podIpv4CidrBlock": "10.104.0.0/14",
+        "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
       "podIpv4CidrSize": 24,
@@ -1907,7 +1990,7 @@ X-Xss-Protection: 0
         "maxSurge": 1,
         "strategy": "SURGE"
       },
-      "version": "1.35.5-gke.1241004"
+      "version": "1.30.5-gke.1014001"
     }
   ],
   "notificationConfig": {
@@ -1955,7 +2038,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -1969,7 +2052,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-containercluster-swx-default-pool-df62fe11",
+  "baseInstanceName": "gke-containercluster-ajx-default-pool-9f5c6f20",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -1980,6 +2063,7 @@ X-Xss-Protection: 0
     "recreating": 0,
     "refreshing": 0,
     "restarting": 0,
+    "restartingInPlace": 0,
     "resuming": 0,
     "starting": 0,
     "stopping": 0,
@@ -1988,18 +2072,18 @@ X-Xss-Protection: 0
   },
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
-  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp",
   "instanceLifecyclePolicy": {
     "defaultActionOnFailure": "REPAIR",
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
-  "name": "gke-containercluster-swx-default-pool-df62fe11-grp",
+  "name": "gke-containercluster-abcdef-normalized-grp",
   "satisfiesPzs": true,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp",
   "serviceAccount": "service-${projectNumber}@container-engine-robot.iam.gserviceaccount.com",
   "standbyPolicy": {
     "mode": "MANUAL"
@@ -2042,7 +2126,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
       "targetSize": {
         "calculated": 1
       }
@@ -2074,13 +2158,17 @@ X-Xss-Protection: 0
     "gcePersistentDiskCsiDriverConfig": {
       "enabled": true
     },
+    "gcpFilestoreCsiDriverConfig": {
+      "enabled": true
+    },
     "kubernetesDashboard": {
       "disabled": true
     },
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -2118,7 +2206,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-6a944f98d75d4e5fbdbd6392553f808a3d6b-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-9f956a43b13d48be917dbc0dc5f83207b81b-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -2131,9 +2219,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "currentMasterVersion": "1.35.5-gke.1241004",
+  "currentMasterVersion": "1.30.5-gke.1014001",
   "currentNodeCount": 1,
-  "currentNodeVersion": "1.35.5-gke.1241004",
+  "currentNodeVersion": "1.30.5-gke.1014001",
   "databaseEncryption": {
     "currentState": "CURRENT_STATE_DECRYPTED",
     "state": "DECRYPTED"
@@ -2147,15 +2235,16 @@ X-Xss-Protection: 0
   },
   "etag": "abcdef0123A=",
   "id": "000000000000000000000",
-  "initialClusterVersion": "1.35.5-gke.1241004",
+  "initialClusterVersion": "1.30.5-gke.1014001",
   "initialNodeCount": 1,
   "instanceGroupUrls": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
   ],
   "ipAllocationPolicy": {
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
-    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-6a944f98",
+    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
+    "defaultPodIpv4RangeUtilization": 0.001,
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -2186,7 +2275,7 @@ X-Xss-Protection: 0
   "master": {},
   "masterAuth": {
     "clientCertificateConfig": {},
-    "clusterCaCertificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQU13enIyRGhObXJ4UzBidFlHdTBjeW93RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa1kyWTNPREptTUdVdFpHSTFPUzAwTWpWbExXRXpabU10T1dSbU56Z3lOREJsWXpFMwpNQ0FYRFRJMk1EY3hNREF3TWpJd05sb1lEekl3TlRZd056QXlNREV5TWpBMldqQXZNUzB3S3dZRFZRUURFeVJqClpqYzRNbVl3WlMxa1lqVTVMVFF5TldVdFlUTm1ZeTA1WkdZM09ESTBNR1ZqTVRjd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDcGFzWXVidDlFNVFtOEdVRTEwWVlub1RBWXY1S1dieFJHS3FtNQpyWklEQ2NBUTVISHp2Um9KY1dibElHMzBONnllTE10eUt1WXhXSFRKL0wxK1IvZlp6d0FOVnZJcWpOc0lTTHMyClZNb29peGJJd0lCdkRnN1ByaFkrMDRDYzZ4Zm1sS1A3U0dhTlQ1Sm9CUVM5UUFjSXFWWjV3MS8yUE9mcFVIUWYKcmpPbDJ6RzJlcFpiWGdyeEdhem8zKy9RbXJsdVB1S2p1ZXp0aXhlL3ZtSHJZTk11L0ZUOEYvQWtJNWxyY0hLNApGMjRoN0VNTVZwV0xYdzdRWnFmenpvSWNmR0dJaG9GWUw0bkJTaHI4WklYVmdMSTJRakI3NEx4NGtJOHd6QlRtCllsWktCMzVZVHJtdCtlU3VTYXowQkV4WFJYUllHeDFVTkUwb3RFYmtmNHJqNzZrQ1phOW4zeWt0cVo4eXlBRnAKZkkyU3R0SmtKT3c1cEV6YnExQTRWLzlDWjNJbDlZYWQycHBBT2ZTYWltbzNsaDJRT1NrcW0vZlBqWk84RVBneApoSTR0RklNZld3TkI2Yy82aVljTEZtd3A4bUhybWdqYlVXMGV6Ym1hS0pwbW9LY25US0Y5c1BKQU9BUG1kV1RMCk0vcHVGQlBKWUQvMnBxVlVpODlJQzF1TEtHMENBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSVFiYmhSQ1VxdkRlZy9CemtRS0MvSmhIakoyTUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQnBTMnRQcTc1c3cvekpIeEM5U3B3c0VxYkppSk9SRkFoc1l1V2RhdXdYCmhzdER1S00xckcrWTRsd3FmREtBdVFoN0NlbEFHSUpEY0h2QjBMcC9FaWVvd0V0cXpsY3k0cnFhVEoxTnFjYnIKZmthUW1Hc3FreGhGUjVvc0FTdzk5MjhkR3Nmb2l5alVXZXhwSlpwd245Um8yempnbURYTkpZdm5nOGF1VWVWZApDM0xmK2x5Z3lOaU92QVBKQ09nZkFxTms3YkVucys2NjJLQkFFU1dTNEdkN0Z4eUFLM3cyUU9FbGFKY1ZCS28zClJQSFFyVGJoRkZHTi8rVm1ZOStqR21SOVVEZXZWRTFxaWhaNFAvWFFLYjRZaW11RU1BSytyT0UrUzlXOU5RbDMKd21oZ3EwckZ3bHoySjZMZFpVT0NTakFRVml3MnlPdDBBSUJaZjZqVVdBYlFGQUNUa1dOczVXOU42bVBIVDlmTQpDd3lmbDM2a203WE5jT3N2M29CbEJzSjNDL0FzaG1odDBSbG1BbjNpNUJlWDJFVWNkbkZVRUtDZHVrek5VenBMCjFoTmxzMUJlTVl0NEJlY2YxaVYyM0RzLzIwTktBR1M5NWd3dThxMDVjcW1EZG5Sd2tUYlF1RUJXQ1NhbmlXWEkKMjNoNzJncUxBcE41N2hGdVA3TlBNZUk9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+    "clusterCaCertificate": "1234567890abcdefghijklmn"
   },
   "masterAuthorizedNetworksConfig": {
     "gcpPublicCidrsAccessEnabled": true
@@ -2231,6 +2320,10 @@ X-Xss-Protection: 0
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -2240,7 +2333,11 @@ X-Xss-Protection: 0
       "imageMinimumGcAge": "1m0s",
       "insecureKubeletReadonlyPortEnabled": false,
       "maxParallelImagePulls": 2,
-      "podPidsLimit": "1024"
+      "podPidsLimit": "1024",
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "loggingConfig": {
       "variantConfig": {
@@ -2252,7 +2349,7 @@ X-Xss-Protection: 0
       "disable-legacy-endpoints": "true"
     },
     "nodeImageConfig": {
-      "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+      "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
       "imageProject": "gke-node-images"
     },
     "oauthScopes": [
@@ -2304,6 +2401,10 @@ X-Xss-Protection: 0
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -2325,7 +2426,7 @@ X-Xss-Protection: 0
           "disable-legacy-endpoints": "true"
         },
         "nodeImageConfig": {
-          "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+          "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
           "imageProject": "gke-node-images"
         },
         "oauthScopes": [
@@ -2345,11 +2446,14 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "b6e90000-41dd-47db-b06f-f63ea37bcf3e",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
-        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
       ],
+      "kubeletCertInfo": {
+        "tpmBootstrapCertExpireTime": "2024-04-01T12:34:56.123456Z"
+      },
       "locations": [
         "us-central1-a"
       ],
@@ -2365,8 +2469,9 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.56.0.0/14",
-        "podRange": "gke-containercluster-${uniqueId}-pods-6a944f98",
+        "podIpv4CidrBlock": "10.104.0.0/14",
+        "podIpv4RangeUtilization": 0.001,
+        "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
       "podIpv4CidrSize": 24,
@@ -2376,7 +2481,7 @@ X-Xss-Protection: 0
         "maxSurge": 1,
         "strategy": "SURGE"
       },
-      "version": "1.35.5-gke.1241004"
+      "version": "1.30.5-gke.1014001"
     }
   ],
   "notificationConfig": {
@@ -2424,7 +2529,7 @@ X-Xss-Protection: 0
 
 ---
 
-GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp?alt=json&prettyPrint=false
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion}
 
 200 OK
@@ -2438,7 +2543,7 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "baseInstanceName": "gke-containercluster-swx-default-pool-df62fe11",
+  "baseInstanceName": "gke-containercluster-ajx-default-pool-9f5c6f20",
   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
   "currentActions": {
     "abandoning": 0,
@@ -2449,6 +2554,7 @@ X-Xss-Protection: 0
     "recreating": 0,
     "refreshing": 0,
     "restarting": 0,
+    "restartingInPlace": 0,
     "resuming": 0,
     "starting": 0,
     "stopping": 0,
@@ -2457,18 +2563,18 @@ X-Xss-Protection: 0
   },
   "fingerprint": "abcdef0123A=",
   "id": "000000000000000000000",
-  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "instanceGroup": "https://www.googleapis.com/compute/beta/projects/${projectId}/zones/us-central1-a/instanceGroups/gke-containercluster-abcdef-normalized-grp",
   "instanceLifecyclePolicy": {
     "defaultActionOnFailure": "REPAIR",
     "forceUpdateOnRepair": "YES",
     "onFailedHealthCheck": "DEFAULT_ACTION"
   },
-  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+  "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
   "kind": "compute#instanceGroupManager",
   "listManagedInstancesResults": "PAGINATED",
-  "name": "gke-containercluster-swx-default-pool-df62fe11-grp",
+  "name": "gke-containercluster-abcdef-normalized-grp",
   "satisfiesPzs": true,
-  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp",
   "serviceAccount": "service-${projectNumber}@container-engine-robot.iam.gserviceaccount.com",
   "standbyPolicy": {
     "mode": "MANUAL"
@@ -2511,7 +2617,7 @@ X-Xss-Protection: 0
   },
   "versions": [
     {
-      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-swx-default-pool-df62fe11",
+      "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-containercluster-ajx-default-pool-9f5c6f20",
       "targetSize": {
         "calculated": 1
       }
@@ -2543,13 +2649,17 @@ X-Xss-Protection: 0
     "gcePersistentDiskCsiDriverConfig": {
       "enabled": true
     },
+    "gcpFilestoreCsiDriverConfig": {
+      "enabled": true
+    },
     "kubernetesDashboard": {
       "disabled": true
     },
     "networkPolicyConfig": {
       "disabled": true
     },
-    "nodeReadinessConfig": {}
+    "nodeReadinessConfig": {},
+    "slurmOperatorConfig": {}
   },
   "anonymousAuthenticationConfig": {
     "mode": "LIMITED"
@@ -2587,7 +2697,7 @@ X-Xss-Protection: 0
       "allowExternalTraffic": false,
       "enableK8sCertsViaDns": false,
       "enableK8sTokensViaDns": false,
-      "endpoint": "gke-6a944f98d75d4e5fbdbd6392553f808a3d6b-${projectNumber}.us-central1-a.gke.goog"
+      "endpoint": "gke-9f956a43b13d48be917dbc0dc5f83207b81b-${projectNumber}.us-central1-a.gke.goog"
     },
     "ipEndpointsConfig": {
       "authorizedNetworksConfig": {
@@ -2600,9 +2710,9 @@ X-Xss-Protection: 0
     }
   },
   "createTime": "2024-04-01T12:34:56.123456Z",
-  "currentMasterVersion": "1.35.5-gke.1241004",
+  "currentMasterVersion": "1.30.5-gke.1014001",
   "currentNodeCount": 1,
-  "currentNodeVersion": "1.35.5-gke.1241004",
+  "currentNodeVersion": "1.30.5-gke.1014001",
   "databaseEncryption": {
     "currentState": "CURRENT_STATE_DECRYPTED",
     "state": "DECRYPTED"
@@ -2616,15 +2726,16 @@ X-Xss-Protection: 0
   },
   "etag": "abcdef0123A=",
   "id": "000000000000000000000",
-  "initialClusterVersion": "1.35.5-gke.1241004",
+  "initialClusterVersion": "1.30.5-gke.1014001",
   "initialNodeCount": 1,
   "instanceGroupUrls": [
-    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+    "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
   ],
   "ipAllocationPolicy": {
     "clusterIpv4Cidr": "10.112.0.0/14",
     "clusterIpv4CidrBlock": "10.112.0.0/14",
-    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-6a944f98",
+    "clusterSecondaryRangeName": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
+    "defaultPodIpv4RangeUtilization": 0.001,
     "networkTierConfig": {
       "networkTier": "NETWORK_TIER_DEFAULT"
     },
@@ -2655,7 +2766,7 @@ X-Xss-Protection: 0
   "master": {},
   "masterAuth": {
     "clientCertificateConfig": {},
-    "clusterCaCertificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVMVENDQXBXZ0F3SUJBZ0lSQU13enIyRGhObXJ4UzBidFlHdTBjeW93RFFZSktvWklodmNOQVFFTEJRQXcKTHpFdE1Dc0dBMVVFQXhNa1kyWTNPREptTUdVdFpHSTFPUzAwTWpWbExXRXpabU10T1dSbU56Z3lOREJsWXpFMwpNQ0FYRFRJMk1EY3hNREF3TWpJd05sb1lEekl3TlRZd056QXlNREV5TWpBMldqQXZNUzB3S3dZRFZRUURFeVJqClpqYzRNbVl3WlMxa1lqVTVMVFF5TldVdFlUTm1ZeTA1WkdZM09ESTBNR1ZqTVRjd2dnR2lNQTBHQ1NxR1NJYjMKRFFFQkFRVUFBNElCandBd2dnR0tBb0lCZ1FDcGFzWXVidDlFNVFtOEdVRTEwWVlub1RBWXY1S1dieFJHS3FtNQpyWklEQ2NBUTVISHp2Um9KY1dibElHMzBONnllTE10eUt1WXhXSFRKL0wxK1IvZlp6d0FOVnZJcWpOc0lTTHMyClZNb29peGJJd0lCdkRnN1ByaFkrMDRDYzZ4Zm1sS1A3U0dhTlQ1Sm9CUVM5UUFjSXFWWjV3MS8yUE9mcFVIUWYKcmpPbDJ6RzJlcFpiWGdyeEdhem8zKy9RbXJsdVB1S2p1ZXp0aXhlL3ZtSHJZTk11L0ZUOEYvQWtJNWxyY0hLNApGMjRoN0VNTVZwV0xYdzdRWnFmenpvSWNmR0dJaG9GWUw0bkJTaHI4WklYVmdMSTJRakI3NEx4NGtJOHd6QlRtCllsWktCMzVZVHJtdCtlU3VTYXowQkV4WFJYUllHeDFVTkUwb3RFYmtmNHJqNzZrQ1phOW4zeWt0cVo4eXlBRnAKZkkyU3R0SmtKT3c1cEV6YnExQTRWLzlDWjNJbDlZYWQycHBBT2ZTYWltbzNsaDJRT1NrcW0vZlBqWk84RVBneApoSTR0RklNZld3TkI2Yy82aVljTEZtd3A4bUhybWdqYlVXMGV6Ym1hS0pwbW9LY25US0Y5c1BKQU9BUG1kV1RMCk0vcHVGQlBKWUQvMnBxVlVpODlJQzF1TEtHMENBd0VBQWFOQ01FQXdEZ1lEVlIwUEFRSC9CQVFEQWdJRU1BOEcKQTFVZEV3RUIvd1FGTUFNQkFmOHdIUVlEVlIwT0JCWUVGSVFiYmhSQ1VxdkRlZy9CemtRS0MvSmhIakoyTUEwRwpDU3FHU0liM0RRRUJDd1VBQTRJQmdRQnBTMnRQcTc1c3cvekpIeEM5U3B3c0VxYkppSk9SRkFoc1l1V2RhdXdYCmhzdER1S00xckcrWTRsd3FmREtBdVFoN0NlbEFHSUpEY0h2QjBMcC9FaWVvd0V0cXpsY3k0cnFhVEoxTnFjYnIKZmthUW1Hc3FreGhGUjVvc0FTdzk5MjhkR3Nmb2l5alVXZXhwSlpwd245Um8yempnbURYTkpZdm5nOGF1VWVWZApDM0xmK2x5Z3lOaU92QVBKQ09nZkFxTms3YkVucys2NjJLQkFFU1dTNEdkN0Z4eUFLM3cyUU9FbGFKY1ZCS28zClJQSFFyVGJoRkZHTi8rVm1ZOStqR21SOVVEZXZWRTFxaWhaNFAvWFFLYjRZaW11RU1BSytyT0UrUzlXOU5RbDMKd21oZ3EwckZ3bHoySjZMZFpVT0NTakFRVml3MnlPdDBBSUJaZjZqVVdBYlFGQUNUa1dOczVXOU42bVBIVDlmTQpDd3lmbDM2a203WE5jT3N2M29CbEJzSjNDL0FzaG1odDBSbG1BbjNpNUJlWDJFVWNkbkZVRUtDZHVrek5VenBMCjFoTmxzMUJlTVl0NEJlY2YxaVYyM0RzLzIwTktBR1M5NWd3dThxMDVjcW1EZG5Sd2tUYlF1RUJXQ1NhbmlXWEkKMjNoNzJncUxBcE41N2hGdVA3TlBNZUk9Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K"
+    "clusterCaCertificate": "1234567890abcdefghijklmn"
   },
   "masterAuthorizedNetworksConfig": {
     "gcpPublicCidrsAccessEnabled": true
@@ -2700,6 +2811,10 @@ X-Xss-Protection: 0
     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
     "imageType": "COS_CONTAINERD",
     "kubeletConfig": {
+      "allowedUnsafeSysctls": [
+        "kernel.msg*",
+        "net.core.somaxconn"
+      ],
       "cpuCfsQuota": true,
       "cpuCfsQuotaPeriod": "100ms",
       "cpuManagerPolicy": "none",
@@ -2709,7 +2824,11 @@ X-Xss-Protection: 0
       "imageMinimumGcAge": "1m0s",
       "insecureKubeletReadonlyPortEnabled": false,
       "maxParallelImagePulls": 2,
-      "podPidsLimit": "1024"
+      "podPidsLimit": "1024",
+      "reservedResourcesConfig": {
+        "effectiveCpuReservedMillicore": "1060",
+        "effectiveMemoryReservedMib": "1019"
+      }
     },
     "loggingConfig": {
       "variantConfig": {
@@ -2721,7 +2840,7 @@ X-Xss-Protection: 0
       "disable-legacy-endpoints": "true"
     },
     "nodeImageConfig": {
-      "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+      "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
       "imageProject": "gke-node-images"
     },
     "oauthScopes": [
@@ -2773,6 +2892,10 @@ X-Xss-Protection: 0
         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
         "imageType": "COS_CONTAINERD",
         "kubeletConfig": {
+          "allowedUnsafeSysctls": [
+            "kernel.msg*",
+            "net.core.somaxconn"
+          ],
           "cpuCfsQuota": true,
           "cpuCfsQuotaPeriod": "100ms",
           "cpuManagerPolicy": "none",
@@ -2794,7 +2917,7 @@ X-Xss-Protection: 0
           "disable-legacy-endpoints": "true"
         },
         "nodeImageConfig": {
-          "image": "gke-1355-gke1241004-cos-125-19216-395-7-c-pre",
+          "image": "gke-1305-gke1014001-cos-113-17681-1153-62-c-pre",
           "imageProject": "gke-node-images"
         },
         "oauthScopes": [
@@ -2814,11 +2937,14 @@ X-Xss-Protection: 0
         },
         "windowsNodeConfig": {}
       },
-      "etag": "b6e90000-41dd-47db-b06f-f63ea37bcf3e",
+      "etag": "abcdef0123A=",
       "initialNodeCount": 1,
       "instanceGroupUrls": [
-        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-swx-default-pool-df62fe11-grp"
+        "https://www.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp"
       ],
+      "kubeletCertInfo": {
+        "tpmBootstrapCertExpireTime": "2024-04-01T12:34:56.123456Z"
+      },
       "locations": [
         "us-central1-a"
       ],
@@ -2834,8 +2960,9 @@ X-Xss-Protection: 0
         "networkTierConfig": {
           "networkTier": "NETWORK_TIER_DEFAULT"
         },
-        "podIpv4CidrBlock": "10.56.0.0/14",
-        "podRange": "gke-containercluster-${uniqueId}-pods-6a944f98",
+        "podIpv4CidrBlock": "10.104.0.0/14",
+        "podIpv4RangeUtilization": 0.001,
+        "podRange": "gke-containercluster-${uniqueId}-pods-7b2f8c84",
         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
       },
       "podIpv4CidrSize": 24,
@@ -2845,7 +2972,7 @@ X-Xss-Protection: 0
         "maxSurge": 1,
         "strategy": "SURGE"
       },
-      "version": "1.35.5-gke.1241004"
+      "version": "1.30.5-gke.1014001"
     }
   ],
   "notificationConfig": {

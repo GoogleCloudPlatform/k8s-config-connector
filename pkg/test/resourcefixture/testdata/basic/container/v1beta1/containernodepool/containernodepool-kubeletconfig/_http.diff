@@ -1,55 +1,49 @@
 242c242
-<       "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
+<       "endpoint": "gke-172535af61ba479faff4a64c9d8d84b24cf6-${projectNumber}.us-central1-a.gke.goog"
 ---
->       "endpoint": "gke-31e0d35cc2424aebbe5d49f68a1ae890061b-${projectNumber}.us-central1-a.gke.goog"
-280d279
-<     "defaultPodIpv4RangeUtilization": 0.001,
-471,472c470
-<         "podIpv4CidrBlock": "10.44.0.0/14",
-<         "podIpv4RangeUtilization": 0.001,
+>       "endpoint": "gke-25b21838a9f544a6bdea9563d0fdfc201a33-${projectNumber}.us-central1-a.gke.goog"
+470c470
+<         "podIpv4CidrBlock": "10.40.0.0/14",
 ---
 >         "podIpv4CidrBlock": "10.52.0.0/14",
-545c543
-<   "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
+543c543
+<   "baseInstanceName": "gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->   "baseInstanceName": "gke-cluster-sample-26tih-default-pool-46459aca",
-571c569
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+>   "baseInstanceName": "gke-cluster-sample-wh6wi-default-pool-ced454e9",
+569c569
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-26tih-default-pool-46459aca",
-619c617
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+>   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wh6wi-default-pool-ced454e9",
+617c617
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-26tih-default-pool-46459aca",
-698c696
-<       "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
+>       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wh6wi-default-pool-ced454e9",
+696c696
+<       "endpoint": "gke-172535af61ba479faff4a64c9d8d84b24cf6-${projectNumber}.us-central1-a.gke.goog"
 ---
->       "endpoint": "gke-31e0d35cc2424aebbe5d49f68a1ae890061b-${projectNumber}.us-central1-a.gke.goog"
-736d733
-<     "defaultPodIpv4RangeUtilization": 0.001,
-927,928c924
-<         "podIpv4CidrBlock": "10.44.0.0/14",
-<         "podIpv4RangeUtilization": 0.001,
+>       "endpoint": "gke-25b21838a9f544a6bdea9563d0fdfc201a33-${projectNumber}.us-central1-a.gke.goog"
+924c924
+<         "podIpv4CidrBlock": "10.40.0.0/14",
 ---
 >         "podIpv4CidrBlock": "10.52.0.0/14",
-1001c997
-<   "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
+997c997
+<   "baseInstanceName": "gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->   "baseInstanceName": "gke-cluster-sample-26tih-default-pool-46459aca",
-1027c1023
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+>   "baseInstanceName": "gke-cluster-sample-wh6wi-default-pool-ced454e9",
+1023c1023
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-26tih-default-pool-46459aca",
-1075c1071
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+>   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wh6wi-default-pool-ced454e9",
+1071c1071
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-26tih-default-pool-46459aca",
-1086c1082,1083
+>       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wh6wi-default-pool-ced454e9",
+1082c1082,1083
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 ---
 > GET https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 > Content-Type: application/json
-1101,1107d1097
+1097,1103d1097
 <     "errors": [
 <       {
 <         "domain": "global",
@@ -57,19 +51,21 @@
 <         "reason": "notFound"
 <       }
 <     ],
-1115c1105
+1111c1105
 < POST https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools?alt=json&prettyPrint=false
 ---
 > POST https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools?%24alt=json%3Benum-encoding%3Dint
-1120a1111
+1116a1111
 >       "flexStart": false,
-1131,1135d1121
+1128a1124
+>         "insecureKubeletReadonlyPortEnabled": false,
+1130,1134d1125
 <       },
 <       "loggingConfig": {
 <         "variantConfig": {
 <           "variant": "DEFAULT"
 <         }
-1139,1161c1125,1127
+1138,1160c1129,1131
 <     "name": "nodepool-sample-${uniqueId}",
 <     "networkConfig": {}
 <   }
@@ -97,26 +93,26 @@
 >     "name": "nodepool-sample-${uniqueId}"
 >   },
 >   "parent": "projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}"
-1164,1167d1129
+1163,1166d1133
 < ---
 < 
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 < 
-1179d1140
+1178d1144
 <   "endTime": "2024-04-01T12:34:56.123456Z",
-1181,1182c1142,1143
+1180,1181c1146,1147
 <   "operationType": "CREATE_NODE_POOL",
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
 ---
 >   "operationType": 7,
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
-1184,1185c1145,1146
+1183,1184c1149,1150
 <   "status": "DONE",
 <   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 ---
 >   "status": 1,
 >   "targetLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
-1191,1392c1152,1153
+1190,1395c1156,1157
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -140,6 +136,10 @@
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 <     "imageType": "COS_CONTAINERD",
 <     "kubeletConfig": {
+<       "allowedUnsafeSysctls": [
+<         "kernel.msg*",
+<         "net.core.somaxconn"
+<       ],
 <       "cpuCfsQuota": true,
 <       "cpuCfsQuotaPeriod": "100ms",
 <       "cpuManagerPolicy": "none",
@@ -233,7 +233,7 @@
 < X-Xss-Protection: 0
 < 
 < {
-<   "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "baseInstanceName": "gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "currentActions": {
 <     "abandoning": 0,
@@ -259,7 +259,7 @@
 <     "forceUpdateOnRepair": "YES",
 <     "onFailedHealthCheck": "DEFAULT_ACTION"
 <   },
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "kind": "compute#instanceGroupManager",
 <   "listManagedInstancesResults": "PAGINATED",
 <   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -307,7 +307,7 @@
 <   },
 <   "versions": [
 <     {
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <       "targetSize": {
 <         "calculated": 1
 <       }
@@ -322,32 +322,32 @@
 ---
 > GET https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 > Content-Type: application/json
-1412c1173,1174
+1415c1177,1178
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 ---
 >     "effectiveCgroupMode": 2,
 >     "flexStart": false,
-1426,1430d1187
+1433,1437d1195
 <     "loggingConfig": {
 <       "variantConfig": {
 <         "variant": "DEFAULT"
 <       }
 <     },
-1477c1234
+1484c1242
 <       "networkTier": "NETWORK_TIER_DEFAULT"
 ---
 >       "networkTier": 1
-1484,1485c1241,1242
+1491,1492c1249,1250
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectId}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 <   "status": "RUNNING",
 ---
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectId}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 >   "status": 2,
-1488c1245
+1495c1253
 <     "strategy": "SURGE"
 ---
 >     "strategy": 3
-1495,1592d1251
+1502,1599d1259
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -361,7 +361,7 @@
 < X-Xss-Protection: 0
 < 
 < {
-<   "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "baseInstanceName": "gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "currentActions": {
 <     "abandoning": 0,
@@ -387,7 +387,7 @@
 <     "forceUpdateOnRepair": "YES",
 <     "onFailedHealthCheck": "DEFAULT_ACTION"
 <   },
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "kind": "compute#instanceGroupManager",
 <   "listManagedInstancesResults": "PAGINATED",
 <   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -435,7 +435,7 @@
 <   },
 <   "versions": [
 <     {
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <       "targetSize": {
 <         "calculated": 1
 <       }
@@ -446,7 +446,7 @@
 < 
 < ---
 < 
-1594,1898c1253
+1601,1913c1261
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -470,6 +470,10 @@
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 <     "imageType": "COS_CONTAINERD",
 <     "kubeletConfig": {
+<       "allowedUnsafeSysctls": [
+<         "kernel.msg*",
+<         "net.core.somaxconn"
+<       ],
 <       "cpuCfsQuota": true,
 <       "cpuCfsQuotaPeriod": "100ms",
 <       "cpuManagerPolicy": "none",
@@ -563,7 +567,7 @@
 < X-Xss-Protection: 0
 < 
 < {
-<   "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "baseInstanceName": "gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "currentActions": {
 <     "abandoning": 0,
@@ -589,7 +593,7 @@
 <     "forceUpdateOnRepair": "YES",
 <     "onFailedHealthCheck": "DEFAULT_ACTION"
 <   },
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "kind": "compute#instanceGroupManager",
 <   "listManagedInstancesResults": "PAGINATED",
 <   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -637,7 +641,7 @@
 <   },
 <   "versions": [
 <     {
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--106a760a",
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <       "targetSize": {
 <         "calculated": 1
 <       }
@@ -671,6 +675,10 @@
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 <     "imageType": "COS_CONTAINERD",
 <     "kubeletConfig": {
+<       "allowedUnsafeSysctls": [
+<         "kernel.msg*",
+<         "net.core.somaxconn"
+<       ],
 <       "cpuCfsQuota": true,
 <       "cpuCfsQuotaPeriod": "100ms",
 <       "cpuManagerPolicy": "none",
@@ -754,7 +762,9 @@
 < PUT https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 ---
 > PUT https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
-1913,1933c1268
+1929a1278
+>     "insecureKubeletReadonlyPortEnabled": true,
+1932,1952c1281
 <   "nodePoolId": "nodepool-sample-${uniqueId}"
 < }
 < 
@@ -778,14 +788,14 @@
 <   "zone": "us-central1-a"
 ---
 >   "name": "projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}"
-1936,1939d1270
+1955,1958d1283
 < ---
 < 
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/operations/${operationID}?alt=json&prettyPrint=false
 < 
-1951d1281
+1970d1294
 <   "endTime": "2024-04-01T12:34:56.123456Z",
-1953,1978c1283,1284
+1972,1997c1296,1297
 <   "operationType": "UPGRADE_NODES",
 <   "progress": {
 <     "metrics": [
@@ -815,13 +825,14 @@
 ---
 >   "operationType": 4,
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
-1980,1981c1286,1287
+1999,2453c1299,1300
 <   "status": "DONE",
 <   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
----
->   "status": 1,
->   "targetLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
-1987,2435c1293,1294
+<   "zone": "us-central1-a"
+< }
+< 
+< ---
+< 
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -890,7 +901,7 @@
 <       "allowExternalTraffic": false,
 <       "enableK8sCertsViaDns": false,
 <       "enableK8sTokensViaDns": false,
-<       "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
+<       "endpoint": "gke-172535af61ba479faff4a64c9d8d84b24cf6-${projectNumber}.us-central1-a.gke.goog"
 <     },
 <     "ipEndpointsConfig": {
 <       "authorizedNetworksConfig": {
@@ -1120,7 +1131,7 @@
 <         "networkTierConfig": {
 <           "networkTier": "NETWORK_TIER_DEFAULT"
 <         },
-<         "podIpv4CidrBlock": "10.44.0.0/14",
+<         "podIpv4CidrBlock": "10.40.0.0/14",
 <         "podIpv4RangeUtilization": 0.003,
 <         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
 <         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -1145,6 +1156,11 @@
 <         "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 <         "imageType": "COS_CONTAINERD",
 <         "kubeletConfig": {
+<           "allowedUnsafeSysctls": [
+<             "kernel.msg*",
+<             "kernel.sem",
+<             "net.core.somaxconn"
+<           ],
 <           "cpuCfsQuota": true,
 <           "cpuCfsQuotaPeriod": "100ms",
 <           "cpuManagerPolicy": "none",
@@ -1152,7 +1168,7 @@
 <           "imageGcLowThresholdPercent": 60,
 <           "imageMaximumGcAge": "2h0m0s",
 <           "imageMinimumGcAge": "2m0s",
-<           "insecureKubeletReadonlyPortEnabled": true,
+<           "insecureKubeletReadonlyPortEnabled": false,
 <           "maxParallelImagePulls": 3,
 <           "podPidsLimit": "2048"
 <         },
@@ -1209,7 +1225,7 @@
 <         "networkTierConfig": {
 <           "networkTier": "NETWORK_TIER_DEFAULT"
 <         },
-<         "podIpv4CidrBlock": "10.44.0.0/14",
+<         "podIpv4CidrBlock": "10.40.0.0/14",
 <         "podIpv4RangeUtilization": 0.003,
 <         "podRange": "gke-cluster-sample-${uniqueId}-pods-7b2f8c84",
 <         "subnetwork": "projects/${projectId}/regions/us-central1/subnetworks/default"
@@ -1265,41 +1281,44 @@
 <   "status": "RUNNING",
 <   "subnetwork": "default",
 <   "userManagedKeysConfig": {},
-<   "zone": "us-central1-a"
-< }
-< 
-< ---
-< 
+---
+>   "status": 1,
+>   "targetLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
+2459c1306,1307
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 ---
 > GET https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 > Content-Type: application/json
-2455c1314,1315
+2479c1327,1328
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 ---
 >     "effectiveCgroupMode": 2,
 >     "flexStart": false,
-2469,2473d1328
+2494c1343
+<       "insecureKubeletReadonlyPortEnabled": false,
+---
+>       "insecureKubeletReadonlyPortEnabled": true,
+2498,2502d1346
 <     "loggingConfig": {
 <       "variantConfig": {
 <         "variant": "DEFAULT"
 <       }
 <     },
-2520c1375
+2549c1393
 <       "networkTier": "NETWORK_TIER_DEFAULT"
 ---
 >       "networkTier": 1
-2527,2528c1382,1383
+2556,2557c1400,1401
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectId}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 <   "status": "RUNNING",
 ---
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectId}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 >   "status": 2,
-2531c1386
+2560c1404
 <     "strategy": "SURGE"
 ---
 >     "strategy": 3
-2538,2635d1392
+2567,2664d1410
 < GET https://compute.googleapis.com/compute/v1/projects/${projectId}/zones/us-central1-a/instanceGroupManagers/gke-containercluster-abcdef-normalized-grp?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -1313,7 +1332,7 @@
 < X-Xss-Protection: 0
 < 
 < {
-<   "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "baseInstanceName": "gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "currentActions": {
 <     "abandoning": 0,
@@ -1339,7 +1358,7 @@
 <     "forceUpdateOnRepair": "YES",
 <     "onFailedHealthCheck": "DEFAULT_ACTION"
 <   },
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--05d6cc46",
 <   "kind": "compute#instanceGroupManager",
 <   "listManagedInstancesResults": "PAGINATED",
 <   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -1387,7 +1406,7 @@
 <   },
 <   "versions": [
 <     {
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--05d6cc46",
 <       "targetSize": {
 <         "calculated": 1
 <       }
@@ -1398,7 +1417,7 @@
 < 
 < ---
 < 
-2637,2965c1394,1395
+2666,3004c1412,1413
 < GET https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?alt=json&prettyPrint=false
 < 
 < 200 OK
@@ -1422,6 +1441,11 @@
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 <     "imageType": "COS_CONTAINERD",
 <     "kubeletConfig": {
+<       "allowedUnsafeSysctls": [
+<         "kernel.msg*",
+<         "kernel.sem",
+<         "net.core.somaxconn"
+<       ],
 <       "cpuCfsQuota": true,
 <       "cpuCfsQuotaPeriod": "100ms",
 <       "cpuManagerPolicy": "none",
@@ -1429,7 +1453,7 @@
 <       "imageGcLowThresholdPercent": 60,
 <       "imageMaximumGcAge": "2h0m0s",
 <       "imageMinimumGcAge": "2m0s",
-<       "insecureKubeletReadonlyPortEnabled": true,
+<       "insecureKubeletReadonlyPortEnabled": false,
 <       "maxParallelImagePulls": 3,
 <       "podPidsLimit": "2048"
 <     },
@@ -1515,7 +1539,7 @@
 < X-Xss-Protection: 0
 < 
 < {
-<   "baseInstanceName": "gke-cluster-sample-w-nodepool-sample--106a760a",
+<   "baseInstanceName": "gke-cluster-sample-e-nodepool-sample--4e1a2989",
 <   "creationTimestamp": "2024-04-01T12:34:56.123456Z",
 <   "currentActions": {
 <     "abandoning": 0,
@@ -1541,7 +1565,7 @@
 <     "forceUpdateOnRepair": "YES",
 <     "onFailedHealthCheck": "DEFAULT_ACTION"
 <   },
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--05d6cc46",
 <   "kind": "compute#instanceGroupManager",
 <   "listManagedInstancesResults": "PAGINATED",
 <   "name": "gke-containercluster-abcdef-normalized-grp",
@@ -1589,7 +1613,7 @@
 <   },
 <   "versions": [
 <     {
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-w-nodepool-sample--0b57e1b0",
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-e-nodepool-sample--05d6cc46",
 <       "targetSize": {
 <         "calculated": 1
 <       }
@@ -1623,6 +1647,11 @@
 <     "effectiveCgroupMode": "EFFECTIVE_CGROUP_MODE_V2",
 <     "imageType": "COS_CONTAINERD",
 <     "kubeletConfig": {
+<       "allowedUnsafeSysctls": [
+<         "kernel.msg*",
+<         "kernel.sem",
+<         "net.core.somaxconn"
+<       ],
 <       "cpuCfsQuota": true,
 <       "cpuCfsQuotaPeriod": "100ms",
 <       "cpuManagerPolicy": "none",
@@ -1630,7 +1659,7 @@
 <       "imageGcLowThresholdPercent": 60,
 <       "imageMaximumGcAge": "2h0m0s",
 <       "imageMinimumGcAge": "2m0s",
-<       "insecureKubeletReadonlyPortEnabled": true,
+<       "insecureKubeletReadonlyPortEnabled": false,
 <       "maxParallelImagePulls": 3,
 <       "podPidsLimit": "2048"
 <     },
@@ -1731,45 +1760,45 @@
 ---
 > DELETE https://container.googleapis.com/v1/projects/${projectId}/locations/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 > Content-Type: application/json
-2978d1407
+3017d1425
 <   "endTime": "2024-04-01T12:34:56.123456Z",
-2980,2981c1409,1410
+3019,3020c1427,1428
 <   "operationType": "DELETE_NODE_POOL",
 <   "selfLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
 ---
 >   "operationType": 8,
 >   "selfLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/operations/${operationID}",
-2983,2984c1412,1413
+3022,3023c1430,1431
 <   "status": "DONE",
 <   "targetLink": "https://container.googleapis.com/v1beta1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
 ---
 >   "status": 1,
 >   "targetLink": "https://container.googleapis.com/v1/projects/${projectNumber}/zones/us-central1-a/clusters/cluster-sample-${uniqueId}/nodePools/nodepool-sample-${uniqueId}",
-3058c1487
-<       "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
+3097c1505
+<       "endpoint": "gke-172535af61ba479faff4a64c9d8d84b24cf6-${projectNumber}.us-central1-a.gke.goog"
 ---
->       "endpoint": "gke-31e0d35cc2424aebbe5d49f68a1ae890061b-${projectNumber}.us-central1-a.gke.goog"
-3287c1716
-<         "podIpv4CidrBlock": "10.44.0.0/14",
+>       "endpoint": "gke-25b21838a9f544a6bdea9563d0fdfc201a33-${projectNumber}.us-central1-a.gke.goog"
+3326c1734
+<         "podIpv4CidrBlock": "10.40.0.0/14",
 ---
 >         "podIpv4CidrBlock": "10.52.0.0/14",
-3361c1790
-<   "baseInstanceName": "gke-cluster-sample-wmvqj-default-pool-4a6af221",
+3400c1808
+<   "baseInstanceName": "gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->   "baseInstanceName": "gke-cluster-sample-26tih-default-pool-46459aca",
-3387c1816
-<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+>   "baseInstanceName": "gke-cluster-sample-wh6wi-default-pool-ced454e9",
+3426c1834
+<   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-26tih-default-pool-46459aca",
-3435c1864
-<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wmvqj-default-pool-4a6af221",
+>   "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wh6wi-default-pool-ced454e9",
+3474c1882
+<       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-el7mi-default-pool-6d460a69",
 ---
->       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-26tih-default-pool-46459aca",
-3514c1943
-<       "endpoint": "gke-bf27c27089d84d3cbad9a4e420948bea2210-${projectNumber}.us-central1-a.gke.goog"
+>       "instanceTemplate": "https://www.googleapis.com/compute/beta/projects/${projectId}/regions/us-central1/instanceTemplates/gke-cluster-sample-wh6wi-default-pool-ced454e9",
+3553c1961
+<       "endpoint": "gke-172535af61ba479faff4a64c9d8d84b24cf6-${projectNumber}.us-central1-a.gke.goog"
 ---
->       "endpoint": "gke-31e0d35cc2424aebbe5d49f68a1ae890061b-${projectNumber}.us-central1-a.gke.goog"
-3743c2172
-<         "podIpv4CidrBlock": "10.44.0.0/14",
+>       "endpoint": "gke-25b21838a9f544a6bdea9563d0fdfc201a33-${projectNumber}.us-central1-a.gke.goog"
+3782c2190
+<         "podIpv4CidrBlock": "10.40.0.0/14",
 ---
 >         "podIpv4CidrBlock": "10.52.0.0/14",
