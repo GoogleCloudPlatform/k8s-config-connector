@@ -93,13 +93,13 @@ spec:
                 properties:
                   external:
                     description: A reference to an externally managed OracleDatabaseODBNetwork
-                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetwork}}".
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}".
                     type: string
                   name:
-                    description: The name of an OracleDatabaseODBNetwork resource.
+                    description: The name of a OracleDatabaseODBNetwork resource.
                     type: string
                   namespace:
-                    description: The namespace of an OracleDatabaseODBNetwork resource.
+                    description: The namespace of a OracleDatabaseODBNetwork resource.
                     type: string
                 type: object
                 x-kubernetes-validations:

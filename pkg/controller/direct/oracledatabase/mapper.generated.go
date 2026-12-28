@@ -26,6 +26,7 @@ package oracledatabase
 import (
 	pb "cloud.google.com/go/oracledatabase/apiv1/oracledatabasepb"
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	krmcomputev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/oracledatabase/v1alpha1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -3949,7 +3950,9 @@ func OracleDatabaseODBNetworkSpec_FromProto(mapCtx *direct.MapContext, in *pb.Od
 	}
 	out := &krm.OracleDatabaseODBNetworkSpec{}
 	// MISSING: Name
-	out.Network = direct.LazyPtr(in.GetNetwork())
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
 	out.Labels = in.Labels
 	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
 	out.ServiceConnectivityConfig = ServiceConnectivityConfig_FromProto(mapCtx, in.GetServiceConnectivityConfig())
@@ -3961,7 +3964,9 @@ func OracleDatabaseODBNetworkSpec_ToProto(mapCtx *direct.MapContext, in *krm.Ora
 	}
 	out := &pb.OdbNetwork{}
 	// MISSING: Name
-	out.Network = direct.ValueOf(in.Network)
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
 	out.Labels = in.Labels
 	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
 	out.ServiceConnectivityConfig = ServiceConnectivityConfig_ToProto(mapCtx, in.ServiceConnectivityConfig)
@@ -3972,7 +3977,9 @@ func PSCInterfaceConfig_FromProto(mapCtx *direct.MapContext, in *pb.PscInterface
 		return nil
 	}
 	out := &krm.PSCInterfaceConfig{}
-	out.NetworkAttachment = direct.LazyPtr(in.GetNetworkAttachment())
+	if in.GetNetworkAttachment() != "" {
+		out.NetworkAttachmentRef = &krmcomputev1alpha1.ComputeNetworkAttachmentRef{External: in.GetNetworkAttachment()}
+	}
 	return out
 }
 func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceConfig) *pb.PscInterfaceConfig {
@@ -3980,7 +3987,9 @@ func PSCInterfaceConfig_ToProto(mapCtx *direct.MapContext, in *krm.PSCInterfaceC
 		return nil
 	}
 	out := &pb.PscInterfaceConfig{}
-	out.NetworkAttachment = direct.ValueOf(in.NetworkAttachment)
+	if in.NetworkAttachmentRef != nil {
+		out.NetworkAttachment = in.NetworkAttachmentRef.External
+	}
 	return out
 }
 func PolarisIcebergCatalog_FromProto(mapCtx *direct.MapContext, in *pb.PolarisIcebergCatalog) *krm.PolarisIcebergCatalog {

@@ -20,7 +20,9 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
+	computerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	computev1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,19 +33,16 @@ var OracleDatabaseODBNetworkGVK = GroupVersion.WithKind("OracleDatabaseODBNetwor
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.OdbNetwork
 // +kcc:required-from-proto
 type OracleDatabaseODBNetworkSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The OracleDatabaseODBNetwork name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. The name of the VPC network in the following format:
 	//  projects/{project}/global/networks/{network}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.OdbNetwork.network
 	// +required
-	Network *string `json:"network,omitempty"`
+	NetworkRef *computerefs.ComputeNetworkRef `json:"networkRef"`
 
 	// Optional. Labels or tags associated with the resource.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.OdbNetwork.labels
@@ -65,6 +64,17 @@ type OracleDatabaseODBNetworkSpec struct {
 	//  Please don't specify it otherwise to avoid complicating the network setup.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.OdbNetwork.service_connectivity_config
 	ServiceConnectivityConfig *ServiceConnectivityConfig `json:"serviceConnectivityConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.PscInterfaceConfig
+type PSCInterfaceConfig struct {
+	// Optional. The resource name of the Network Attachment that
+	//  Oracledatabase@Google Cloud will use to establish private connectivity to
+	//  the database via a Private Service Connect Interface (PSC-I).
+	//  Format:
+	//  projects/{project}/regions/{region}/networkAttachments/{network_attachment}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.PscInterfaceConfig.network_attachment
+	NetworkAttachmentRef *computev1alpha1.ComputeNetworkAttachmentRef `json:"networkAttachmentRef,omitempty"`
 }
 
 // OracleDatabaseODBNetworkStatus defines the config connector machine state of OracleDatabaseODBNetwork

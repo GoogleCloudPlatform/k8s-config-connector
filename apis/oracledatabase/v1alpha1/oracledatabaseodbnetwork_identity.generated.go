@@ -28,12 +28,41 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.Resource = &OracleDatabaseODBNetwork{}
+	_ identity.IdentityV2 = &OracleDatabaseODBNetworkIdentity{}
+	_ identity.Resource   = &OracleDatabaseODBNetwork{}
 )
+
+var OracleDatabaseODBNetworkIdentityFormat = gcpurls.Template[OracleDatabaseODBNetworkIdentity]("oracledatabase.googleapis.com", "projects/{project}/locations/{location}/odbNetworks/{odbNetwork}")
+
+// OracleDatabaseODBNetworkIdentity is the identity of a GCP OracleDatabaseODBNetwork resource.
+// +k8s:deepcopy-gen=false
+type OracleDatabaseODBNetworkIdentity struct {
+	Project    string
+	Location   string
+	OdbNetwork string
+}
+
+func (i *OracleDatabaseODBNetworkIdentity) String() string {
+	return OracleDatabaseODBNetworkIdentityFormat.ToString(*i)
+}
+
+func (i *OracleDatabaseODBNetworkIdentity) FromExternal(ref string) error {
+	parsed, match, err := OracleDatabaseODBNetworkIdentityFormat.Parse(ref)
+	if err != nil {
+		return fmt.Errorf("format of OracleDatabaseODBNetwork external=%q was not known (use %s): %w", ref, OracleDatabaseODBNetworkIdentityFormat.CanonicalForm(), err)
+	}
+	if !match {
+		return fmt.Errorf("format of OracleDatabaseODBNetwork external=%q was not known (use %s)", ref, OracleDatabaseODBNetworkIdentityFormat.CanonicalForm())
+	}
+
+	*i = *parsed
+	return nil
+}
 
 func (i *OracleDatabaseODBNetworkIdentity) Host() string {
 	return OracleDatabaseODBNetworkIdentityFormat.Host()

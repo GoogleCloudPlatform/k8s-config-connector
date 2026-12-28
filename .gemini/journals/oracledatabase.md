@@ -80,3 +80,14 @@
 - **Release Bundle**: Added `OracleDatabaseGoldengateConnection` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` along with reference and sensitive field triage items for Step 1b.
 - **Tests & Exceptions**: Recorded missing field and sensitive field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and `sensitive.txt`. Verified that all unit tests and `apichecks` pass cleanly.
+
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseODBNetwork
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseODBNetwork` (under issue #19973).
+- **Parent & Location**: `OdbNetwork` is a regional project-parented resource (`projects/{project}/locations/{location}/odbNetworks/{odb_network}`). Replaced separate `projectRef` and `location` with inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseODBNetworkSpec`.
+- **References**:
+  - Replaced proto string field `network` with `NetworkRef *computerefs.ComputeNetworkRef` in `OracleDatabaseODBNetworkSpec`.
+  - Moved single-use nested struct `PSCInterfaceConfig` from `types.generated.go` to `oracledatabaseodbnetwork_types.go` and replaced `networkAttachment` with `NetworkAttachmentRef *computev1alpha1.ComputeNetworkAttachmentRef`.
+- **Labels**: Preserved `labels map[string]string` in `OracleDatabaseODBNetworkSpec` per direct greenfield resource standards.
+- **Identity & References**: Removed the placeholder `OracleDatabaseODBNetworkRef` and `OracleDatabaseODBNetworkIdentity` from `oracledatabase_references.go`, allowing `controllerbuilder generate-identity` to generate canonical `oracledatabaseodbnetwork_reference.generated.go` (registering `refs.Register(&OracleDatabaseODBNetworkRef{}, &OracleDatabaseODBNetwork{})`) and full `oracledatabaseodbnetwork_identity.generated.go` (asserting `_ identity.IdentityV2 = &OracleDatabaseODBNetworkIdentity{}`).
+- **Judgement Queue**: Resolved all 4 entries (`untriaged-bulk-generation`, `location`, `network`, `networkAttachment`) with resolution `edited`.
+- **Validation**: Executed `./apis/oracledatabase/generate.sh` to update CRDs and mappers cleanly. All unit tests and `apichecks` pass.
