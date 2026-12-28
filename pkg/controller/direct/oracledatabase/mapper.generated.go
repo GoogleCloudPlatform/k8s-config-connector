@@ -2462,32 +2462,12 @@ func GoldengateOggDeployment_FromProto(mapCtx *direct.MapContext, in *pb.Goldeng
 	}
 	out := &krm.GoldengateOggDeployment{}
 	out.AdminPassword = direct.LazyPtr(in.GetAdminPassword())
-	out.AdminPasswordSecretVersion = direct.LazyPtr(in.GetAdminPasswordSecretVersion())
+	if in.GetAdminPasswordSecretVersion() != "" {
+		out.AdminPasswordSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetAdminPasswordSecretVersion()}
+	}
 	out.Deployment = direct.LazyPtr(in.GetDeployment())
 	out.AdminUsername = direct.LazyPtr(in.GetAdminUsername())
 	out.OggVersion = direct.LazyPtr(in.GetOggVersion())
-	// MISSING: Certificate
-	// MISSING: CredentialStore
-	// MISSING: IdentityDomainID
-	// MISSING: PasswordSecretID
-	// MISSING: GroupRolesMapping
-	return out
-}
-
-func GoldengateOggDeployment_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateOggDeployment) *pb.GoldengateOggDeployment {
-	if in == nil {
-		return nil
-	}
-	out := &pb.GoldengateOggDeployment{}
-	if oneof := GoldengateOggDeployment_AdminPassword_ToProto(mapCtx, in.AdminPassword); oneof != nil {
-		out.DeploymentPasswordOptions = oneof
-	}
-	if oneof := GoldengateOggDeployment_AdminPasswordSecretVersion_ToProto(mapCtx, in.AdminPasswordSecretVersion); oneof != nil {
-		out.DeploymentPasswordOptions = oneof
-	}
-	out.Deployment = direct.ValueOf(in.Deployment)
-	out.AdminUsername = direct.ValueOf(in.AdminUsername)
-	out.OggVersion = direct.ValueOf(in.OggVersion)
 	// MISSING: Certificate
 	// MISSING: CredentialStore
 	// MISSING: IdentityDomainID
@@ -3357,8 +3337,12 @@ func OracleDatabaseGoldengateDeploymentSpec_FromProto(mapCtx *direct.MapContext,
 	out.Properties = GoldengateDeploymentProperties_FromProto(mapCtx, in.GetProperties())
 	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
 	out.Labels = in.Labels
-	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
-	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
+	if in.GetOdbNetwork() != "" {
+		out.OdbNetworkRef = &krm.OracleDatabaseODBNetworkRef{External: in.GetOdbNetwork()}
+	}
+	if in.GetOdbSubnet() != "" {
+		out.OdbSubnetRef = &krm.OracleDatabaseODBSubnetRef{External: in.GetOdbSubnet()}
+	}
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	return out
 }
@@ -3372,8 +3356,12 @@ func OracleDatabaseGoldengateDeploymentSpec_ToProto(mapCtx *direct.MapContext, i
 	out.Properties = GoldengateDeploymentProperties_ToProto(mapCtx, in.Properties)
 	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
 	out.Labels = in.Labels
-	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
-	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
+	if in.OdbNetworkRef != nil {
+		out.OdbNetwork = in.OdbNetworkRef.External
+	}
+	if in.OdbSubnetRef != nil {
+		out.OdbSubnet = in.OdbSubnetRef.External
+	}
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	return out
 }
