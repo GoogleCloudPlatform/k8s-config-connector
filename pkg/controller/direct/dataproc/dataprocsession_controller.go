@@ -23,6 +23,7 @@ package dataproc
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	dataproc "cloud.google.com/go/dataproc/v2/apiv1"
 	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
@@ -37,6 +38,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/k8s"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
@@ -177,20 +179,55 @@ func (a *sessionAdapter) Create(ctx context.Context, createOp *directbase.Create
 	return a.updateStatus(ctx, createOp, latest)
 }
 
+func compareSession(ctx context.Context, obj *krm.DataprocSession, actual *pb.Session) (*common.SpecDiffResult[*pb.Session], error) {
+	return common.CompareSpecifiedSpec(
+		ctx,
+		&obj.Spec,
+		actual,
+		DataprocSessionSpec_v1alpha1_FromProto,
+		DataprocSessionSpec_v1alpha1_ToProto,
+		func(ctx context.Context, p *pb.Session) error {
+			if p == nil {
+				return nil
+			}
+			if p.Labels != nil {
+				for k := range p.Labels {
+					if strings.HasPrefix(k, "goog-dataproc-") {
+						delete(p.Labels, k)
+					}
+				}
+			}
+			for k, v := range label.GCPLabels(obj) {
+				if p.Labels == nil {
+					p.Labels = make(map[string]string)
+				}
+				if _, ok := p.Labels[k]; !ok {
+					p.Labels[k] = v
+				}
+			}
+			return nil
+		},
+	)
+}
+
 func (a *sessionAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating dataproc session", "name", a.id)
 
-	paths, err := common.CompareProtoMessage(a.desired, a.actual, common.BasicDiff)
+	diffRes, err := compareSession(ctx, a.obj, a.actual)
 	if err != nil {
 		return err
 	}
-	if len(paths) != 0 {
-		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-		for path := range paths {
-			report.AddField(path, nil, nil)
+
+	if !diffRes.Empty() {
+		diff := diffRes.Diff
+		if diff == nil {
+			diff = &structuredreporting.Diff{
+				Controller: k8s.ReconcilerTypeDirect,
+			}
 		}
-		structuredreporting.ReportDiff(ctx, report)
+		diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diff)
 		return fmt.Errorf("DataprocSession is immutable and cannot be updated")
 	}
 
