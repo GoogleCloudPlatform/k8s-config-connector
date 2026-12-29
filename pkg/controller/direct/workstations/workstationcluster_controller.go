@@ -163,8 +163,6 @@ func (a *Adapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	u := createOp.GetUnstructured()
-
 	log := klog.FromContext(ctx)
 	log.V(2).Info("creating WorkstationCluster", "name", a.id.String())
 	mapCtx := &direct.MapContext{}
@@ -195,13 +193,11 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.PtrTo(a.id.String())
-	return setStatus(u, status)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return createOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
-	u := updateOp.GetUnstructured()
-
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating WorkstationCluster", "name", a.id.String())
 	mapCtx := &direct.MapContext{}
@@ -225,32 +221,35 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		updateMask.Paths = append(updateMask.Paths, "labels")
 	}
 
-	if len(updateMask.Paths) == 0 {
-		return nil
-	}
+	updated := a.actual
+	if len(updateMask.Paths) > 0 {
+		structuredreporting.ReportDiff(ctx, report)
 
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateWorkstationClusterRequest{
-		UpdateMask:         updateMask,
-		WorkstationCluster: resource,
+		req := &pb.UpdateWorkstationClusterRequest{
+			UpdateMask:         updateMask,
+			WorkstationCluster: resource,
+		}
+		op, err := a.gcpClient.UpdateWorkstationCluster(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating WorkstationCluster %s: %w", a.id.String(), err)
+		}
+		var errWait error
+		updated, errWait = op.Wait(ctx)
+		if errWait != nil {
+			return fmt.Errorf("WorkstationCluster %s waiting update: %w", a.id.String(), errWait)
+		}
+		log.V(2).Info("successfully updated WorkstationCluster", "name", a.id.String())
+	} else {
+		log.V(2).Info("no field needs update", "name", a.id.String())
 	}
-	op, err := a.gcpClient.UpdateWorkstationCluster(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating WorkstationCluster %s: %w", a.id.String(), err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("WorkstationCluster %s waiting update: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated WorkstationCluster", "name", a.id.String())
 
 	status := &krm.WorkstationClusterStatus{}
 	status.ObservedState = WorkstationClusterObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	return setStatus(u, status)
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
@@ -300,22 +299,4 @@ func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 
 	log.V(2).Info("successfully deleted WorkstationCluster", "name", a.id.String())
 	return true, nil
-}
-
-func setStatus(u *unstructured.Unstructured, typedStatus any) error {
-	status, err := runtime.DefaultUnstructuredConverter.ToUnstructured(typedStatus)
-	if err != nil {
-		return fmt.Errorf("error converting status to unstructured: %w", err)
-	}
-
-	old, _, _ := unstructured.NestedMap(u.Object, "status")
-	if old != nil {
-		status["conditions"] = old["conditions"]
-		status["observedGeneration"] = old["observedGeneration"]
-		status["externalRef"] = old["externalRef"]
-	}
-
-	u.Object["status"] = status
-
-	return nil
 }

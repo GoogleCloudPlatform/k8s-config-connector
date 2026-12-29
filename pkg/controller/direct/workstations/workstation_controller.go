@@ -186,7 +186,7 @@ func (a *WorkstationAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.PtrTo(a.id.String())
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -209,43 +209,41 @@ func (a *WorkstationAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	if err != nil {
 		return err
 	}
-	if len(paths) == 0 {
-		log.V(2).Info("no field needs update", "name", a.id.String())
-		status := &krm.WorkstationStatus{}
-		status.ObservedState = WorkstationObservedState_FromProto(mapCtx, a.actual)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
+
+	updated := a.actual
+	if len(paths) > 0 {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
 		}
-		return updateOp.UpdateStatus(ctx, status, nil)
-	}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
+		updateMask := &fieldmaskpb.FieldMask{Paths: sets.List(paths)}
 
-	updateMask := &fieldmaskpb.FieldMask{Paths: sets.List(paths)}
-
-	req := &workstationspb.UpdateWorkstationRequest{
-		Workstation: desiredPb,
-		UpdateMask:  updateMask,
+		req := &workstationspb.UpdateWorkstationRequest{
+			Workstation: desiredPb,
+			UpdateMask:  updateMask,
+		}
+		op, err := a.gcpClient.UpdateWorkstation(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Workstation %s: %w", a.id.String(), err)
+		}
+		var errWait error
+		updated, errWait = op.Wait(ctx)
+		if errWait != nil {
+			return fmt.Errorf("waiting Workstation %s update: %w", a.id.String(), errWait)
+		}
+		log.V(2).Info("successfully updated Workstation", "name", a.id.String())
+	} else {
+		log.V(2).Info("no field needs update", "name", a.id.String())
 	}
-	op, err := a.gcpClient.UpdateWorkstation(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Workstation %s: %w", a.id.String(), err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("waiting Workstation %s update: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated Workstation", "name", a.id.String())
 
 	status := &krm.WorkstationStatus{}
 	status.ObservedState = WorkstationObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
