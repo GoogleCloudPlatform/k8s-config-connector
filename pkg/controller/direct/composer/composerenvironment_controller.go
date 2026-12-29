@@ -210,6 +210,7 @@ func (a *EnvironmentAdapter) Update(ctx context.Context, updateOp *directbase.Up
 			Reason:  k8s.Updating,
 			Message: condMsg,
 		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, readyCondition)
 	}
 
