@@ -30,11 +30,9 @@ import (
 	gcp "cloud.google.com/go/aiplatform/apiv1beta1"
 	pb "cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb"
 	"google.golang.org/api/option"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 )
 
@@ -169,25 +167,20 @@ func (a *FeaturestoreAdapter) Update(ctx context.Context, updateOp *directbase.U
 	log.V(2).Info("updating Featurestore", "name", a.id)
 	mapCtx := &direct.MapContext{}
 
-	desiredPb := VertexAIFeaturestoreSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-
-	desiredPb.Name = a.id.String()
-	desiredPb.Etag = a.actual.Etag
-
-	// TODO: we need customized diff logic for primitive types such as "OnlineStorageTtlDays int32", use something like a.desired.Spec.OnlineStorageTtlDays != nil
-	paths, err := common.CompareProtoMessage(desiredPb, a.actual, common.BasicDiff)
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desired.DeepCopy().Spec,
+		a.actual,
+		VertexAIFeaturestoreSpec_FromProto,
+		VertexAIFeaturestoreSpec_ToProto,
+		nil,
+		common.WithFineGrained(),
+	)
 	if err != nil {
 		return err
 	}
-	paths = paths.Delete("etag")
-	paths = paths.Delete("name")
-	paths = paths.Delete("create_time")
-	paths = paths.Delete("update_time")
 
-	if len(paths) == 0 {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 		status := &krm.VertexAIFeaturestoreStatus{}
 		status.ObservedState = VertexAIFeaturestoreObservedState_FromProto(mapCtx, a.actual)
@@ -198,18 +191,14 @@ func (a *FeaturestoreAdapter) Update(ctx context.Context, updateOp *directbase.U
 		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
+	diffRes.Diff.Object = updateOp.GetUnstructured()
+	structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: sets.List(paths),
-	}
+	desiredPb := diffRes.MergedDesired
+	desiredPb.Name = a.id.String()
 
 	req := &pb.UpdateFeaturestoreRequest{
-		UpdateMask:   updateMask,
+		UpdateMask:   diffRes.FieldMask,
 		Featurestore: desiredPb,
 	}
 	op, err := a.gcpClient.UpdateFeaturestore(ctx, req)

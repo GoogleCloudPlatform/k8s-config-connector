@@ -22,7 +22,6 @@ import (
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
@@ -31,6 +30,7 @@ import (
 
 	orgpolicypb "cloud.google.com/go/orgpolicy/apiv2/orgpolicypb"
 	"google.golang.org/api/option"
+	"google.golang.org/protobuf/proto"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -169,14 +169,11 @@ func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directba
 		return mapCtx.Err()
 	}
 
-	paths, err := common.CompareProtoMessage(desiredPb, a.actual, common.BasicDiff)
-	if err != nil {
-		return err
-	}
-	paths = paths.Delete("name")
-	paths = paths.Delete("update_time")
+	actualCopy := proto.Clone(a.actual).(*orgpolicypb.CustomConstraint)
+	actualCopy.UpdateTime = nil
+	actualCopy.Name = desiredPb.Name
 
-	if len(paths) == 0 {
+	if proto.Equal(desiredPb, actualCopy) {
 		log.V(2).Info("no field needs update", "name", a.id)
 		status := &krmv1beta1.OrgPolicyCustomConstraintStatus{}
 		status.ObservedState = OrgPolicyCustomConstraintObservedState_FromProto(mapCtx, a.actual)
@@ -188,9 +185,7 @@ func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directba
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
+	report.AddField("custom_constraint", a.actual, desiredPb)
 	structuredreporting.ReportDiff(ctx, report)
 
 	req := &orgpolicypb.UpdateCustomConstraintRequest{

@@ -230,7 +230,7 @@ func (a *MetastoreFederationAdapter) Update(ctx context.Context, updateOp *direc
 		report.AddField("labels", a.actual.Labels, resource.Labels)
 		paths = append(paths, "labels")
 	}
-	if desired.Spec.BackendMetastores != nil && !backendMetastoresEqual(resource.BackendMetastores, a.actual.BackendMetastores) {
+	if desired.Spec.BackendMetastores != nil && !proto.Equal(&pb.Federation{BackendMetastores: resource.BackendMetastores}, &pb.Federation{BackendMetastores: a.actual.BackendMetastores}) {
 		report.AddField("backend_metastores", a.actual.BackendMetastores, resource.BackendMetastores)
 		paths = append(paths, "backend_metastores")
 	}
@@ -317,17 +317,4 @@ func (a *MetastoreFederationAdapter) Delete(ctx context.Context, deleteOp *direc
 		return false, fmt.Errorf("waiting delete MetastoreFederation %s: %w", a.id, err)
 	}
 	return true, nil
-}
-
-func backendMetastoresEqual(a, b map[int32]*pb.BackendMetastore) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for k, vA := range a {
-		vB, ok := b[k]
-		if !ok || !proto.Equal(vA, vB) {
-			return false
-		}
-	}
-	return true
 }
