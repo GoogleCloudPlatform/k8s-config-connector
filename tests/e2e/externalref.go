@@ -102,7 +102,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"WorkflowsWorkflow":                                        true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
-	"SecretManagerSecret":                   true,
 	"APIHubAPI":                             true,
 	"APIHubDeployment":                      true,
 	"CCInsightsView":                        true,
