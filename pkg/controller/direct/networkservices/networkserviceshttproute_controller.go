@@ -287,6 +287,18 @@ func normalizeHTTPRoute(obj *pb.HttpRoute) {
 		if rule.Action.RequestMirrorPolicy != nil && rule.Action.RequestMirrorPolicy.Destination != nil {
 			rule.Action.RequestMirrorPolicy.Destination.ServiceName = normalizeGCPResourceName(rule.Action.RequestMirrorPolicy.Destination.ServiceName)
 		}
+		for _, match := range rule.GetMatches() {
+			for _, h := range match.GetHeaders() {
+				if pm, ok := h.GetMatchType().(*pb.HttpRoute_HeaderMatch_PresentMatch); ok && !pm.PresentMatch {
+					h.MatchType = nil
+				}
+			}
+			for _, qp := range match.GetQueryParameters() {
+				if pm, ok := qp.GetMatchType().(*pb.HttpRoute_QueryParameterMatch_PresentMatch); ok && !pm.PresentMatch {
+					qp.MatchType = nil
+				}
+			}
+		}
 	}
 }
 

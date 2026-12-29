@@ -370,6 +370,7 @@ OK
   "name": "operations/projects/${projectId}/instances/avdep${uniqueId}/tables/avdep-${uniqueId}/authorizedViews/av-${uniqueId}/locations/us-east1-c/operations/${operationID}",
   "response": {
     "@type": "type.googleapis.com/google.bigtable.admin.v2.AuthorizedView",
+    "deletionProtection": true,
     "etag": "abcdef0123A=",
     "name": "projects/${projectId}/instances/avdep${uniqueId}/tables/avdep-${uniqueId}/authorizedViews/av-${uniqueId}",
     "subsetView": {
@@ -393,6 +394,7 @@ GRPC /google.bigtable.admin.v2.BigtableTableAdmin/GetAuthorizedView
 OK
 
 {
+  "deletionProtection": true,
   "etag": "abcdef0123A=",
   "name": "projects/${projectId}/instances/avdep${uniqueId}/tables/avdep-${uniqueId}/authorizedViews/av-${uniqueId}",
   "subsetView": {

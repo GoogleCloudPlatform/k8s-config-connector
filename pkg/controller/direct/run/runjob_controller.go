@@ -108,6 +108,7 @@ func (m *modelJob) AdapterForObject(ctx context.Context, op *directbase.AdapterF
 		id:                 id,
 		gcpClient:          gcpClient,
 		desired:            desired,
+		desiredKRM:         copied,
 		lastModifiedCookie: obj.Status.LastModifiedCookie,
 	}, nil
 }
@@ -140,6 +141,7 @@ type JobAdapter struct {
 	id                 *krm.JobIdentity
 	gcpClient          *gcp.JobsClient
 	desired            *runpb.Job
+	desiredKRM         *krm.RunJob
 	actual             *runpb.Job
 	lastModifiedCookie *string
 }
@@ -211,9 +213,27 @@ func (a *JobAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOper
 	if err != nil {
 		return err
 	}
-	if currentCookie.Equal(a.lastModifiedCookie) {
+	if a.lastModifiedCookie != nil && currentCookie.Equal(a.lastModifiedCookie) {
 		log.V(2).Info("resource is up to date", "name", a.id)
 		return a.updateStatus(ctx, a.actual, updateOp)
+	}
+
+	if a.lastModifiedCookie == nil && a.desiredKRM != nil {
+		diffRes, err := common.CompareSpecifiedSpec(
+			ctx,
+			&a.desiredKRM.Spec,
+			a.actual,
+			RunJobSpec_v1beta1_FromProto,
+			RunJobSpec_v1beta1_ToProto,
+			nil,
+		)
+		if err != nil {
+			return err
+		}
+		if diffRes.Empty() {
+			log.V(2).Info("resource is up to date", "name", a.id)
+			return a.updateStatus(ctx, a.actual, updateOp)
+		}
 	}
 
 	// We need to set the name for the update request, but we don't want to modify a.desired

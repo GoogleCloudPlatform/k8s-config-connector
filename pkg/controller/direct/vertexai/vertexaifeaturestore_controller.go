@@ -174,11 +174,18 @@ func (a *FeaturestoreAdapter) Update(ctx context.Context, updateOp *directbase.U
 		return mapCtx.Err()
 	}
 
-	// TODO: we need customized diff logic for primitive types such as "OnlineStorageTtlDays int32" and "Etag string", use something like a.desired.Spec.OnlineStorageTtlDays != nil
+	desiredPb.Name = a.id.String()
+	desiredPb.Etag = a.actual.Etag
+
+	// TODO: we need customized diff logic for primitive types such as "OnlineStorageTtlDays int32", use something like a.desired.Spec.OnlineStorageTtlDays != nil
 	paths, err := common.CompareProtoMessage(desiredPb, a.actual, common.BasicDiff)
 	if err != nil {
 		return err
 	}
+	paths = paths.Delete("etag")
+	paths = paths.Delete("name")
+	paths = paths.Delete("create_time")
+	paths = paths.Delete("update_time")
 
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
@@ -201,7 +208,6 @@ func (a *FeaturestoreAdapter) Update(ctx context.Context, updateOp *directbase.U
 		Paths: sets.List(paths),
 	}
 
-	desiredPb.Name = a.id.String() // populate the name field
 	req := &pb.UpdateFeaturestoreRequest{
 		UpdateMask:   updateMask,
 		Featurestore: desiredPb,

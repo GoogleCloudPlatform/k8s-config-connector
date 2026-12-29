@@ -24,6 +24,7 @@ package compute
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	compute "cloud.google.com/go/compute/apiv1"
@@ -379,9 +380,14 @@ func compareComputeTargetHTTPSProxy(ctx context.Context, actual, desired *comput
 		obj.SslPolicy = normalizeLinkPtr(obj.SslPolicy)
 		obj.CertificateMap = normalizeLinkPtr(obj.CertificateMap)
 		obj.ServerTlsPolicy = normalizeLinkPtr(obj.ServerTlsPolicy)
-		for i, cert := range obj.SslCertificates {
-			obj.SslCertificates[i] = normalizeComputeLink(cert)
+		var deduped []string
+		for _, cert := range obj.SslCertificates {
+			norm := normalizeComputeLink(cert)
+			if !slices.Contains(deduped, norm) {
+				deduped = append(deduped, norm)
+			}
 		}
+		obj.SslCertificates = deduped
 		if obj.QuicOverride == nil || *obj.QuicOverride == "" {
 			obj.QuicOverride = direct.LazyPtr("NONE")
 		}

@@ -36,6 +36,7 @@ import (
 
 	gcp "cloud.google.com/go/metastore/apiv1"
 	pb "cloud.google.com/go/metastore/apiv1/metastorepb"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -229,7 +230,7 @@ func (a *MetastoreFederationAdapter) Update(ctx context.Context, updateOp *direc
 		report.AddField("labels", a.actual.Labels, resource.Labels)
 		paths = append(paths, "labels")
 	}
-	if desired.Spec.BackendMetastores != nil && !reflect.DeepEqual(resource.BackendMetastores, a.actual.BackendMetastores) {
+	if desired.Spec.BackendMetastores != nil && !backendMetastoresEqual(resource.BackendMetastores, a.actual.BackendMetastores) {
 		report.AddField("backend_metastores", a.actual.BackendMetastores, resource.BackendMetastores)
 		paths = append(paths, "backend_metastores")
 	}
@@ -316,4 +317,17 @@ func (a *MetastoreFederationAdapter) Delete(ctx context.Context, deleteOp *direc
 		return false, fmt.Errorf("waiting delete MetastoreFederation %s: %w", a.id, err)
 	}
 	return true, nil
+}
+
+func backendMetastoresEqual(a, b map[int32]*pb.BackendMetastore) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k, vA := range a {
+		vB, ok := b[k]
+		if !ok || !proto.Equal(vA, vB) {
+			return false
+		}
+	}
+	return true
 }

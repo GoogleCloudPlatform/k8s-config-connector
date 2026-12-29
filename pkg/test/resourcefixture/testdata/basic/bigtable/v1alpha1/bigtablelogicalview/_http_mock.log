@@ -268,52 +268,7 @@ OK
 
 ---
 
-GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/UpdateLogicalView
-
-{
-  "logicalView": {
-    "deletionProtection": true,
-    "name": "projects/${projectId}/instances/lvdep${uniqueId}/logicalViews/lv-${uniqueId}",
-    "query": "SELECT 1 AS value"
-  },
-  "updateMask": "query,deletionProtection"
-}
-
-OK
-
-{
-  "done": true,
-  "metadata": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.UpdateLogicalViewMetadata"
-  },
-  "name": "operations/projects/${projectId}/instances/lvdep${uniqueId}/logicalViews/lv-${uniqueId}/locations/us-central1-a/operations/${operationID}",
-  "response": {
-    "@type": "type.googleapis.com/google.bigtable.admin.v2.LogicalView",
-    "deletionProtection": true,
-    "name": "projects/${projectId}/instances/lvdep${uniqueId}/logicalViews/lv-${uniqueId}",
-    "query": "SELECT 1 AS value"
-  }
-}
-
----
-
 # Phase: UPDATE
-GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/GetLogicalView
-
-{
-  "name": "projects/${projectId}/instances/lvdep${uniqueId}/logicalViews/lv-${uniqueId}"
-}
-
-OK
-
-{
-  "deletionProtection": true,
-  "name": "projects/${projectId}/instances/lvdep${uniqueId}/logicalViews/lv-${uniqueId}",
-  "query": "SELECT 1 AS value"
-}
-
----
-
 GRPC /google.bigtable.admin.v2.BigtableInstanceAdmin/UpdateLogicalView
 
 {

@@ -185,6 +185,9 @@ func (a *NetworkAttachmentAdapter) Update(ctx context.Context, updateOp *directb
 	log.V(2).Info("updating NetworkAttachment", "name", a.id)
 	mapCtx := &direct.MapContext{}
 
+	// An up-to-date fingerprint must be provided in order to compare and patch
+	a.desired.Fingerprint = a.actual.Fingerprint
+
 	diffs, _, err := compareNetworkAttachment(ctx, a.actual, a.desired)
 	if err != nil {
 		return err
@@ -198,9 +201,6 @@ func (a *NetworkAttachmentAdapter) Update(ctx context.Context, updateOp *directb
 	} else {
 		diffs.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffs)
-
-		// An up-to-date fingerprint must be provided in order to patch
-		a.desired.Fingerprint = a.actual.Fingerprint
 
 		req := &computepb.PatchNetworkAttachmentRequest{
 			Project:                   a.id.Project,

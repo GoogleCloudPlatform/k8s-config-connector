@@ -65,6 +65,13 @@ func ShouldReconcileBasedOnEtag(ctx context.Context, u *unstructured.Unstructure
 		return true
 	}
 
+	// If the object has no status at all (e.g. during resource acquisition or adoption),
+	// do not assume a change occurred that requires reconciling GCP.
+	if obj.Status.ObservedGeneration == nil && obj.Status.Etag == nil && obj.Status.ObservedState.Etag == nil && len(obj.Status.Conditions) == 0 {
+		log.V(2).Info("object has empty status, assuming resource is being acquired")
+		return false
+	}
+
 	if u.GetGeneration() != direct.ValueOf(obj.Status.ObservedGeneration) {
 		log.V(2).Info("generation does not match", "generation", u.GetGeneration(), "observedGeneration", direct.ValueOf(obj.Status.ObservedGeneration))
 		return true

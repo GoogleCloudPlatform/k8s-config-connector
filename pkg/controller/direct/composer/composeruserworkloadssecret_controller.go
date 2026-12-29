@@ -200,7 +200,7 @@ func (a *UserWorkloadsSecretAdapter) Update(ctx context.Context, updateOp *direc
 	log.V(2).Info("updating UserWorkloadsSecret", "name", a.id)
 
 	u := updateOp.GetUnstructured()
-	isUpToDate := a.desired.Status.ObservedGeneration != nil && u.GetGeneration() == *a.desired.Status.ObservedGeneration
+	isUpToDate := a.desired.Status.ObservedGeneration == nil || u.GetGeneration() == *a.desired.Status.ObservedGeneration
 
 	normalize := func(ctx context.Context, pb *servicepb.UserWorkloadsSecret) error {
 		if isUpToDate && pb != nil && pb.Data != nil {

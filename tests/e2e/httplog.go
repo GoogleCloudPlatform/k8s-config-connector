@@ -639,9 +639,11 @@ func isReadOnlyRequest(event *test.LogEntry) bool {
 		return strings.Contains(event.Request.URL, "/listNetworkEndpoints") ||
 			strings.Contains(event.Request.URL, "/listPerInstanceConfigs") ||
 			strings.Contains(event.Request.URL, "/listInstances") ||
-			strings.Contains(event.Request.URL, ":getIamPolicy")
+			strings.Contains(event.Request.URL, ":get") ||
+			strings.Contains(event.Request.URL, ":search") ||
+			strings.Contains(event.Request.URL, "/search")
 	case "GRPC":
-		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List")
+		return strings.Contains(event.Request.URL, "/Get") || strings.Contains(event.Request.URL, "/List") || strings.Contains(event.Request.URL, "/Search")
 	}
 	return false
 }

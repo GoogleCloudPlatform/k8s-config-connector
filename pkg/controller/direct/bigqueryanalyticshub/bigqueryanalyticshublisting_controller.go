@@ -197,28 +197,28 @@ func (a *ListingAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 
 	updateMask := &fieldmaskpb.FieldMask{}
-	if a.desired.Spec.DisplayName != nil && !reflect.DeepEqual(a.desired.Spec.DisplayName, a.actual.DisplayName) {
-		report.AddField("display_name", a.actual.DisplayName, a.desired.Spec.DisplayName)
+	if a.desired.Spec.DisplayName != nil && !reflect.DeepEqual(resource.DisplayName, a.actual.DisplayName) {
+		report.AddField("display_name", a.actual.DisplayName, resource.DisplayName)
 		updateMask.Paths = append(updateMask.Paths, "display_name")
 	}
-	if a.desired.Spec.Description != nil && !reflect.DeepEqual(a.desired.Spec.Description, a.actual.Description) {
-		report.AddField("description", a.actual.Description, a.desired.Spec.Description)
+	if a.desired.Spec.Description != nil && !reflect.DeepEqual(resource.Description, a.actual.Description) {
+		report.AddField("description", a.actual.Description, resource.Description)
 		updateMask.Paths = append(updateMask.Paths, "description")
 	}
-	if a.desired.Spec.PrimaryContact != nil && !reflect.DeepEqual(a.desired.Spec.PrimaryContact, a.actual.PrimaryContact) {
-		report.AddField("primary_contact", a.actual.PrimaryContact, a.desired.Spec.PrimaryContact)
+	if a.desired.Spec.PrimaryContact != nil && !reflect.DeepEqual(resource.PrimaryContact, a.actual.PrimaryContact) {
+		report.AddField("primary_contact", a.actual.PrimaryContact, resource.PrimaryContact)
 		updateMask.Paths = append(updateMask.Paths, "primary_contact")
 	}
-	if a.desired.Spec.Documentation != nil && !reflect.DeepEqual(a.desired.Spec.Documentation, a.actual.Documentation) {
-		report.AddField("documentation", a.actual.Documentation, a.desired.Spec.Documentation)
+	if a.desired.Spec.Documentation != nil && !reflect.DeepEqual(resource.Documentation, a.actual.Documentation) {
+		report.AddField("documentation", a.actual.Documentation, resource.Documentation)
 		updateMask.Paths = append(updateMask.Paths, "documentation")
 	}
-	if a.desired.Spec.DiscoveryType != nil && !reflect.DeepEqual(a.desired.Spec.DiscoveryType, a.actual.DiscoveryType.String()) {
-		report.AddField("discovery_type", a.actual.DiscoveryType.String(), a.desired.Spec.DiscoveryType)
+	if a.desired.Spec.DiscoveryType != nil && !reflect.DeepEqual(resource.DiscoveryType, a.actual.DiscoveryType) {
+		report.AddField("discovery_type", a.actual.DiscoveryType, resource.DiscoveryType)
 		updateMask.Paths = append(updateMask.Paths, "discovery_type")
 	}
-	if a.desired.Spec.RequestAccess != nil && reflect.DeepEqual(a.desired.Spec.RequestAccess, a.actual.RequestAccess) {
-		report.AddField("request_access", a.actual.RequestAccess, a.desired.Spec.RequestAccess)
+	if a.desired.Spec.RequestAccess != nil && !reflect.DeepEqual(resource.RequestAccess, a.actual.RequestAccess) {
+		report.AddField("request_access", a.actual.RequestAccess, resource.RequestAccess)
 		updateMask.Paths = append(updateMask.Paths, "request_access")
 	}
 
