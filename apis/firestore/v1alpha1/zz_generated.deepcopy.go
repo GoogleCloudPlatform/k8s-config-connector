@@ -252,6 +252,11 @@ func (in *FirestoreBackupScheduleRef) DeepCopy() *FirestoreBackupScheduleRef {
 func (in *FirestoreBackupScheduleSpec) DeepCopyInto(out *FirestoreBackupScheduleSpec) {
 	*out = *in
 	out.DatabaseRef = in.DatabaseRef
+	if in.ResourceID != nil {
+		in, out := &in.ResourceID, &out.ResourceID
+		*out = new(string)
+		**out = **in
+	}
 	if in.Retention != nil {
 		in, out := &in.Retention, &out.Retention
 		*out = new(string)

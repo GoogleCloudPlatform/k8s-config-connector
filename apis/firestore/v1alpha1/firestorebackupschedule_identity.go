@@ -74,18 +74,22 @@ func (i *FirestoreBackupScheduleIdentity) Parent() *v1beta1.FirestoreDatabaseIde
 
 func getIdentityFromFirestoreBackupScheduleSpec(ctx context.Context, reader client.Reader, obj client.Object) (*FirestoreBackupScheduleIdentity, error) {
 	var databaseRef v1beta1.FirestoreDatabaseRef
+	var resourceID string
 
 	switch t := obj.(type) {
 	case *FirestoreBackupSchedule:
 		databaseRef = t.Spec.DatabaseRef
+		resourceID = common.ValueOf(t.Spec.ResourceID)
 	case *unstructured.Unstructured:
 		var spec struct {
 			DatabaseRef v1beta1.FirestoreDatabaseRef `json:"databaseRef"`
+			ResourceID  *string                      `json:"resourceID,omitempty"`
 		}
 		if err := runtime.DefaultUnstructuredConverter.FromUnstructured(t.Object["spec"].(map[string]interface{}), &spec); err != nil {
 			return nil, fmt.Errorf("error parsing spec from unstructured: %w", err)
 		}
 		databaseRef = spec.DatabaseRef
+		resourceID = common.ValueOf(spec.ResourceID)
 	default:
 		return nil, fmt.Errorf("unrecognized object type %T", obj)
 	}
@@ -102,7 +106,7 @@ func getIdentityFromFirestoreBackupScheduleSpec(ctx context.Context, reader clie
 	identity := &FirestoreBackupScheduleIdentity{
 		Project:        dbIdentity.Parent.ProjectID,
 		Database:       dbIdentity.Database,
-		BackupSchedule: "", // Will be populated from status or creation
+		BackupSchedule: resourceID,
 	}
 
 	return identity, nil
@@ -129,7 +133,11 @@ func (obj *FirestoreBackupSchedule) GetIdentity(ctx context.Context, reader clie
 			return nil, fmt.Errorf("cannot change FirestoreBackupSchedule identity (old=%q, new parent=%q)", externalRef, specIdentity.Parent().String())
 		}
 
-		specIdentity.BackupSchedule = statusIdentity.BackupSchedule
+		if specIdentity.BackupSchedule == "" {
+			specIdentity.BackupSchedule = statusIdentity.BackupSchedule
+		} else if specIdentity.BackupSchedule != statusIdentity.BackupSchedule {
+			return nil, fmt.Errorf("cannot change FirestoreBackupSchedule identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
 	}
 
 	return specIdentity, nil

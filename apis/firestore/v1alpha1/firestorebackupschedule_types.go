@@ -29,6 +29,9 @@ type FirestoreBackupScheduleSpec struct {
 	// +required
 	DatabaseRef v1beta1.FirestoreDatabaseRef `json:"databaseRef"`
 
+	// The FirestoreBackupSchedule ID (which is server-generated). This field is acquire-only: if not given, a new FirestoreBackupSchedule is created with a server-assigned ID; if given, Config Connector will acquire the existing resource with this ID.
+	ResourceID *string `json:"resourceID,omitempty"`
+
 	// At what relative time in the future, compared to its creation time,
 	//  the backup should be deleted, e.g. keep backups for 7 days.
 	//
