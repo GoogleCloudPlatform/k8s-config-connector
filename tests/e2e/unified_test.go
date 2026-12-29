@@ -687,7 +687,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 
 				if options.TestAcquire {
-					runAcquirePhase(ctx, t, h, &opt, fixture, options)
+					runAcquirePhase(ctx, t, h, &opt, fixture, options, uniqueID)
 				}
 
 				// Get testName from t.Name()
