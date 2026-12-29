@@ -161,7 +161,6 @@ BLOCKED_KINDS=(
     "NotebooksSchedule"
     "OracleDatabaseCloudVMCluster"
     "OracleDatabaseDatabaseConnection"
-    "OracleDatabaseODBSubnet"
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
     "SQLAdminCustomerManagedCertificateConfig"
