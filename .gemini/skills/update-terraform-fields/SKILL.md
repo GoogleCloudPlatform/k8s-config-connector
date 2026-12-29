@@ -127,12 +127,13 @@ If a `<kind>_types.go` file exists under `apis/<service>/<version>/`:
            group: kms.cnrm.cloud.google.com
          targetField: self_link
      ```
-3. **Regenerate CRD & Mappers**:
+3. **Regenerate CRD, Mappers & Go Client Types**:
    - Run:
      ```bash
      dev/tasks/generate-types-and-mappers
+     make generate-go-client
      ```
-   - Verify the generated files (`_types.go` tags, auto-generated mappers, and `config/crds/resources/`) via `git diff`.
+   - Verify the generated files (`_types.go` tags, auto-generated mappers, Go client types in `pkg/clients/generated/`, and `config/crds/resources/`) via `git diff`.
 4. **Regenerate Resource Reference Docs (CRITICAL)**:
    - Run:
      ```bash
@@ -188,6 +189,7 @@ Once definitions are updated, the agent must verify correctness of the field usi
 
 6. **Backward Compatibility Testing (Non-Alpha CRDs)**:
    - If the CRD has a non-alpha version (`v1beta1` or `v1`), verify upgrade backward compatibility against existing resources (old CRD + old controller -> kill -> new CRD + new controller -> zero Update/Patch API requests) by following `.gemini/skills/test-tf-field-backward-compat/SKILL.md`. In the `kcc-tf-field` graph, this is executed in the dedicated `backward-compat` step inside the same grouped PR.
+   - **Do NOT modify test harness files**: Never edit test harness files under `hack/tf-compat-test/` (e.g., `envtest-server/main.go`, `kcc-runner/main.go`, `run.sh`) to make tests pass. Harness changes are out of scope for resource PRs.
 
 ---
 

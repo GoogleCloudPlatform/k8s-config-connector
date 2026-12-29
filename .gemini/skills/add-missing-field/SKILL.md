@@ -36,11 +36,12 @@ This skill guides an automated agent through adding a missing field to a GCP res
 3b. **Update Controller `Update()` Logic & Backward-Compat Safety**
    - Check `pkg/controller/direct/<service>/<kind>_controller.go` for explicit field comparisons, `updateMask` paths, reference resolution/normalization (`projectRef`, network URIs), and `mapCtx.Err()` checks.
    - **Critical backward-compatibility check (non-alpha CRDs)**: Ensure omitting the newly added optional field on an existing resource does **NOT** trigger spurious `Update`/`Patch` requests on upgrade:
-     - Handle GCP server-populated defaults (e.g., via server-default normalization or `CompareBrownfieldSpec` / `CompareGreenfieldSpec`) so `nil` in KRM matches the live server default rather than diffing against a zero value.
+     - Handle GCP server-populated defaults (e.g., via server-default normalization or `CompareBrownfieldSpec` / `CompareSpecifiedSpec`) so `nil` in KRM matches the live server default rather than diffing against a zero value.
      - For newly added `bool` fields, check proto nullability (`*bool` vs `bool`) so `nil` (unset) preserves live GCP state while explicit `false` is sent cleanly.
 
-4. **Run `generate.sh`**
+4. **Run `generate.sh` and Regenerate Go Client Types**
    - Run the code generator script (e.g., `./apis/group/vX/generate.sh` or the global `dev/tasks/generate-types-and-mappers`) to regenerate CRDs and other boilerplate.
+   - Run `make generate-go-client` (or `make generate`) so `pkg/clients/generated/apis/<service>/` client types match the updated CRD types.
 
 4b. **Verify Fuzzer with Focused Tests**
    - To quickly verify that your mappers and fuzzer mapping logic are correct and round-trip successfully, run focused fuzzer tests using the `FOCUS` environment variable:

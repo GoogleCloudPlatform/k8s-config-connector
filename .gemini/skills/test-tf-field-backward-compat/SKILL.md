@@ -100,10 +100,13 @@ If `hack/tf-compat-test/run.sh` fails, inspect the receipts in `artifactz/tf-com
 - `k8s/phase1-object.yaml` vs `k8s/phase2-object.yaml` — shows how KRM spec/status changed on upgrade.
 
 Common root causes and fixes:
-1. **Unintended `Default:` in TF schema (or missing DCL `ServerDefault: true` / Direct server-default handling)**: Remove `Default:` on the new optional TF field (or mark it `Optional: true, Computed: true`), set `ServerDefault: true` + `x-dcl-server-default: true` on server-defaulted DCL fields, or normalize server-populated defaults in Direct controllers (`ApplyServerSideDefaults` / `CompareBrownfieldSpec` / `CompareGreenfieldSpec`) so omitting the field in existing specs does not produce a diff.
+1. **Unintended `Default:` in TF schema (or missing DCL `ServerDefault: true` / Direct server-default handling)**: Remove `Default:` on the new optional TF field (or mark it `Optional: true, Computed: true`), set `ServerDefault: true` + `x-dcl-server-default: true` on server-defaulted DCL fields, or normalize server-populated defaults in Direct controllers (`ApplyServerSideDefaults` / `CompareBrownfieldSpec` / `CompareSpecifiedSpec`) so omitting the field in existing specs does not produce a diff.
 2. **Empty nested block/struct flattened as `[{}]` or non-empty struct instead of `nil` / `Empty*`**: Update the TF flattener to return `nil` (or `[]map[string]interface{}{}`), ensure DCL `flatten*` / `canonicalize*` returns `Empty<Nested>` / `nil`, or ensure Direct `ToProto`/`FromProto` mappers do not emit non-nil empty sub-messages when all subfields are unset.
 3. **Flattener/Expander, DCL `unstructured`, or Direct proto3 comparison mismatch**: Ensure TF flatteners, DCL `ToUnstructured`/`FromUnstructured` + `canonicalize*`, or Direct `Update()` comparisons handle proto3 `nil` vs zero values (`bool` / `int` / `string` / `*_UNSPECIFIED`), enum casing, and canonical resource URLs (`projectRef`, network URIs, `resourceReferences` / `x-dcl-references`) consistently without comparing unmasked output-only fields.
 4. **CRD/ServiceMapping/DCL embedded schema mismatch**: Ensure the KRM camelCase field path / `resourceReferences` key matches the TF snake_case path (or for DCL, regenerate `pkg/dcl/schema/embed/dcl_assets_vfsdata.go` with `make generate-including-dcl`) so unmanaged live fields are preserved cleanly.
+
+> [!IMPORTANT]
+> **Do NOT modify test harness files**: Never modify files under `hack/tf-compat-test/` (e.g. `envtest-server/main.go`, `kcc-runner/main.go`, `run.sh`) in resource PRs. If the test harness itself exhibits an issue, report it for separate resolution; modifying the harness to mask failures is strictly prohibited.
 
 **If you make any code/schema fix**:
 1. Re-run `make generate-including-dcl` (for DCL), `make manifests` / `dev/tasks/generate-types-and-mappers`, `make resource-docs`, and `dev/ci/presubmits/validate-generated-files`.
