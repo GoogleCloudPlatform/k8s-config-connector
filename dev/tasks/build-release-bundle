@@ -159,6 +159,7 @@ BLOCKED_KINDS=(
     "NotebooksRuntime"
     "NotebooksSchedule"
     "OracleDatabaseDatabaseConnection"
+    "OracleDatabaseDBSystem"
     "OracleDatabaseGoldengateConnectionAssignment"
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"

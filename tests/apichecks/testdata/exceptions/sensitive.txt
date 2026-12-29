@@ -21,6 +21,8 @@ crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1
 crd=dialogflowcxenvironments.dialogflowcx.cnrm.cloud.google.com version=v1alpha1: field ".spec.webhookConfig.webhookOverrides[].serviceDirectory.genericWebService.secretVersionForUsernamePassword" is sensitive data, should use secretRef
 crd=dialogflowenvironments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.fulfillment.genericWebService.password" is sensitive data, should use secretRef
 crd=dialogflowfulfillments.dialogflow.cnrm.cloud.google.com version=v1alpha1: field ".spec.genericWebService.password" is sensitive data, should use secretRef
+crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.adminPassword" is sensitive data, should use secretRef
+crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.tdeWalletPassword" is sensitive data, should use secretRef
 crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonRedshiftConnectionProperties.password" is sensitive data, should use secretRef
 crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.azureSynapseAnalyticsConnectionProperties.password" is sensitive data, should use secretRef
 crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.databricksConnectionProperties.password" is sensitive data, should use secretRef

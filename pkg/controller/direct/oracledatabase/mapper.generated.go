@@ -922,6 +922,78 @@ func DataCollectionOptionsCommon_ToProto(mapCtx *direct.MapContext, in *krm.Data
 	return out
 }
 
+func DataCollectionOptionsDbSystem_FromProto(mapCtx *direct.MapContext, in *pb.DataCollectionOptionsDbSystem) *krm.DataCollectionOptionsDbSystem {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DataCollectionOptionsDbSystem{}
+	out.IsDiagnosticsEventsEnabled = direct.LazyPtr(in.GetIsDiagnosticsEventsEnabled())
+	out.IsIncidentLogsEnabled = direct.LazyPtr(in.GetIsIncidentLogsEnabled())
+	return out
+}
+
+func DataCollectionOptionsDbSystem_ToProto(mapCtx *direct.MapContext, in *krm.DataCollectionOptionsDbSystem) *pb.DataCollectionOptionsDbSystem {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DataCollectionOptionsDbSystem{}
+	out.IsDiagnosticsEventsEnabled = direct.ValueOf(in.IsDiagnosticsEventsEnabled)
+	out.IsIncidentLogsEnabled = direct.ValueOf(in.IsIncidentLogsEnabled)
+	return out
+}
+
+func Database_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krm.Database {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Database{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.DbName = direct.LazyPtr(in.GetDbName())
+	out.DbUniqueName = direct.LazyPtr(in.GetDbUniqueName())
+	out.AdminPassword = direct.LazyPtr(in.GetAdminPassword())
+	out.AdminPasswordSecretVersion = direct.LazyPtr(in.GetAdminPasswordSecretVersion())
+	out.TdeWalletPassword = direct.LazyPtr(in.GetTdeWalletPassword())
+	out.TdeWalletPasswordSecretVersion = direct.LazyPtr(in.GetTdeWalletPasswordSecretVersion())
+	out.CharacterSet = direct.LazyPtr(in.GetCharacterSet())
+	out.NcharacterSet = direct.LazyPtr(in.GetNcharacterSet())
+	// MISSING: OciURL
+	// MISSING: CreateTime
+	out.Properties = DatabaseProperties_FromProto(mapCtx, in.GetProperties())
+	out.DatabaseID = direct.LazyPtr(in.GetDatabaseId())
+	out.DbHomeName = direct.LazyPtr(in.GetDbHomeName())
+	// MISSING: GcpOracleZone
+	// MISSING: OpsInsightsStatus
+	out.PluggableDatabaseID = direct.LazyPtr(in.GetPluggableDatabaseId())
+	out.PluggableDatabaseName = direct.LazyPtr(in.GetPluggableDatabaseName())
+	return out
+}
+
+func Database_ToProto(mapCtx *direct.MapContext, in *krm.Database) *pb.Database {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Database{}
+	out.Name = direct.ValueOf(in.Name)
+	out.DbName = direct.ValueOf(in.DbName)
+	out.DbUniqueName = direct.ValueOf(in.DbUniqueName)
+	out.AdminPassword = direct.ValueOf(in.AdminPassword)
+	out.AdminPasswordSecretVersion = direct.ValueOf(in.AdminPasswordSecretVersion)
+	out.TdeWalletPassword = direct.ValueOf(in.TdeWalletPassword)
+	out.TdeWalletPasswordSecretVersion = direct.ValueOf(in.TdeWalletPasswordSecretVersion)
+	out.CharacterSet = direct.ValueOf(in.CharacterSet)
+	out.NcharacterSet = direct.ValueOf(in.NcharacterSet)
+	// MISSING: OciURL
+	// MISSING: CreateTime
+	out.Properties = DatabaseProperties_ToProto(mapCtx, in.Properties)
+	out.DatabaseId = direct.ValueOf(in.DatabaseID)
+	out.DbHomeName = direct.ValueOf(in.DbHomeName)
+	// MISSING: GcpOracleZone
+	// MISSING: OpsInsightsStatus
+	out.PluggableDatabaseId = direct.ValueOf(in.PluggableDatabaseID)
+	out.PluggableDatabaseName = direct.ValueOf(in.PluggableDatabaseName)
+	return out
+}
+
 func DatabaseConnectionStringProfileObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseConnectionStringProfile) *krm.DatabaseConnectionStringProfileObservedState {
 	if in == nil {
 		return nil
@@ -953,6 +1025,356 @@ func DatabaseConnectionStringProfileObservedState_ToProto(mapCtx *direct.MapCont
 	out.SyntaxFormat = direct.Enum_ToProto[pb.DatabaseConnectionStringProfile_SyntaxFormat](mapCtx, in.SyntaxFormat)
 	out.TlsAuthentication = direct.Enum_ToProto[pb.DatabaseConnectionStringProfile_TLSAuthentication](mapCtx, in.TLSAuthentication)
 	out.Value = direct.ValueOf(in.Value)
+	return out
+}
+
+func DatabaseManagementConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseManagementConfig) *krm.DatabaseManagementConfigObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DatabaseManagementConfigObservedState{}
+	out.ManagementState = direct.Enum_FromProto(mapCtx, in.GetManagementState())
+	out.ManagementType = direct.Enum_FromProto(mapCtx, in.GetManagementType())
+	return out
+}
+
+func DatabaseManagementConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseManagementConfigObservedState) *pb.DatabaseManagementConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DatabaseManagementConfig{}
+	out.ManagementState = direct.Enum_ToProto[pb.DatabaseManagementConfig_ManagementState](mapCtx, in.ManagementState)
+	out.ManagementType = direct.Enum_ToProto[pb.DatabaseManagementConfig_ManagementType](mapCtx, in.ManagementType)
+	return out
+}
+
+func DatabaseObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krm.DatabaseObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DatabaseObservedState{}
+	// MISSING: Name
+	// MISSING: DbName
+	// MISSING: DbUniqueName
+	// MISSING: AdminPassword
+	// MISSING: AdminPasswordSecretVersion
+	// MISSING: TdeWalletPassword
+	// MISSING: TdeWalletPasswordSecretVersion
+	// MISSING: CharacterSet
+	// MISSING: NcharacterSet
+	out.OciURL = direct.LazyPtr(in.GetOciUrl())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.Properties = DatabasePropertiesObservedState_FromProto(mapCtx, in.GetProperties())
+	// MISSING: DatabaseID
+	// MISSING: DbHomeName
+	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
+	out.OpsInsightsStatus = direct.Enum_FromProto(mapCtx, in.GetOpsInsightsStatus())
+	// MISSING: PluggableDatabaseID
+	// MISSING: PluggableDatabaseName
+	return out
+}
+
+func DatabaseObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseObservedState) *pb.Database {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Database{}
+	// MISSING: Name
+	// MISSING: DbName
+	// MISSING: DbUniqueName
+	// MISSING: AdminPassword
+	// MISSING: AdminPasswordSecretVersion
+	// MISSING: TdeWalletPassword
+	// MISSING: TdeWalletPasswordSecretVersion
+	// MISSING: CharacterSet
+	// MISSING: NcharacterSet
+	out.OciUrl = direct.ValueOf(in.OciURL)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.Properties = DatabasePropertiesObservedState_ToProto(mapCtx, in.Properties)
+	// MISSING: DatabaseID
+	// MISSING: DbHomeName
+	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
+	out.OpsInsightsStatus = direct.Enum_ToProto[pb.Database_OperationsInsightsStatus](mapCtx, in.OpsInsightsStatus)
+	// MISSING: PluggableDatabaseID
+	// MISSING: PluggableDatabaseName
+	return out
+}
+
+func DatabaseProperties_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseProperties) *krm.DatabaseProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DatabaseProperties{}
+	// MISSING: State
+	out.DbVersion = direct.LazyPtr(in.GetDbVersion())
+	out.DbBackupConfig = DbBackupConfig_FromProto(mapCtx, in.GetDbBackupConfig())
+	// MISSING: DatabaseManagementConfig
+	return out
+}
+
+func DatabaseProperties_ToProto(mapCtx *direct.MapContext, in *krm.DatabaseProperties) *pb.DatabaseProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DatabaseProperties{}
+	// MISSING: State
+	out.DbVersion = direct.ValueOf(in.DbVersion)
+	out.DbBackupConfig = DbBackupConfig_ToProto(mapCtx, in.DbBackupConfig)
+	// MISSING: DatabaseManagementConfig
+	return out
+}
+
+func DatabasePropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DatabaseProperties) *krm.DatabasePropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DatabasePropertiesObservedState{}
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	// MISSING: DbVersion
+	// MISSING: DbBackupConfig
+	out.DatabaseManagementConfig = DatabaseManagementConfigObservedState_FromProto(mapCtx, in.GetDatabaseManagementConfig())
+	return out
+}
+
+func DatabasePropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DatabasePropertiesObservedState) *pb.DatabaseProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DatabaseProperties{}
+	out.State = direct.Enum_ToProto[pb.DatabaseProperties_DatabaseLifecycleState](mapCtx, in.State)
+	// MISSING: DbVersion
+	// MISSING: DbBackupConfig
+	out.DatabaseManagementConfig = DatabaseManagementConfigObservedState_ToProto(mapCtx, in.DatabaseManagementConfig)
+	return out
+}
+
+func DbBackupConfig_FromProto(mapCtx *direct.MapContext, in *pb.DbBackupConfig) *krm.DbBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbBackupConfig{}
+	out.AutoBackupEnabled = direct.LazyPtr(in.GetAutoBackupEnabled())
+	out.BackupDestinationDetails = direct.Slice_FromProto(mapCtx, in.BackupDestinationDetails, DbBackupConfig_BackupDestinationDetails_FromProto)
+	out.RetentionPeriodDays = direct.LazyPtr(in.GetRetentionPeriodDays())
+	out.BackupDeletionPolicy = direct.Enum_FromProto(mapCtx, in.GetBackupDeletionPolicy())
+	out.AutoFullBackupDay = direct.Enum_FromProto(mapCtx, in.GetAutoFullBackupDay())
+	out.AutoFullBackupWindow = direct.Enum_FromProto(mapCtx, in.GetAutoFullBackupWindow())
+	out.AutoIncrementalBackupWindow = direct.Enum_FromProto(mapCtx, in.GetAutoIncrementalBackupWindow())
+	return out
+}
+
+func DbBackupConfig_ToProto(mapCtx *direct.MapContext, in *krm.DbBackupConfig) *pb.DbBackupConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbBackupConfig{}
+	out.AutoBackupEnabled = direct.ValueOf(in.AutoBackupEnabled)
+	out.BackupDestinationDetails = direct.Slice_ToProto(mapCtx, in.BackupDestinationDetails, DbBackupConfig_BackupDestinationDetails_ToProto)
+	out.RetentionPeriodDays = direct.ValueOf(in.RetentionPeriodDays)
+	out.BackupDeletionPolicy = direct.Enum_ToProto[pb.DbBackupConfig_BackupDeletionPolicy](mapCtx, in.BackupDeletionPolicy)
+	out.AutoFullBackupDay = direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in.AutoFullBackupDay)
+	out.AutoFullBackupWindow = direct.Enum_ToProto[pb.DbBackupConfig_BackupWindow](mapCtx, in.AutoFullBackupWindow)
+	out.AutoIncrementalBackupWindow = direct.Enum_ToProto[pb.DbBackupConfig_BackupWindow](mapCtx, in.AutoIncrementalBackupWindow)
+	return out
+}
+
+func DbBackupConfig_BackupDestinationDetails_FromProto(mapCtx *direct.MapContext, in *pb.DbBackupConfig_BackupDestinationDetails) *krm.DbBackupConfig_BackupDestinationDetails {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbBackupConfig_BackupDestinationDetails{}
+	out.Type = direct.Enum_FromProto(mapCtx, in.GetType())
+	return out
+}
+
+func DbBackupConfig_BackupDestinationDetails_ToProto(mapCtx *direct.MapContext, in *krm.DbBackupConfig_BackupDestinationDetails) *pb.DbBackupConfig_BackupDestinationDetails {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbBackupConfig_BackupDestinationDetails{}
+	out.Type = direct.Enum_ToProto[pb.DbBackupConfig_BackupDestinationType](mapCtx, in.Type)
+	return out
+}
+
+func DbHome_FromProto(mapCtx *direct.MapContext, in *pb.DbHome) *krm.DbHome {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbHome{}
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	out.DbVersion = direct.LazyPtr(in.GetDbVersion())
+	out.Database = Database_FromProto(mapCtx, in.GetDatabase())
+	out.IsUnifiedAuditingEnabled = direct.LazyPtr(in.GetIsUnifiedAuditingEnabled())
+	return out
+}
+
+func DbHome_ToProto(mapCtx *direct.MapContext, in *krm.DbHome) *pb.DbHome {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbHome{}
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.DbVersion = direct.ValueOf(in.DbVersion)
+	out.Database = Database_ToProto(mapCtx, in.Database)
+	out.IsUnifiedAuditingEnabled = direct.ValueOf(in.IsUnifiedAuditingEnabled)
+	return out
+}
+
+func DbHomeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DbHome) *krm.DbHomeObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbHomeObservedState{}
+	// MISSING: DisplayName
+	// MISSING: DbVersion
+	out.Database = DatabaseObservedState_FromProto(mapCtx, in.GetDatabase())
+	// MISSING: IsUnifiedAuditingEnabled
+	return out
+}
+
+func DbHomeObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DbHomeObservedState) *pb.DbHome {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbHome{}
+	// MISSING: DisplayName
+	// MISSING: DbVersion
+	out.Database = DatabaseObservedState_ToProto(mapCtx, in.Database)
+	// MISSING: IsUnifiedAuditingEnabled
+	return out
+}
+
+func DbSystemOptions_FromProto(mapCtx *direct.MapContext, in *pb.DbSystemOptions) *krm.DbSystemOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbSystemOptions{}
+	out.StorageManagement = direct.Enum_FromProto(mapCtx, in.GetStorageManagement())
+	return out
+}
+
+func DbSystemOptions_ToProto(mapCtx *direct.MapContext, in *krm.DbSystemOptions) *pb.DbSystemOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbSystemOptions{}
+	out.StorageManagement = direct.Enum_ToProto[pb.DbSystemOptions_StorageManagement](mapCtx, in.StorageManagement)
+	return out
+}
+
+func DbSystemProperties_FromProto(mapCtx *direct.MapContext, in *pb.DbSystemProperties) *krm.DbSystemProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbSystemProperties{}
+	out.Shape = direct.LazyPtr(in.GetShape())
+	out.ComputeCount = direct.LazyPtr(in.GetComputeCount())
+	out.InitialDataStorageSizeGB = direct.LazyPtr(in.GetInitialDataStorageSizeGb())
+	out.DatabaseEdition = direct.Enum_FromProto(mapCtx, in.GetDatabaseEdition())
+	out.LicenseModel = direct.Enum_FromProto(mapCtx, in.GetLicenseModel())
+	out.SSHPublicKeys = in.SshPublicKeys
+	out.HostnamePrefix = direct.LazyPtr(in.GetHostnamePrefix())
+	// MISSING: Hostname
+	out.PrivateIP = direct.LazyPtr(in.GetPrivateIp())
+	out.DataCollectionOptions = DataCollectionOptionsDbSystem_FromProto(mapCtx, in.GetDataCollectionOptions())
+	out.TimeZone = TimeZone_FromProto(mapCtx, in.GetTimeZone())
+	// MISSING: LifecycleState
+	out.DbHome = DbHome_FromProto(mapCtx, in.GetDbHome())
+	// MISSING: Ocid
+	out.MemorySizeGB = direct.LazyPtr(in.GetMemorySizeGb())
+	out.ComputeModel = direct.Enum_FromProto(mapCtx, in.GetComputeModel())
+	out.DataStorageSizeGB = direct.LazyPtr(in.GetDataStorageSizeGb())
+	out.RecoStorageSizeGB = direct.LazyPtr(in.GetRecoStorageSizeGb())
+	out.Domain = direct.LazyPtr(in.GetDomain())
+	out.NodeCount = direct.LazyPtr(in.GetNodeCount())
+	out.DbSystemOptions = DbSystemOptions_FromProto(mapCtx, in.GetDbSystemOptions())
+	return out
+}
+
+func DbSystemProperties_ToProto(mapCtx *direct.MapContext, in *krm.DbSystemProperties) *pb.DbSystemProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbSystemProperties{}
+	out.Shape = direct.ValueOf(in.Shape)
+	out.ComputeCount = direct.ValueOf(in.ComputeCount)
+	out.InitialDataStorageSizeGb = direct.ValueOf(in.InitialDataStorageSizeGB)
+	out.DatabaseEdition = direct.Enum_ToProto[pb.DbSystemProperties_DbSystemDatabaseEdition](mapCtx, in.DatabaseEdition)
+	out.LicenseModel = direct.Enum_ToProto[pb.DbSystemProperties_LicenseModel](mapCtx, in.LicenseModel)
+	out.SshPublicKeys = in.SSHPublicKeys
+	out.HostnamePrefix = direct.ValueOf(in.HostnamePrefix)
+	// MISSING: Hostname
+	out.PrivateIp = direct.ValueOf(in.PrivateIP)
+	out.DataCollectionOptions = DataCollectionOptionsDbSystem_ToProto(mapCtx, in.DataCollectionOptions)
+	out.TimeZone = TimeZone_ToProto(mapCtx, in.TimeZone)
+	// MISSING: LifecycleState
+	out.DbHome = DbHome_ToProto(mapCtx, in.DbHome)
+	// MISSING: Ocid
+	out.MemorySizeGb = direct.ValueOf(in.MemorySizeGB)
+	out.ComputeModel = direct.Enum_ToProto[pb.DbSystemProperties_ComputeModel](mapCtx, in.ComputeModel)
+	out.DataStorageSizeGb = direct.ValueOf(in.DataStorageSizeGB)
+	out.RecoStorageSizeGb = direct.ValueOf(in.RecoStorageSizeGB)
+	out.Domain = direct.ValueOf(in.Domain)
+	out.NodeCount = direct.ValueOf(in.NodeCount)
+	out.DbSystemOptions = DbSystemOptions_ToProto(mapCtx, in.DbSystemOptions)
+	return out
+}
+
+func DbSystemPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DbSystemProperties) *krm.DbSystemPropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DbSystemPropertiesObservedState{}
+	// MISSING: Shape
+	// MISSING: ComputeCount
+	// MISSING: InitialDataStorageSizeGB
+	// MISSING: DatabaseEdition
+	// MISSING: LicenseModel
+	// MISSING: SSHPublicKeys
+	// MISSING: HostnamePrefix
+	out.Hostname = direct.LazyPtr(in.GetHostname())
+	// MISSING: PrivateIP
+	// MISSING: DataCollectionOptions
+	// MISSING: TimeZone
+	out.LifecycleState = direct.Enum_FromProto(mapCtx, in.GetLifecycleState())
+	out.DbHome = DbHomeObservedState_FromProto(mapCtx, in.GetDbHome())
+	out.Ocid = direct.LazyPtr(in.GetOcid())
+	// MISSING: MemorySizeGB
+	// MISSING: ComputeModel
+	// MISSING: DataStorageSizeGB
+	// MISSING: RecoStorageSizeGB
+	// MISSING: Domain
+	// MISSING: NodeCount
+	// MISSING: DbSystemOptions
+	return out
+}
+
+func DbSystemPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.DbSystemPropertiesObservedState) *pb.DbSystemProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbSystemProperties{}
+	// MISSING: Shape
+	// MISSING: ComputeCount
+	// MISSING: InitialDataStorageSizeGB
+	// MISSING: DatabaseEdition
+	// MISSING: LicenseModel
+	// MISSING: SSHPublicKeys
+	// MISSING: HostnamePrefix
+	out.Hostname = direct.ValueOf(in.Hostname)
+	// MISSING: PrivateIP
+	// MISSING: DataCollectionOptions
+	// MISSING: TimeZone
+	out.LifecycleState = direct.Enum_ToProto[pb.DbSystemProperties_DbSystemLifecycleState](mapCtx, in.LifecycleState)
+	out.DbHome = DbHomeObservedState_ToProto(mapCtx, in.DbHome)
+	out.Ocid = direct.ValueOf(in.Ocid)
+	// MISSING: MemorySizeGB
+	// MISSING: ComputeModel
+	// MISSING: DataStorageSizeGB
+	// MISSING: RecoStorageSizeGB
+	// MISSING: Domain
+	// MISSING: NodeCount
+	// MISSING: DbSystemOptions
 	return out
 }
 
@@ -3185,6 +3607,62 @@ func OracleDatabaseCloudVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm
 		out.ExascaleDbStorageVault = in.ExascaleDbStorageVaultRef.External
 	}
 	// MISSING: IdentityConnectorDisabled
+	return out
+}
+
+func OracleDatabaseDBSystemObservedState_FromProto(mapCtx *direct.MapContext, in *pb.DbSystem) *krm.OracleDatabaseDBSystemObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseDBSystemObservedState{}
+	// MISSING: Name
+	out.Properties = DbSystemPropertiesObservedState_FromProto(mapCtx, in.GetProperties())
+	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.OciURL = direct.LazyPtr(in.GetOciUrl())
+	return out
+}
+
+func OracleDatabaseDBSystemObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDBSystemObservedState) *pb.DbSystem {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbSystem{}
+	// MISSING: Name
+	out.Properties = DbSystemPropertiesObservedState_ToProto(mapCtx, in.Properties)
+	out.EntitlementId = direct.ValueOf(in.EntitlementID)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.OciUrl = direct.ValueOf(in.OciURL)
+	return out
+}
+
+func OracleDatabaseDBSystemSpec_FromProto(mapCtx *direct.MapContext, in *pb.DbSystem) *krm.OracleDatabaseDBSystemSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseDBSystemSpec{}
+	// MISSING: Name
+	out.Properties = DbSystemProperties_FromProto(mapCtx, in.GetProperties())
+	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
+	out.Labels = in.Labels
+	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
+	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	return out
+}
+
+func OracleDatabaseDBSystemSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDBSystemSpec) *pb.DbSystem {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DbSystem{}
+	// MISSING: Name
+	out.Properties = DbSystemProperties_ToProto(mapCtx, in.Properties)
+	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
+	out.Labels = in.Labels
+	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
+	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
+	out.DisplayName = direct.ValueOf(in.DisplayName)
 	return out
 }
 
