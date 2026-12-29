@@ -7581,56 +7581,8 @@
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpOracleZone" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetworkRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbSubnetRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.computeCount" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.computeModel" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dataCollectionOptions.isDiagnosticsEventsEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dataCollectionOptions.isIncidentLogsEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dataStorageSizeGB" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.databaseEdition" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.adminPassword" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.adminPasswordSecretVersionRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.characterSet" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.databaseID" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.dbHomeName" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.dbName" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.dbUniqueName" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.name" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.ncharacterSet" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.pluggableDatabaseID" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.pluggableDatabaseName" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.autoBackupEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.autoFullBackupDay" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.autoFullBackupWindow" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.autoIncrementalBackupWindow" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.backupDeletionPolicy" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.backupDestinationDetails[].type" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.retentionPeriodDays" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbVersion" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.tdeWalletPassword" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.tdeWalletPasswordSecretVersionRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.dbVersion" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.displayName" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.isUnifiedAuditingEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbSystemOptions.storageManagement" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.domain" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.hostnamePrefix" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.initialDataStorageSizeGB" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.licenseModel" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.memorySizeGB" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.nodeCount" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.privateIP" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.recoStorageSizeGB" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.shape" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.sshPublicKeys[]" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.id" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.version" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exadataInfrastructureRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.accessKeyID" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.awsRegion" is not set in unstructured objects
