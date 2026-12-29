@@ -197,12 +197,26 @@ func (s *reachabilityService) UpdateConnectivityTest(ctx context.Context, req *p
 			obj.Description = req.GetResource().GetDescription()
 		case "labels":
 			obj.Labels = req.GetResource().GetLabels()
+		case "protocol":
+			obj.Protocol = req.GetResource().GetProtocol()
+		case "source":
+			obj.Source = req.GetResource().GetSource()
+		case "destination":
+			obj.Destination = req.GetResource().GetDestination()
+		case "related_projects":
+			obj.RelatedProjects = req.GetResource().GetRelatedProjects()
+		case "round_trip":
+			obj.RoundTrip = req.GetResource().GetRoundTrip()
+		case "bypass_firewall_checks":
+			obj.BypassFirewallChecks = req.GetResource().GetBypassFirewallChecks()
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)
 		}
 	}
 	obj.UpdateTime = timestamppb.New(time.Now())
-	obj.Protocol = "TCP"
+	if obj.Protocol == "" {
+		obj.Protocol = "TCP"
+	}
 
 	if err := s.storage.Update(ctx, fqn, obj); err != nil {
 		return nil, err

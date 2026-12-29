@@ -177,18 +177,31 @@ func (a *connectivityTestAdapter) Update(ctx context.Context, updateOp *directba
 	}
 	resource.Name = a.id.String() // Set the name for the update request
 
+	// If protocol is not specified in spec, preserve the actual protocol from GCP
+	// (GCP assumes/defaults protocol to "TCP").
+	if desired.Spec.Protocol == nil && a.actual != nil {
+		resource.Protocol = a.actual.Protocol
+	}
+
 	paths, err := common.CompareProtoMessage(resource, a.actual, common.BasicDiff)
 	if err != nil {
 		return fmt.Errorf("calculating diff for connectivity test %s: %w", a.id, err)
 	}
 
 	topLevelFieldPaths := sets.New[string]()
-	for path, _ := range paths {
+	for path := range paths {
 		tokens := strings.Split(path, ".")
 		topLevelFieldPaths.Insert(tokens[0])
 	}
 	// Remove output-only fields.
-	topLevelFieldPaths.Delete("reachability_details")
+	topLevelFieldPaths.Delete(
+		"display_name",
+		"create_time",
+		"update_time",
+		"reachability_details",
+		"probing_details",
+		"return_reachability_details",
+	)
 
 	var updated *pb.ConnectivityTest
 	if len(topLevelFieldPaths) == 0 {
