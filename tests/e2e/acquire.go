@@ -145,7 +145,6 @@ var acquireExceptions = map[string]string{
 	"ColabRuntime":                          "status.observedState fields populated after acquire",
 	"ColabRuntimeTemplate":                  "status.observedState timestamps populated on acquire",
 	"ComposerEnvironment":                   "Terraform controller generates dynamic environment config URIs",
-	"ComputeFirewallPolicy":                 "server-generated ID; Terraform controller cannot acquire without status.selfLink",
 	"ComputeImage":                          "direct controller computes diff on sourceDisk and storageLocations during acquire (#16243)",
 	"ComputeInstance":                       "direct controller computes diff on metadata and scheduling during acquire (#17309)",
 	"ComputeOrganizationSecurityPolicy":     "server-generated ID; Terraform controller cannot acquire without status.policyId",
@@ -486,6 +485,12 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		if externalRef == "" {
 			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "name")
 		}
+		if externalRef == "" {
+			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "selfLink")
+		}
+		if externalRef == "" {
+			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "id")
+		}
 		if externalRef != "" {
 			tokens := strings.Split(externalRef, "/")
 			lastSegment := tokens[len(tokens)-1]
@@ -503,6 +508,18 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		} else if snapshotExternalRef != "" {
 			tokens := strings.Split(snapshotExternalRef, "/")
 			_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
+		} else {
+			selfLink, _, _ := unstructured.NestedString(snapshot.Object, "status", "selfLink")
+			if selfLink != "" {
+				tokens := strings.Split(selfLink, "/")
+				_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
+			} else {
+				id, _, _ := unstructured.NestedString(snapshot.Object, "status", "id")
+				if id != "" {
+					tokens := strings.Split(id, "/")
+					_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
+				}
+			}
 		}
 	}
 
