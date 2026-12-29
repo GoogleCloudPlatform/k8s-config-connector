@@ -102,10 +102,7 @@ func (i *DialogflowKnowledgeBaseIdentity) ParentString() string {
 }
 
 func getIdentityFromDialogflowKnowledgeBaseSpec(ctx context.Context, reader client.Reader, obj *DialogflowKnowledgeBase) (*DialogflowKnowledgeBaseIdentity, error) {
-	resourceID, err := refs.GetResourceID(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve resource ID")
-	}
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
@@ -138,6 +135,12 @@ func (obj *DialogflowKnowledgeBase) GetIdentity(ctx context.Context, reader clie
 			return nil, err
 		}
 
+		if statusIdentity.Project != specIdentity.Project || statusIdentity.Location != specIdentity.Location {
+			return nil, fmt.Errorf("cannot change DialogflowKnowledgeBase parent (old parent=%q, new parent=%q)", statusIdentity.ParentString(), specIdentity.ParentString())
+		}
+		if specIdentity.Knowledge_base != "" && statusIdentity.Knowledge_base != specIdentity.Knowledge_base {
+			return nil, fmt.Errorf("cannot change DialogflowKnowledgeBase identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
 		return statusIdentity, nil
 	}
 

@@ -20,6 +20,5 @@ spec:
   projectRef:
     external: ${projectId}
   location: global
-  resourceID: dialogflowkb-max-${uniqueId}
   displayName: "KB Maximal ${uniqueId} Updated"
   languageCode: "en"

@@ -15,9 +15,13 @@
 package v1alpha1
 
 import (
+	"context"
+	"strings"
 	"testing"
 
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/google/go-cmp/cmp"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
 func TestDialogflowKnowledgeBaseIdentity_FromExternal(t *testing.T) {
@@ -82,6 +86,149 @@ func TestDialogflowKnowledgeBaseIdentity_FromExternal(t *testing.T) {
 				if diff := cmp.Diff(tt.want, i); diff != "" {
 					t.Errorf("FromExternal() mismatch (-want +got):\n%s", diff)
 				}
+			}
+		})
+	}
+}
+
+func TestDialogflowKnowledgeBase_GetIdentity(t *testing.T) {
+	ctx := context.Background()
+
+	tests := []struct {
+		name        string
+		obj         *DialogflowKnowledgeBase
+		wantID      *DialogflowKnowledgeBaseIdentity
+		wantErr     bool
+		errContains string
+	}{
+		{
+			name: "spec identity without resourceID (server-generated ID before create)",
+			obj: &DialogflowKnowledgeBase{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-kb",
+					Namespace: "default",
+					Annotations: map[string]string{
+						"cnrm.cloud.google.com/project-id": "my-project",
+					},
+				},
+				Spec: DialogflowKnowledgeBaseSpec{
+					Location: direct.PtrTo("global"),
+				},
+			},
+			wantID: &DialogflowKnowledgeBaseIdentity{
+				Project:        "my-project",
+				Location:       "global",
+				Knowledge_base: "",
+			},
+		},
+		{
+			name: "spec identity without resourceID, status has server-generated ID",
+			obj: &DialogflowKnowledgeBase{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-kb",
+					Namespace: "default",
+					Annotations: map[string]string{
+						"cnrm.cloud.google.com/project-id": "my-project",
+					},
+				},
+				Spec: DialogflowKnowledgeBaseSpec{
+					Location: direct.PtrTo("global"),
+				},
+				Status: DialogflowKnowledgeBaseStatus{
+					ExternalRef: direct.PtrTo("projects/my-project/locations/global/knowledgeBases/server-gen-123"),
+				},
+			},
+			wantID: &DialogflowKnowledgeBaseIdentity{
+				Project:        "my-project",
+				Location:       "global",
+				Knowledge_base: "server-gen-123",
+			},
+		},
+		{
+			name: "spec identity with resourceID, matches status",
+			obj: &DialogflowKnowledgeBase{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-kb",
+					Namespace: "default",
+					Annotations: map[string]string{
+						"cnrm.cloud.google.com/project-id": "my-project",
+					},
+				},
+				Spec: DialogflowKnowledgeBaseSpec{
+					Location:   direct.PtrTo("global"),
+					ResourceID: direct.PtrTo("my-id"),
+				},
+				Status: DialogflowKnowledgeBaseStatus{
+					ExternalRef: direct.PtrTo("projects/my-project/locations/global/knowledgeBases/my-id"),
+				},
+			},
+			wantID: &DialogflowKnowledgeBaseIdentity{
+				Project:        "my-project",
+				Location:       "global",
+				Knowledge_base: "my-id",
+			},
+		},
+		{
+			name: "spec identity with resourceID, mismatches status",
+			obj: &DialogflowKnowledgeBase{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-kb",
+					Namespace: "default",
+					Annotations: map[string]string{
+						"cnrm.cloud.google.com/project-id": "my-project",
+					},
+				},
+				Spec: DialogflowKnowledgeBaseSpec{
+					Location:   direct.PtrTo("global"),
+					ResourceID: direct.PtrTo("new-id"),
+				},
+				Status: DialogflowKnowledgeBaseStatus{
+					ExternalRef: direct.PtrTo("projects/my-project/locations/global/knowledgeBases/old-id"),
+				},
+			},
+			wantErr:     true,
+			errContains: "cannot change DialogflowKnowledgeBase identity",
+		},
+		{
+			name: "status parent project mismatches spec parent project",
+			obj: &DialogflowKnowledgeBase{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-kb",
+					Namespace: "default",
+					Annotations: map[string]string{
+						"cnrm.cloud.google.com/project-id": "my-project-2",
+					},
+				},
+				Spec: DialogflowKnowledgeBaseSpec{
+					Location: direct.PtrTo("global"),
+				},
+				Status: DialogflowKnowledgeBaseStatus{
+					ExternalRef: direct.PtrTo("projects/my-project-1/locations/global/knowledgeBases/server-gen-123"),
+				},
+			},
+			wantErr:     true,
+			errContains: "cannot change DialogflowKnowledgeBase parent",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			id, err := tc.obj.GetIdentity(ctx, nil)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("expected error, got nil")
+				}
+				if tc.errContains != "" && !strings.Contains(err.Error(), tc.errContains) {
+					t.Fatalf("expected error to contain %q, got %q", tc.errContains, err.Error())
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			gotID := id.(*DialogflowKnowledgeBaseIdentity)
+			if *gotID != *tc.wantID {
+				t.Fatalf("expected identity %+v, got %+v", tc.wantID, gotID)
 			}
 		})
 	}

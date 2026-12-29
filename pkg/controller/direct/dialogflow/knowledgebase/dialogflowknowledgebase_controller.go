@@ -129,6 +129,10 @@ type Adapter struct {
 var _ directbase.Adapter = &Adapter{}
 
 func (a *Adapter) Find(ctx context.Context) (bool, error) {
+	if a.id.Knowledge_base == "" {
+		return false, nil
+	}
+
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting DialogflowKnowledgeBase", "name", a.id.String())
 
@@ -264,6 +268,10 @@ func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 }
 
 func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
+	if a.id.Knowledge_base == "" {
+		return true, nil
+	}
+
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting DialogflowKnowledgeBase", "name", a.id.String())
 
