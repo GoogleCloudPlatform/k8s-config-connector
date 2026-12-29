@@ -196,36 +196,33 @@ func (a *ClusterAdapter) Update(ctx context.Context, updateOp *directbase.Update
 		return err
 	}
 
-	if len(paths) == 0 {
-		log.V(2).Info("no field needs update", "name", a.id.String())
-		status := &krm.ManagedKafkaClusterStatus{}
-		status.ObservedState = ManagedKafkaClusterObservedState_v1beta1_FromProto(mapCtx, a.actual)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
+	updated := a.actual
+
+	if len(paths) > 0 {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
 		}
-		return updateOp.UpdateStatus(ctx, status, nil)
-	}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
+		req := &pb.UpdateClusterRequest{
+			UpdateMask: &fieldmaskpb.FieldMask{
+				Paths: sets.List(paths)},
+			Cluster: desiredPb,
+		}
+		op, err := a.gcpClient.UpdateCluster(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Cluster %s: %w", a.id.String(), err)
+		}
+		latest, err := op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("waiting update for Cluster %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated Cluster", "name", a.id.String())
+		updated = latest
+	} else {
+		log.V(2).Info("no field needs update", "name", a.id.String())
 	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateClusterRequest{
-		UpdateMask: &fieldmaskpb.FieldMask{
-			Paths: sets.List(paths)},
-		Cluster: desiredPb,
-	}
-	op, err := a.gcpClient.UpdateCluster(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Cluster %s: %w", a.id.String(), err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("waiting update for Cluster %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated Cluster", "name", a.id.String())
 
 	status := &krm.ManagedKafkaClusterStatus{}
 	status.ExternalRef = direct.LazyPtr(updated.Name)
