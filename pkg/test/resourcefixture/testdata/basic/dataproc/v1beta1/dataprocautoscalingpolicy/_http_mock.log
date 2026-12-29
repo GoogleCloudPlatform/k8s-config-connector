@@ -1,6 +1,8 @@
 # Phase: CREATE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fregions%2Fus-central1%2FautoscalingPolicies%2Fdataprocautoscalingpolicy-${uniqueId}
 
 404 Not Found
 Content-Type: application/json; charset=UTF-8
@@ -24,6 +26,8 @@ X-Xss-Protection: 0
 
 POST https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Fregions%2Fus-central1
 
 {
   "basicAlgorithm": {
@@ -33,6 +37,7 @@ Content-Type: application/json
       "scaleUpFactor": 0.4
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "secondaryWorkerConfig": {
     "maxInstances": 3
@@ -61,6 +66,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.4
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -79,6 +85,8 @@ X-Xss-Protection: 0
 # Phase: UPDATE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fregions%2Fus-central1%2FautoscalingPolicies%2Fdataprocautoscalingpolicy-${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -99,6 +107,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.4
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -116,6 +125,8 @@ X-Xss-Protection: 0
 
 PUT https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: policy.name=projects%2F${projectId}%2Fregions%2Fus-central1%2FautoscalingPolicies%2Fdataprocautoscalingpolicy-${uniqueId}
 
 {
   "basicAlgorithm": {
@@ -125,6 +136,7 @@ Content-Type: application/json
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -156,6 +168,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -174,6 +187,8 @@ X-Xss-Protection: 0
 # Phase: DELETE
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fregions%2Fus-central1%2FautoscalingPolicies%2Fdataprocautoscalingpolicy-${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -193,6 +208,7 @@ X-Xss-Protection: 0
       "scaleUpFactor": 0.5
     }
   },
+  "clusterType": 1,
   "id": "000000000000000000000",
   "name": "projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}",
   "secondaryWorkerConfig": {
@@ -210,6 +226,8 @@ X-Xss-Protection: 0
 
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/autoscalingPolicies/dataprocautoscalingpolicy-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fregions%2Fus-central1%2FautoscalingPolicies%2Fdataprocautoscalingpolicy-${uniqueId}
 
 200 OK
 Content-Type: application/json; charset=UTF-8
