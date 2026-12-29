@@ -70,10 +70,6 @@ spec:
                   it always defaults to 32.
                 format: int32
                 type: integer
-              byoipAPIVersion:
-                description: '[Output Only] The version of BYOIP API. Check the ByoipApiVersion
-                  enum for the list of possible values.'
-                type: string
               description:
                 description: An optional description of this resource. Provide this
                   property when you create the resource.
@@ -95,7 +91,10 @@ spec:
                 description: If true, the prefix will be live migrated.
                 type: boolean
               location:
-                description: The location of this resource.
+                description: 'Location represents the geographical location of the
+                  ComputePublicDelegatedPrefix. Specify a region name or "global"
+                  for global resources. Reference: GCP definition of regions/zones
+                  (https://cloud.google.com/compute/docs/regions-zones/)'
                 type: string
               mode:
                 description: The public delegated prefix mode for IPv6 only. Check
@@ -103,7 +102,9 @@ spec:
                 type: string
               parentPrefix:
                 description: The URL of parent prefix. Either PublicAdvertisedPrefix
-                  or PublicDelegatedPrefix.
+                  or PublicDelegatedPrefix. This can refer to a ComputePublicAdvertisedPrefix
+                  or another ComputePublicDelegatedPrefix in the same or another project/region;
+                  kept as a URL string to support both resource types.
                 type: string
               projectRef:
                 description: The project that this resource belongs to.
@@ -141,6 +142,8 @@ spec:
                 description: The list of sub public delegated prefixes that exist
                   for this public delegated prefix.
                 items:
+                  description: PublicDelegatedPrefixPublicDelegatedSubPrefix defines
+                    the desired state of a sub public delegated prefix.
                   properties:
                     allocatablePrefixLength:
                       description: The allocatable prefix length supported by this
@@ -169,35 +172,11 @@ spec:
                     name:
                       description: The name of the sub public delegated prefix.
                       type: string
-                    region:
-                      description: '[Output Only] The region of the sub public delegated
-                        prefix if it is regional. If absent, the sub prefix is global.'
-                      type: string
-                    status:
-                      description: '[Output Only] The status of the sub public delegated
-                        prefix. Check the Status enum for the list of possible values.'
-                      type: string
                   type: object
                 type: array
-              region:
-                description: '[Output Only] URL of the region where the public delegated
-                  prefix resides. This field applies only to the region resource.
-                  You must specify this field as part of the HTTP request URL. It
-                  is not settable as a field in the request body.'
-                type: string
               resourceID:
                 description: The ComputePublicDelegatedPrefix name. If not given,
                   the metadata.name will be used.
-                type: string
-              status:
-                description: '[Output Only] The status of the public delegated prefix,
-                  which can be one of following values: - `INITIALIZING` The public
-                  delegated prefix is being initialized and addresses cannot be created
-                  yet. - `READY_TO_ANNOUNCE` The public delegated prefix is a live
-                  migration prefix and is active. - `ANNOUNCED` The public delegated
-                  prefix is announced and ready to use. - `DELETING` The public delegated
-                  prefix is being deprovsioned. Check the Status enum for the list
-                  of possible values.'
                 type: string
             required:
             - location
@@ -249,6 +228,10 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  byoipAPIVersion:
+                    description: '[Output Only] The version of BYOIP API. Check the
+                      ByoipApiVersion enum for the list of possible values.'
+                    type: string
                   creationTimestamp:
                     description: '[Output Only] Creation timestamp in RFC3339 text
                       format.'
@@ -262,8 +245,70 @@ spec:
                     description: '[Output Only] Type of the resource. Always compute#publicDelegatedPrefix
                       for public delegated prefixes.'
                     type: string
+                  publicDelegatedSubPrefixs:
+                    description: '[Output Only] The list of sub public delegated prefixes
+                      that exist for this public delegated prefix.'
+                    items:
+                      description: PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState
+                        is the observed state of a sub public delegated prefix.
+                      properties:
+                        allocatablePrefixLength:
+                          description: The allocatable prefix length supported by
+                            this PublicDelegatedSubPrefix.
+                          format: int32
+                          type: integer
+                        delegateeProject:
+                          description: Name of the project scoping this PublicDelegatedSubPrefix.
+                          type: string
+                        description:
+                          description: An optional description of this resource. Provide
+                            this property when you create the resource.
+                          type: string
+                        ipCIDRRange:
+                          description: The IP address range, in CIDR format, represented
+                            by this sub public delegated prefix.
+                          type: string
+                        isAddress:
+                          description: Whether the sub prefix is delegated to create
+                            Address resources in the delegatee project.
+                          type: boolean
+                        mode:
+                          description: The PublicDelegatedSubPrefix mode for IPv6
+                            only. Check the Mode enum for the list of possible values.
+                          type: string
+                        name:
+                          description: The name of the sub public delegated prefix.
+                          type: string
+                        region:
+                          description: '[Output Only] The region of the sub public
+                            delegated prefix if it is regional. If absent, the sub
+                            prefix is global.'
+                          type: string
+                        status:
+                          description: '[Output Only] The status of the sub public
+                            delegated prefix. Check the Status enum for the list of
+                            possible values.'
+                          type: string
+                      type: object
+                    type: array
+                  region:
+                    description: '[Output Only] URL of the region where the public
+                      delegated prefix resides. This field applies only to the region
+                      resource. You must specify this field as part of the HTTP request
+                      URL. It is not settable as a field in the request body.'
+                    type: string
                   selfLink:
                     description: '[Output Only] Server-defined URL for the resource.'
+                    type: string
+                  status:
+                    description: '[Output Only] The status of the public delegated
+                      prefix, which can be one of following values: - `INITIALIZING`
+                      The public delegated prefix is being initialized and addresses
+                      cannot be created yet. - `READY_TO_ANNOUNCE` The public delegated
+                      prefix is a live migration prefix and is active. - `ANNOUNCED`
+                      The public delegated prefix is announced and ready to use. -
+                      `DELETING` The public delegated prefix is being deprovsioned.
+                      Check the Status enum for the list of possible values.'
                     type: string
                 type: object
             type: object

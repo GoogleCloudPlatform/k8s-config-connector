@@ -5398,11 +5398,15 @@ func ComputePublicDelegatedPrefixObservedState_v1alpha1_FromProto(mapCtx *direct
 		return nil
 	}
 	out := &krmcomputev1alpha1.ComputePublicDelegatedPrefixObservedState{}
+	out.ByoipAPIVersion = in.ByoipApiVersion
 	out.CreationTimestamp = in.CreationTimestamp
 	out.ID = in.Id
 	out.Kind = in.Kind
 	// MISSING: Name
+	out.PublicDelegatedSubPrefixs = direct.Slice_FromProto(mapCtx, in.PublicDelegatedSubPrefixs, PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState_v1alpha1_FromProto)
+	out.Region = in.Region
 	out.SelfLink = in.SelfLink
+	out.Status = in.Status
 	return out
 }
 func ComputePublicDelegatedPrefixObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePublicDelegatedPrefixObservedState) *pb.PublicDelegatedPrefix {
@@ -5410,11 +5414,15 @@ func ComputePublicDelegatedPrefixObservedState_v1alpha1_ToProto(mapCtx *direct.M
 		return nil
 	}
 	out := &pb.PublicDelegatedPrefix{}
+	out.ByoipApiVersion = in.ByoipAPIVersion
 	out.CreationTimestamp = in.CreationTimestamp
 	out.Id = in.ID
 	out.Kind = in.Kind
 	// MISSING: Name
+	out.PublicDelegatedSubPrefixs = direct.Slice_ToProto(mapCtx, in.PublicDelegatedSubPrefixs, PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState_v1alpha1_ToProto)
+	out.Region = in.Region
 	out.SelfLink = in.SelfLink
+	out.Status = in.Status
 	return out
 }
 func ComputePublicDelegatedPrefixSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicDelegatedPrefix) *krmcomputev1alpha1.ComputePublicDelegatedPrefixSpec {
@@ -5423,7 +5431,6 @@ func ComputePublicDelegatedPrefixSpec_v1alpha1_FromProto(mapCtx *direct.MapConte
 	}
 	out := &krmcomputev1alpha1.ComputePublicDelegatedPrefixSpec{}
 	out.AllocatablePrefixLength = in.AllocatablePrefixLength
-	out.ByoipAPIVersion = in.ByoipApiVersion
 	out.Description = in.Description
 	out.Fingerprint = in.Fingerprint
 	out.IPCIDRRange = in.IpCidrRange
@@ -5432,8 +5439,6 @@ func ComputePublicDelegatedPrefixSpec_v1alpha1_FromProto(mapCtx *direct.MapConte
 	// MISSING: Name
 	out.ParentPrefix = in.ParentPrefix
 	out.PublicDelegatedSubPrefixs = direct.Slice_FromProto(mapCtx, in.PublicDelegatedSubPrefixs, PublicDelegatedPrefixPublicDelegatedSubPrefix_v1alpha1_FromProto)
-	out.Region = in.Region
-	out.Status = in.Status
 	return out
 }
 func ComputePublicDelegatedPrefixSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.ComputePublicDelegatedPrefixSpec) *pb.PublicDelegatedPrefix {
@@ -5442,7 +5447,6 @@ func ComputePublicDelegatedPrefixSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	}
 	out := &pb.PublicDelegatedPrefix{}
 	out.AllocatablePrefixLength = in.AllocatablePrefixLength
-	out.ByoipApiVersion = in.ByoipAPIVersion
 	out.Description = in.Description
 	out.Fingerprint = in.Fingerprint
 	out.IpCidrRange = in.IPCIDRRange
@@ -5451,8 +5455,6 @@ func ComputePublicDelegatedPrefixSpec_v1alpha1_ToProto(mapCtx *direct.MapContext
 	// MISSING: Name
 	out.ParentPrefix = in.ParentPrefix
 	out.PublicDelegatedSubPrefixs = direct.Slice_ToProto(mapCtx, in.PublicDelegatedSubPrefixs, PublicDelegatedPrefixPublicDelegatedSubPrefix_v1alpha1_ToProto)
-	out.Region = in.Region
-	out.Status = in.Status
 	return out
 }
 
@@ -9731,11 +9733,43 @@ func PublicDelegatedPrefixPublicDelegatedSubPrefix_v1alpha1_FromProto(mapCtx *di
 	out.IsAddress = in.IsAddress
 	out.Mode = in.Mode
 	out.Name = in.Name
+	// MISSING: Region
+	// MISSING: Status
+	return out
+}
+func PublicDelegatedPrefixPublicDelegatedSubPrefix_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PublicDelegatedPrefixPublicDelegatedSubPrefix) *pb.PublicDelegatedPrefixPublicDelegatedSubPrefix {
+	if in == nil {
+		return nil
+	}
+	out := &pb.PublicDelegatedPrefixPublicDelegatedSubPrefix{}
+	out.AllocatablePrefixLength = in.AllocatablePrefixLength
+	out.DelegateeProject = in.DelegateeProject
+	out.Description = in.Description
+	out.IpCidrRange = in.IPCIDRRange
+	out.IsAddress = in.IsAddress
+	out.Mode = in.Mode
+	out.Name = in.Name
+	// MISSING: Region
+	// MISSING: Status
+	return out
+}
+func PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.PublicDelegatedPrefixPublicDelegatedSubPrefix) *krmcomputev1alpha1.PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmcomputev1alpha1.PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState{}
+	out.AllocatablePrefixLength = in.AllocatablePrefixLength
+	out.DelegateeProject = in.DelegateeProject
+	out.Description = in.Description
+	out.IPCIDRRange = in.IpCidrRange
+	out.IsAddress = in.IsAddress
+	out.Mode = in.Mode
+	out.Name = in.Name
 	out.Region = in.Region
 	out.Status = in.Status
 	return out
 }
-func PublicDelegatedPrefixPublicDelegatedSubPrefix_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PublicDelegatedPrefixPublicDelegatedSubPrefix) *pb.PublicDelegatedPrefixPublicDelegatedSubPrefix {
+func PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcomputev1alpha1.PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState) *pb.PublicDelegatedPrefixPublicDelegatedSubPrefix {
 	if in == nil {
 		return nil
 	}
