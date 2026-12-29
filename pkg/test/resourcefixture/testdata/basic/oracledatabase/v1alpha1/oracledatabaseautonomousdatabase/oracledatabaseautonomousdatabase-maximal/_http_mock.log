@@ -1,0 +1,630 @@
+# Phase: CREATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FautonomousDatabases%2Fautonomousdatabase-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "autonomousDatabase \"projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "autonomousDatabase \"projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/autonomousDatabases?%24alt=json%3Benum-encoding%3Dint&autonomousDatabaseId=autonomousdatabase-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1",
+  "cidr": "10.5.0.0/24",
+  "database": "database${uniqueId}",
+  "displayName": "Maximal Autonomous Database",
+  "labels": {
+    "env": "test",
+    "team": "dba"
+  },
+  "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}",
+  "properties": {
+    "allowlistedIps": [
+      "10.0.0.0/16"
+    ],
+    "backupRetentionPeriodDays": 30,
+    "characterSet": "AL32UTF8",
+    "computeCount": 2,
+    "cpuCoreCount": 2,
+    "customerContacts": [
+      {
+        "email": "dba@example.com"
+      }
+    ],
+    "dataStorageSizeGb": 1024,
+    "dataStorageSizeTb": 1,
+    "dbEdition": 2,
+    "dbVersion": "19c",
+    "dbWorkload": 1,
+    "encryptionKey": {
+      "provider": 1
+    },
+    "isAutoScalingEnabled": true,
+    "isStorageAutoScalingEnabled": true,
+    "licenseType": 1,
+    "localAdgAutoFailoverMaxDataLossLimitDuration": 60,
+    "localDataGuardEnabled": false,
+    "maintenanceScheduleType": 2,
+    "nCharacterSet": "AL16UTF16",
+    "privateEndpointIp": "10.5.0.10",
+    "privateEndpointLabel": "pe-${uniqueId}",
+    "refreshableClone": false,
+    "secretId": "secret-id-${uniqueId}",
+    "vaultId": "vault-id-${uniqueId}"
+  },
+  "sourceConfig": {
+    "autoRefreshFrequencySeconds": 3600,
+    "autoRefreshPointLagSeconds": 60,
+    "autoRefreshStartTime": "2026-12-30T00:00:00Z",
+    "autonomousDatabase": "projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}",
+    "autonomousDatabaseBackup": "projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}",
+    "backupTime": "2026-12-29T12:00:00Z",
+    "cloneType": 1,
+    "refreshableMode": 2,
+    "sourceType": 1
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.AutonomousDatabase",
+    "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1",
+    "cidr": "10.5.0.0/24",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "database": "database${uniqueId}",
+    "displayName": "Maximal Autonomous Database",
+    "entitlementId": "entitlement-autonomousdatabase-maximal-${uniqueId}",
+    "labels": {
+      "env": "test",
+      "team": "dba"
+    },
+    "name": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+    "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}",
+    "properties": {
+      "actualUsedDataStorageSizeTb": 1,
+      "allocatedStorageSizeTb": 1,
+      "allowlistedIps": [
+        "10.0.0.0/16"
+      ],
+      "backupRetentionPeriodDays": 30,
+      "characterSet": "AL32UTF8",
+      "computeCount": 2,
+      "cpuCoreCount": 2,
+      "customerContacts": [
+        {
+          "email": "dba@example.com"
+        }
+      ],
+      "dataStorageSizeGb": 1024,
+      "dataStorageSizeTb": 1,
+      "dbEdition": "ENTERPRISE_EDITION",
+      "dbVersion": "19c",
+      "dbWorkload": "OLTP",
+      "encryptionKey": {
+        "provider": "GOOGLE_MANAGED"
+      },
+      "isAutoScalingEnabled": true,
+      "isStorageAutoScalingEnabled": true,
+      "licenseType": "LICENSE_INCLUDED",
+      "localAdgAutoFailoverMaxDataLossLimitDuration": 60,
+      "localDataGuardEnabled": false,
+      "maintenanceScheduleType": "REGULAR",
+      "nCharacterSet": "AL16UTF16",
+      "ociUrl": "https://cloud.oracle.com/db/autonomous/ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+      "ocid": "ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+      "privateEndpointIp": "10.5.0.10",
+      "privateEndpointLabel": "pe-${uniqueId}",
+      "refreshableClone": false,
+      "secretId": "secret-id-${uniqueId}",
+      "state": "AVAILABLE",
+      "vaultId": "vault-id-${uniqueId}"
+    },
+    "sourceConfig": {
+      "autoRefreshFrequencySeconds": 3600,
+      "autoRefreshPointLagSeconds": 60,
+      "autoRefreshStartTime": "2026-12-30T00:00:00Z",
+      "autonomousDatabase": "projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}",
+      "autonomousDatabaseBackup": "projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}",
+      "backupTime": "2026-12-29T12:00:00Z",
+      "cloneType": "FULL",
+      "refreshableMode": "MANUAL",
+      "sourceType": "CLONE_DATABASE"
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FautonomousDatabases%2Fautonomousdatabase-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1",
+  "cidr": "10.5.0.0/24",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "database": "database${uniqueId}",
+  "displayName": "Maximal Autonomous Database",
+  "entitlementId": "entitlement-autonomousdatabase-maximal-${uniqueId}",
+  "labels": {
+    "env": "test",
+    "team": "dba"
+  },
+  "name": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}",
+  "properties": {
+    "actualUsedDataStorageSizeTb": 1,
+    "allocatedStorageSizeTb": 1,
+    "allowlistedIps": [
+      "10.0.0.0/16"
+    ],
+    "backupRetentionPeriodDays": 30,
+    "characterSet": "AL32UTF8",
+    "computeCount": 2,
+    "cpuCoreCount": 2,
+    "customerContacts": [
+      {
+        "email": "dba@example.com"
+      }
+    ],
+    "dataStorageSizeGb": 1024,
+    "dataStorageSizeTb": 1,
+    "dbEdition": 2,
+    "dbVersion": "19c",
+    "dbWorkload": 1,
+    "encryptionKey": {
+      "provider": 1
+    },
+    "isAutoScalingEnabled": true,
+    "isStorageAutoScalingEnabled": true,
+    "licenseType": 1,
+    "localAdgAutoFailoverMaxDataLossLimitDuration": 60,
+    "localDataGuardEnabled": false,
+    "maintenanceScheduleType": 2,
+    "nCharacterSet": "AL16UTF16",
+    "ociUrl": "https://cloud.oracle.com/db/autonomous/ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+    "ocid": "ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+    "privateEndpointIp": "10.5.0.10",
+    "privateEndpointLabel": "pe-${uniqueId}",
+    "refreshableClone": false,
+    "secretId": "secret-id-${uniqueId}",
+    "state": 2,
+    "vaultId": "vault-id-${uniqueId}"
+  },
+  "sourceConfig": {
+    "autoRefreshFrequencySeconds": 3600,
+    "autoRefreshPointLagSeconds": 60,
+    "autoRefreshStartTime": "2026-12-30T00:00:00Z",
+    "autonomousDatabase": "projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}",
+    "autonomousDatabaseBackup": "projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}",
+    "backupTime": "2026-12-29T12:00:00Z",
+    "cloneType": 1,
+    "refreshableMode": 2,
+    "sourceType": 1
+  }
+}
+
+---
+
+PATCH https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=displayName%2Clabels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: autonomous_database.name=projects%2F${projectId}%2Flocations%2Fus-east4%2FautonomousDatabases%2Fautonomousdatabase-maximal-${uniqueId}
+
+{
+  "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1",
+  "cidr": "10.5.0.0/24",
+  "database": "database${uniqueId}",
+  "displayName": "Maximal Autonomous Database Updated",
+  "labels": {
+    "env": "staging",
+    "team": "dba-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}",
+  "properties": {
+    "allowlistedIps": [
+      "10.0.0.0/16"
+    ],
+    "backupRetentionPeriodDays": 30,
+    "characterSet": "AL32UTF8",
+    "computeCount": 2,
+    "cpuCoreCount": 2,
+    "customerContacts": [
+      {
+        "email": "dba@example.com"
+      }
+    ],
+    "dataStorageSizeGb": 1024,
+    "dataStorageSizeTb": 1,
+    "dbEdition": 2,
+    "dbVersion": "19c",
+    "dbWorkload": 1,
+    "encryptionKey": {
+      "provider": 1
+    },
+    "isAutoScalingEnabled": true,
+    "isStorageAutoScalingEnabled": true,
+    "licenseType": 1,
+    "localAdgAutoFailoverMaxDataLossLimitDuration": 60,
+    "localDataGuardEnabled": false,
+    "maintenanceScheduleType": 2,
+    "nCharacterSet": "AL16UTF16",
+    "privateEndpointIp": "10.5.0.10",
+    "privateEndpointLabel": "pe-${uniqueId}",
+    "refreshableClone": false,
+    "secretId": "secret-id-${uniqueId}",
+    "vaultId": "vault-id-${uniqueId}"
+  },
+  "sourceConfig": {
+    "autoRefreshFrequencySeconds": 3600,
+    "autoRefreshPointLagSeconds": 60,
+    "autoRefreshStartTime": "2026-12-30T00:00:00Z",
+    "autonomousDatabase": "projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}",
+    "autonomousDatabaseBackup": "projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}",
+    "backupTime": "2026-12-29T12:00:00Z",
+    "cloneType": 1,
+    "refreshableMode": 2,
+    "sourceType": 1
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.AutonomousDatabase",
+    "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1",
+    "cidr": "10.5.0.0/24",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "database": "database${uniqueId}",
+    "displayName": "Maximal Autonomous Database Updated",
+    "entitlementId": "entitlement-autonomousdatabase-maximal-${uniqueId}",
+    "labels": {
+      "env": "staging",
+      "team": "dba-ops"
+    },
+    "name": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+    "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}",
+    "properties": {
+      "actualUsedDataStorageSizeTb": 1,
+      "allocatedStorageSizeTb": 1,
+      "allowlistedIps": [
+        "10.0.0.0/16"
+      ],
+      "backupRetentionPeriodDays": 30,
+      "characterSet": "AL32UTF8",
+      "computeCount": 2,
+      "cpuCoreCount": 2,
+      "customerContacts": [
+        {
+          "email": "dba@example.com"
+        }
+      ],
+      "dataStorageSizeGb": 1024,
+      "dataStorageSizeTb": 1,
+      "dbEdition": "ENTERPRISE_EDITION",
+      "dbVersion": "19c",
+      "dbWorkload": "OLTP",
+      "encryptionKey": {
+        "provider": "GOOGLE_MANAGED"
+      },
+      "isAutoScalingEnabled": true,
+      "isStorageAutoScalingEnabled": true,
+      "licenseType": "LICENSE_INCLUDED",
+      "localAdgAutoFailoverMaxDataLossLimitDuration": 60,
+      "localDataGuardEnabled": false,
+      "maintenanceScheduleType": "REGULAR",
+      "nCharacterSet": "AL16UTF16",
+      "ociUrl": "https://cloud.oracle.com/db/autonomous/ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+      "ocid": "ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+      "privateEndpointIp": "10.5.0.10",
+      "privateEndpointLabel": "pe-${uniqueId}",
+      "refreshableClone": false,
+      "secretId": "secret-id-${uniqueId}",
+      "state": "AVAILABLE",
+      "vaultId": "vault-id-${uniqueId}"
+    },
+    "sourceConfig": {
+      "autoRefreshFrequencySeconds": 3600,
+      "autoRefreshPointLagSeconds": 60,
+      "autoRefreshStartTime": "2026-12-30T00:00:00Z",
+      "autonomousDatabase": "projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}",
+      "autonomousDatabaseBackup": "projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}",
+      "backupTime": "2026-12-29T12:00:00Z",
+      "cloneType": "FULL",
+      "refreshableMode": "MANUAL",
+      "sourceType": "CLONE_DATABASE"
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FautonomousDatabases%2Fautonomousdatabase-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1",
+  "cidr": "10.5.0.0/24",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "database": "database${uniqueId}",
+  "displayName": "Maximal Autonomous Database Updated",
+  "entitlementId": "entitlement-autonomousdatabase-maximal-${uniqueId}",
+  "labels": {
+    "env": "staging",
+    "team": "dba-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}",
+  "properties": {
+    "actualUsedDataStorageSizeTb": 1,
+    "allocatedStorageSizeTb": 1,
+    "allowlistedIps": [
+      "10.0.0.0/16"
+    ],
+    "backupRetentionPeriodDays": 30,
+    "characterSet": "AL32UTF8",
+    "computeCount": 2,
+    "cpuCoreCount": 2,
+    "customerContacts": [
+      {
+        "email": "dba@example.com"
+      }
+    ],
+    "dataStorageSizeGb": 1024,
+    "dataStorageSizeTb": 1,
+    "dbEdition": 2,
+    "dbVersion": "19c",
+    "dbWorkload": 1,
+    "encryptionKey": {
+      "provider": 1
+    },
+    "isAutoScalingEnabled": true,
+    "isStorageAutoScalingEnabled": true,
+    "licenseType": 1,
+    "localAdgAutoFailoverMaxDataLossLimitDuration": 60,
+    "localDataGuardEnabled": false,
+    "maintenanceScheduleType": 2,
+    "nCharacterSet": "AL16UTF16",
+    "ociUrl": "https://cloud.oracle.com/db/autonomous/ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+    "ocid": "ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}",
+    "privateEndpointIp": "10.5.0.10",
+    "privateEndpointLabel": "pe-${uniqueId}",
+    "refreshableClone": false,
+    "secretId": "secret-id-${uniqueId}",
+    "state": 2,
+    "vaultId": "vault-id-${uniqueId}"
+  },
+  "sourceConfig": {
+    "autoRefreshFrequencySeconds": 3600,
+    "autoRefreshPointLagSeconds": 60,
+    "autoRefreshStartTime": "2026-12-30T00:00:00Z",
+    "autonomousDatabase": "projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}",
+    "autonomousDatabaseBackup": "projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}",
+    "backupTime": "2026-12-29T12:00:00Z",
+    "cloneType": 1,
+    "refreshableMode": 2,
+    "sourceType": 1
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FautonomousDatabases%2Fautonomousdatabase-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
