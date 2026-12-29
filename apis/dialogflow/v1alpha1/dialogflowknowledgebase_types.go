@@ -31,7 +31,7 @@ type DialogflowKnowledgeBaseSpec struct {
 	// The location of this resource.
 	Location *string `json:"location,omitempty"`
 
-	// The DialogflowKnowledgeBase name. If not given, the metadata.name will be used.
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
 
 	// +required
