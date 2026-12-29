@@ -724,24 +724,6 @@ type GoldengateBackupSchedule struct {
 }
 */
 
-// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties
-type GoldengateConnectionAssignmentProperties struct {
-
-	// Required. The GoldengateConnection resource to be assigned.
-	//  Format:
-	//  projects/{project}/locations/{location}/goldengateConnections/{goldengate_connection}
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.goldengate_connection
-	// +required
-	GoldengateConnection *string `json:"goldengateConnection,omitempty"`
-
-	// Required. The GoldenGateDeployment to assign the connection to.
-	//  Format:
-	//  projects/{project}/locations/{location}/goldengateDeployments/{goldengate_deployment}
-	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.goldengate_deployment
-	// +required
-	GoldengateDeployment *string `json:"goldengateDeployment,omitempty"`
-}
-
 // +kcc:proto=google.cloud.oracledatabase.v1.GoldengateConnectionProperties
 type GoldengateConnectionProperties struct {
 	// Properties for an Oracle Database Connection.

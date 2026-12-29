@@ -7636,8 +7636,8 @@
 [missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateConnection" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateDeployment" is not set in unstructured objects
+[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateConnectionRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateDeploymentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.accessKeyID" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.awsRegion" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.endpoint" is not set in unstructured objects

@@ -20,7 +20,7 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,14 +31,11 @@ var OracleDatabaseGoldengateConnectionAssignmentGVK = GroupVersion.WithKind("Ora
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
 // +kcc:required-from-proto
 type OracleDatabaseGoldengateConnectionAssignmentSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The OracleDatabaseGoldengateConnectionAssignment name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. The properties of the GoldengateConnectionAssignment.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.properties
 	// +required
@@ -53,6 +50,23 @@ type OracleDatabaseGoldengateConnectionAssignmentSpec struct {
 	//  GoldengateConnectionAssignment.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.display_name
 	DisplayName *string `json:"displayName,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties
+type GoldengateConnectionAssignmentProperties struct {
+	// Required. The GoldengateConnection resource to be assigned.
+	//  Format:
+	//  projects/{project}/locations/{location}/goldengateConnections/{goldengate_connection}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.goldengate_connection
+	// +required
+	GoldengateConnectionRef *OracleDatabaseGoldengateConnectionRef `json:"goldengateConnectionRef,omitempty"`
+
+	// Required. The GoldenGateDeployment to assign the connection to.
+	//  Format:
+	//  projects/{project}/locations/{location}/goldengateDeployments/{goldengate_deployment}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.goldengate_deployment
+	// +required
+	GoldengateDeploymentRef *OracleDatabaseGoldengateDeploymentRef `json:"goldengateDeploymentRef,omitempty"`
 }
 
 // OracleDatabaseGoldengateConnectionAssignmentStatus defines the config connector machine state of OracleDatabaseGoldengateConnectionAssignment

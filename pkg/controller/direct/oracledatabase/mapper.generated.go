@@ -1886,8 +1886,12 @@ func GoldengateConnectionAssignmentProperties_FromProto(mapCtx *direct.MapContex
 	}
 	out := &krm.GoldengateConnectionAssignmentProperties{}
 	// MISSING: Ocid
-	out.GoldengateConnection = direct.LazyPtr(in.GetGoldengateConnection())
-	out.GoldengateDeployment = direct.LazyPtr(in.GetGoldengateDeployment())
+	if in.GetGoldengateConnection() != "" {
+		out.GoldengateConnectionRef = &krm.OracleDatabaseGoldengateConnectionRef{External: in.GetGoldengateConnection()}
+	}
+	if in.GetGoldengateDeployment() != "" {
+		out.GoldengateDeploymentRef = &krm.OracleDatabaseGoldengateDeploymentRef{External: in.GetGoldengateDeployment()}
+	}
 	// MISSING: Alias
 	// MISSING: State
 	return out
@@ -1899,8 +1903,12 @@ func GoldengateConnectionAssignmentProperties_ToProto(mapCtx *direct.MapContext,
 	}
 	out := &pb.GoldengateConnectionAssignmentProperties{}
 	// MISSING: Ocid
-	out.GoldengateConnection = direct.ValueOf(in.GoldengateConnection)
-	out.GoldengateDeployment = direct.ValueOf(in.GoldengateDeployment)
+	if in.GoldengateConnectionRef != nil {
+		out.GoldengateConnection = in.GoldengateConnectionRef.External
+	}
+	if in.GoldengateDeploymentRef != nil {
+		out.GoldengateDeployment = in.GoldengateDeploymentRef.External
+	}
 	// MISSING: Alias
 	// MISSING: State
 	return out
