@@ -1861,6 +1861,7 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 	// Remove headers that just aren't very relevant to testing
 	// Remove headers in request.
 	events.RemoveHTTPRequestHeader("X-Goog-Api-Client")
+	events.RemoveHTTPRequestHeader("X-Goog-Api-Version")
 	if os.Getenv("E2E_GCP_TARGET") == "mock" {
 		for _, event := range events {
 			for i, ua := range event.Request.Header["User-Agent"] {

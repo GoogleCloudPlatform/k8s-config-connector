@@ -118,7 +118,6 @@ var acquireSingletonKinds = map[string]string{
 var acquireExceptions = map[string]string{
 	"AlloyDBUser":                        "POST users endpoint used for user update/creation in Terraform controller",
 	"BillingBudgetsBudget":               "POST budgets endpoint used on acquire in DCL controller",
-	"ComputeAddress":                     "direct controller does not support in-place update for immutable fields",
 	"ComputeFirewallPolicy":              "server-generated ID; Terraform controller cannot acquire without status.selfLink",
 	"ComputeOrganizationSecurityPolicy":  "server-generated ID; Terraform controller cannot acquire without status.policyId",
 	"DataflowJob":                        "cannot be acquired without status.jobId; controller launches a new job from template",
