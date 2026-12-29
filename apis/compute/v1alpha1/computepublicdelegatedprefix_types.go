@@ -15,8 +15,7 @@
 // API sources for ComputePublicDelegatedPrefix, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/1765b559c42386788ff0c6412491277b4791107a/google/cloud/compute/v1/compute.proto
 // +kcc:source:service-docs=https://developers.google.com/compute/docs/reference/latest/
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/compute/docs/reference/rest
+// +kcc:source:resource-docs=https://cloud.google.com/compute/docs/reference/rest/v1/publicDelegatedPrefixes
 
 package v1alpha1
 
@@ -33,21 +32,19 @@ var ComputePublicDelegatedPrefixGVK = GroupVersion.WithKind("ComputePublicDelega
 // +kcc:required-from-proto
 type ComputePublicDelegatedPrefixSpec struct {
 	// The project that this resource belongs to.
+	// +required
 	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
 
-	// The location of this resource.
-	Location *string `json:"location"`
+	// Location represents the geographical location of the ComputePublicDelegatedPrefix. Specify a region name or "global" for global resources. Reference: GCP definition of regions/zones (https://cloud.google.com/compute/docs/regions-zones/)
+	// +required
+	Location string `json:"location"`
 
 	// The ComputePublicDelegatedPrefix name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// The allocatable prefix length supported by this public delegated prefix. This field is optional and cannot be set for prefixes in DELEGATION mode. It cannot be set for IPv4 prefixes either, and it always defaults to 32.
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.allocatable_prefix_length
 	AllocatablePrefixLength *int32 `json:"allocatablePrefixLength,omitempty"`
-
-	// [Output Only] The version of BYOIP API.
-	//  Check the ByoipApiVersion enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.byoip_api_version
-	ByoipAPIVersion *string `json:"byoipAPIVersion,omitempty"`
 
 	// An optional description of this resource. Provide this property when you create the resource.
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.description
@@ -71,20 +68,87 @@ type ComputePublicDelegatedPrefixSpec struct {
 	Mode *string `json:"mode,omitempty"`
 
 	// The URL of parent prefix. Either PublicAdvertisedPrefix or PublicDelegatedPrefix.
+	// This can refer to a ComputePublicAdvertisedPrefix or another ComputePublicDelegatedPrefix in the same or another project/region; kept as a URL string to support both resource types.
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.parent_prefix
 	ParentPrefix *string `json:"parentPrefix,omitempty"`
 
 	// The list of sub public delegated prefixes that exist for this public delegated prefix.
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.public_delegated_sub_prefixs
 	PublicDelegatedSubPrefixs []PublicDelegatedPrefixPublicDelegatedSubPrefix `json:"publicDelegatedSubPrefixs,omitempty"`
+}
 
-	// [Output Only] URL of the region where the public delegated prefix resides. This field applies only to the region resource. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body.
-	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.region
+// PublicDelegatedPrefixPublicDelegatedSubPrefix defines the desired state of a sub public delegated prefix.
+// +kcc:proto=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix
+type PublicDelegatedPrefixPublicDelegatedSubPrefix struct {
+	// The allocatable prefix length supported by this PublicDelegatedSubPrefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.allocatable_prefix_length
+	AllocatablePrefixLength *int32 `json:"allocatablePrefixLength,omitempty"`
+
+	// Name of the project scoping this PublicDelegatedSubPrefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.delegatee_project
+	DelegateeProject *string `json:"delegateeProject,omitempty"`
+
+	// An optional description of this resource. Provide this property when you create the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.description
+	Description *string `json:"description,omitempty"`
+
+	// The IP address range, in CIDR format, represented by this sub public delegated prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.ip_cidr_range
+	IPCIDRRange *string `json:"ipCIDRRange,omitempty"`
+
+	// Whether the sub prefix is delegated to create Address resources in the delegatee project.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.is_address
+	IsAddress *bool `json:"isAddress,omitempty"`
+
+	// The PublicDelegatedSubPrefix mode for IPv6 only.
+	//  Check the Mode enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.mode
+	Mode *string `json:"mode,omitempty"`
+
+	// The name of the sub public delegated prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.name
+	Name *string `json:"name,omitempty"`
+}
+
+// PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState is the observed state of a sub public delegated prefix.
+// +kcc:proto=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix
+type PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState struct {
+	// The allocatable prefix length supported by this PublicDelegatedSubPrefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.allocatable_prefix_length
+	AllocatablePrefixLength *int32 `json:"allocatablePrefixLength,omitempty"`
+
+	// Name of the project scoping this PublicDelegatedSubPrefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.delegatee_project
+	DelegateeProject *string `json:"delegateeProject,omitempty"`
+
+	// An optional description of this resource. Provide this property when you create the resource.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.description
+	Description *string `json:"description,omitempty"`
+
+	// The IP address range, in CIDR format, represented by this sub public delegated prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.ip_cidr_range
+	IPCIDRRange *string `json:"ipCIDRRange,omitempty"`
+
+	// Whether the sub prefix is delegated to create Address resources in the delegatee project.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.is_address
+	IsAddress *bool `json:"isAddress,omitempty"`
+
+	// The PublicDelegatedSubPrefix mode for IPv6 only.
+	//  Check the Mode enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.mode
+	Mode *string `json:"mode,omitempty"`
+
+	// The name of the sub public delegated prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.name
+	Name *string `json:"name,omitempty"`
+
+	// [Output Only] The region of the sub public delegated prefix if it is regional. If absent, the sub prefix is global.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.region
 	Region *string `json:"region,omitempty"`
 
-	// [Output Only] The status of the public delegated prefix, which can be one of following values: - `INITIALIZING` The public delegated prefix is being initialized and addresses cannot be created yet. - `READY_TO_ANNOUNCE` The public delegated prefix is a live migration prefix and is active. - `ANNOUNCED` The public delegated prefix is announced and ready to use. - `DELETING` The public delegated prefix is being deprovsioned.
+	// [Output Only] The status of the sub public delegated prefix.
 	//  Check the Status enum for the list of possible values.
-	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.status
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.status
 	Status *string `json:"status,omitempty"`
 }
 
@@ -107,25 +171,39 @@ type ComputePublicDelegatedPrefixStatus struct {
 // ComputePublicDelegatedPrefixObservedState is the state of the ComputePublicDelegatedPrefix resource as most recently observed in GCP.
 // +kcc:observedstate:proto=google.cloud.compute.v1.PublicDelegatedPrefix
 type ComputePublicDelegatedPrefixObservedState struct {
+	// [Output Only] The version of BYOIP API.
+	//  Check the ByoipApiVersion enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.byoip_api_version
+	ByoipAPIVersion *string `json:"byoipAPIVersion,omitempty"`
+
 	// [Output Only] Creation timestamp in RFC3339 text format.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.creation_timestamp
 	CreationTimestamp *string `json:"creationTimestamp,omitempty"`
 
 	// [Output Only] The unique identifier for the resource type. The server generates this identifier.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.id
 	ID *uint64 `json:"id,omitempty"`
 
 	// [Output Only] Type of the resource. Always compute#publicDelegatedPrefix for public delegated prefixes.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.kind
 	Kind *string `json:"kind,omitempty"`
 
+	// [Output Only] The list of sub public delegated prefixes that exist for this public delegated prefix.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.public_delegated_sub_prefixs
+	PublicDelegatedSubPrefixs []PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState `json:"publicDelegatedSubPrefixs,omitempty"`
+
+	// [Output Only] URL of the region where the public delegated prefix resides. This field applies only to the region resource. You must specify this field as part of the HTTP request URL. It is not settable as a field in the request body.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.region
+	Region *string `json:"region,omitempty"`
+
 	// [Output Only] Server-defined URL for the resource.
-	// +kcc:guess=placement reason=no-field-behavior-on-message
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.self_link
 	SelfLink *string `json:"selfLink,omitempty"`
+
+	// [Output Only] The status of the public delegated prefix, which can be one of following values: - `INITIALIZING` The public delegated prefix is being initialized and addresses cannot be created yet. - `READY_TO_ANNOUNCE` The public delegated prefix is a live migration prefix and is active. - `ANNOUNCED` The public delegated prefix is announced and ready to use. - `DELETING` The public delegated prefix is being deprovsioned.
+	//  Check the Status enum for the list of possible values.
+	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefix.status
+	Status *string `json:"status,omitempty"`
 }
 
 // +genclient

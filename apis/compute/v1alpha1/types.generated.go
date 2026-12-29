@@ -3485,6 +3485,8 @@ type PublicDelegatedPrefix struct {
 }
 */
 
+/* found existing non-generated go type "PublicDelegatedPrefixPublicDelegatedSubPrefix", skipping
+
 // +kcc:proto=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix
 type PublicDelegatedPrefixPublicDelegatedSubPrefix struct {
 	// The allocatable prefix length supported by this PublicDelegatedSubPrefix.
@@ -3525,6 +3527,7 @@ type PublicDelegatedPrefixPublicDelegatedSubPrefix struct {
 	// +kcc:proto:field=google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix.status
 	Status *string `json:"status,omitempty"`
 }
+*/
 
 // +kcc:proto=google.cloud.compute.v1.QuotaExceededInfo
 type QuotaExceededInfo struct {
