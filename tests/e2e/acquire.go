@@ -148,7 +148,6 @@ var acquireExceptions = map[string]string{
 	"ComputeFirewallPolicy":                 "server-generated ID; Terraform controller cannot acquire without status.selfLink",
 	"ComputeImage":                          "direct controller computes diff on sourceDisk and storageLocations during acquire (#16243)",
 	"ComputeInstance":                       "direct controller computes diff on metadata and scheduling during acquire (#17309)",
-	"ComputeOrganizationSecurityPolicy":     "server-generated ID; Terraform controller cannot acquire without status.policyId",
 	"ConfigDeploymentGroup":                 "direct controller does not populate status on Update without diffs",
 	"DataCatalogTag":                        "status.observedState.templateDisplayName populated on create but not on acquire",
 	"DataflowFlexTemplateJob":               "cannot be acquired without status.jobId; controller launches a new job from template",
@@ -485,6 +484,12 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		externalRef := snapshotExternalRef
 		if externalRef == "" {
 			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "name")
+		}
+		if externalRef == "" {
+			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "policyId")
+			if externalRef == "" {
+				externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "policyID")
+			}
 		}
 		if externalRef != "" {
 			tokens := strings.Split(externalRef, "/")
