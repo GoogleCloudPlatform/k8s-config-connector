@@ -1,0 +1,56 @@
+apiVersion: secretmanager.cnrm.cloud.google.com/v1beta1
+kind: SecretManagerSecret
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: smsecret-${uniqueId}
+spec:
+  replication:
+    automatic: true
+---
+apiVersion: secretmanager.cnrm.cloud.google.com/v1beta1
+kind: SecretManagerSecretVersion
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: smsecretversion-pw-${uniqueId}
+spec:
+  enabled: true
+  secretData:
+    value: bXlfcGFzc3dvcmQ=
+  secretRef:
+    name: smsecret-${uniqueId}
+---
+apiVersion: secretmanager.cnrm.cloud.google.com/v1beta1
+kind: SecretManagerSecretVersion
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: smsecretversion-pw2-${uniqueId}
+spec:
+  enabled: true
+  secretData:
+    value: bXlfcGFzc3dvcmQy
+  secretRef:
+    name: smsecret-${uniqueId}
+---
+apiVersion: secretmanager.cnrm.cloud.google.com/v1beta1
+kind: SecretManagerSecretVersion
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: smsecretversion-wallet-${uniqueId}
+spec:
+  enabled: true
+  secretData:
+    value: bXlfd2FsbGV0
+  secretRef:
+    name: smsecret-${uniqueId}

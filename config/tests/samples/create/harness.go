@@ -2078,6 +2078,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseCloudExadataInfrastructure"}:
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseODBNetwork"}:
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseODBSubnet"}:
+			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseDatabaseConnection"}:
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseGoldengateConnection"}:
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseGoldengateDeployment"}:
 
