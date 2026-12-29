@@ -951,9 +951,13 @@ func Database_FromProto(mapCtx *direct.MapContext, in *pb.Database) *krm.Databas
 	out.DbName = direct.LazyPtr(in.GetDbName())
 	out.DbUniqueName = direct.LazyPtr(in.GetDbUniqueName())
 	out.AdminPassword = direct.LazyPtr(in.GetAdminPassword())
-	out.AdminPasswordSecretVersion = direct.LazyPtr(in.GetAdminPasswordSecretVersion())
+	if in.GetAdminPasswordSecretVersion() != "" {
+		out.AdminPasswordSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetAdminPasswordSecretVersion()}
+	}
 	out.TdeWalletPassword = direct.LazyPtr(in.GetTdeWalletPassword())
-	out.TdeWalletPasswordSecretVersion = direct.LazyPtr(in.GetTdeWalletPasswordSecretVersion())
+	if in.GetTdeWalletPasswordSecretVersion() != "" {
+		out.TdeWalletPasswordSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetTdeWalletPasswordSecretVersion()}
+	}
 	out.CharacterSet = direct.LazyPtr(in.GetCharacterSet())
 	out.NcharacterSet = direct.LazyPtr(in.GetNcharacterSet())
 	// MISSING: OciURL
@@ -977,9 +981,13 @@ func Database_ToProto(mapCtx *direct.MapContext, in *krm.Database) *pb.Database 
 	out.DbName = direct.ValueOf(in.DbName)
 	out.DbUniqueName = direct.ValueOf(in.DbUniqueName)
 	out.AdminPassword = direct.ValueOf(in.AdminPassword)
-	out.AdminPasswordSecretVersion = direct.ValueOf(in.AdminPasswordSecretVersion)
+	if in.AdminPasswordSecretVersionRef != nil {
+		out.AdminPasswordSecretVersion = in.AdminPasswordSecretVersionRef.External
+	}
 	out.TdeWalletPassword = direct.ValueOf(in.TdeWalletPassword)
-	out.TdeWalletPasswordSecretVersion = direct.ValueOf(in.TdeWalletPasswordSecretVersion)
+	if in.TdeWalletPasswordSecretVersionRef != nil {
+		out.TdeWalletPasswordSecretVersion = in.TdeWalletPasswordSecretVersionRef.External
+	}
 	out.CharacterSet = direct.ValueOf(in.CharacterSet)
 	out.NcharacterSet = direct.ValueOf(in.NcharacterSet)
 	// MISSING: OciURL
@@ -3653,8 +3661,12 @@ func OracleDatabaseDBSystemSpec_FromProto(mapCtx *direct.MapContext, in *pb.DbSy
 	out.Properties = DbSystemProperties_FromProto(mapCtx, in.GetProperties())
 	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
 	out.Labels = in.Labels
-	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
-	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
+	if in.GetOdbNetwork() != "" {
+		out.OdbNetworkRef = &krm.OracleDatabaseODBNetworkRef{External: in.GetOdbNetwork()}
+	}
+	if in.GetOdbSubnet() != "" {
+		out.OdbSubnetRef = &krm.OracleDatabaseODBSubnetRef{External: in.GetOdbSubnet()}
+	}
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	return out
 }
@@ -3668,8 +3680,12 @@ func OracleDatabaseDBSystemSpec_ToProto(mapCtx *direct.MapContext, in *krm.Oracl
 	out.Properties = DbSystemProperties_ToProto(mapCtx, in.Properties)
 	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
 	out.Labels = in.Labels
-	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
-	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
+	if in.OdbNetworkRef != nil {
+		out.OdbNetwork = in.OdbNetworkRef.External
+	}
+	if in.OdbSubnetRef != nil {
+		out.OdbSubnet = in.OdbSubnetRef.External
+	}
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	return out
 }

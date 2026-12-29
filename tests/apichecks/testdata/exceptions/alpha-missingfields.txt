@@ -7585,8 +7585,8 @@
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.gcpOracleZone" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetwork" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbSubnet" is not set in unstructured objects
+[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetworkRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbSubnetRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.computeCount" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.computeModel" is not set in unstructured objects
@@ -7595,7 +7595,7 @@
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dataStorageSizeGB" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.databaseEdition" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.adminPassword" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.adminPasswordSecretVersion" is not set in unstructured objects
+[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.adminPasswordSecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.characterSet" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.databaseID" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.dbHomeName" is not set in unstructured objects
@@ -7614,7 +7614,7 @@
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbBackupConfig.retentionPeriodDays" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.properties.dbVersion" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.tdeWalletPassword" is not set in unstructured objects
-[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.tdeWalletPasswordSecretVersion" is not set in unstructured objects
+[missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.database.tdeWalletPasswordSecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.dbVersion" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.displayName" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbHome.isUnifiedAuditingEnabled" is not set in unstructured objects
