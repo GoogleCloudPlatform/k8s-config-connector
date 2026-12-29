@@ -40,6 +40,11 @@ type DataprocAutoscalingPolicySpec struct {
 	// +kcc:proto:field=google.cloud.dataproc.v1.AutoscalingPolicy.secondary_worker_config
 	SecondaryWorkerConfig *SecondaryInstanceGroupAutoscalingPolicyConfig `json:"secondaryWorkerConfig,omitempty"`
 
+	// Immutable. Optional. The type of the clusters for which this autoscaling policy is to be configured. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, ZERO_SCALE
+	// +optional
+	// +kcc:proto:field=google.cloud.dataproc.v1.AutoscalingPolicy.cluster_type
+	ClusterType *string `json:"clusterType,omitempty"`
+
 	// Immutable. The location for the resource
 	// +required
 	Location string `json:"location"`

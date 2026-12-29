@@ -39,5 +39,12 @@
   5. Scoped `mockdataproc` normalizer session UUID replacement to `/sessions` and `/sessionTemplates` to prevent operation IDs and cluster UUIDs in other resources from being incorrectly overwritten.
 - **Impact**: Cleanly adopts driver node groups created with DataprocCluster and safely resizes them in place while satisfying all 7 automated HTTP log validation checks against real GCP.
 
+### [2026-12-29] DataprocAutoscalingPolicy clusterType and Googleapis Proto SHA
+- **Context**: Adding `clusterType` support to `DataprocAutoscalingPolicy` direct controller and validating against real GCP and MockGCP (Issue 19421).
+- **Problem**: The global default googleapis checkout in `apis/git.versions` (SHA `1765b559c42386788ff0c6412491277b4791107a`) predates commit `d84d3c2900ac480ec89800f3e75283768b95e36c` which introduced `AutoscalingPolicy.cluster_type`. Without a newer proto descriptor, `ValidateProtoSchemas` in HTTP log report validation failed V7 checks with `unknown field "clusterType"`.
+- **Solution**: Updated `apis/dataproc/generate.sh` to pin `./generate-proto.sh 37c1b22822d27cfc3fe13f2332128bbc9febfe5d`, matching the pinned descriptor used by other services. Mapped `ClusterType` using `direct.Enum_FromProto` and `direct.Enum_ToProto[pb.AutoscalingPolicy_ClusterType]`. `CompareBrownfieldSpec` and `buildAutoscalingPolicyUpdatePayload` handle server-default and omitted values cleanly without spurious updates.
+- **Impact**: `DataprocAutoscalingPolicy` passes round-trip fuzzer, all 7 automated HTTP log checks against real GCP with `RECORD_AUDIT_PROBE=1`, and MockGCP alignment tests.
+
+
 
 

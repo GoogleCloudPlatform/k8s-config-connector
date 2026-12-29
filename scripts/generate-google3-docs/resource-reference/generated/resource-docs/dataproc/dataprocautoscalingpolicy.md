@@ -64,6 +64,7 @@ basicAlgorithm:
     scaleDownMinWorkerFraction: float
     scaleUpFactor: float
     scaleUpMinWorkerFraction: float
+clusterType: string
 location: string
 projectRef:
   external: string
@@ -203,6 +204,16 @@ workerConfig:
  on any recommended change.
 
  Bounds: [0.0, 1.0]. Default: 0.0.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>clusterType</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Immutable. Optional. The type of the clusters for which this autoscaling policy is to be configured. Possible values: CLUSTER_TYPE_UNSPECIFIED, STANDARD, ZERO_SCALE</p>
         </td>
     </tr>
     <tr>
