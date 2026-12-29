@@ -1,0 +1,87 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudVMCluster
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: cloudvmcluster-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  backupOdbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}
+  backupSubnetCIDR: 10.0.2.0/24
+  cidr: 10.0.1.0/24
+  displayName: Maximal Cloud VM Cluster
+  exadataInfrastructureRef:
+    name: cloudexadatainfrastructure-${uniqueId}
+  exascaleDbStorageVaultRef:
+    name: exascaledbstoragevault-${uniqueId}
+  labels:
+    env: staging
+    team: database-ops
+  location: us-east4
+  networkRef:
+    name: ${networkID}
+  odbDNSZoneRef:
+    name: odbdnszone-${uniqueId}
+  odbNetworkRef:
+    name: odbnetwork-${uniqueId}
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}
+  projectRef:
+    external: ${projectId}
+  properties:
+    clusterName: cluster1
+    cpuCoreCount: 2
+    dataStorageSizeTb: 10
+    dbNodeStorageSizeGB: 120
+    dbServerOcids:
+    - ocid1.dbserver.oc1..server1
+    diagnosticsDataCollectionOptions:
+      diagnosticsEventsEnabled: true
+      healthMonitoringEnabled: true
+      incidentLogsEnabled: true
+    diskRedundancy: HIGH
+    giVersion: 19.0.0.0
+    hostnamePrefix: vm
+    licenseType: LICENSE_INCLUDED
+    localBackupEnabled: true
+    memorySizeGB: 60
+    nodeCount: 2
+    ocpuCount: 2
+    scanListenerPortTCP: 1521
+    scanListenerPortTCPSSL: 2484
+    sparseDiskgroupEnabled: true
+    sshPublicKeys:
+    - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com
+    systemVersion: "8.0"
+    timeZone:
+      id: UTC
+      version: 2023a
+    vmBackupStorageType: VM_BACKUP_STORAGE_TYPE_LOCAL
+    vmFileSystemStorageType: VM_FILE_SYSTEM_STORAGE_TYPE_LOCAL
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    gcpOracleZone: us-east4-b-r1
+    identityConnector: {}
+    properties:
+      compartmentID: ocid1.compartment.oc1..cloudvmcluster-${uniqueId}
+      domain: ocispdelegated.oraclevcn.com
+      hostname: vm-cloudvmcluster-${uniqueId}
+      ociURL: https://cloud.oracle.com/database/vmClusters/ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}
+      ocid: ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}
+      scanDNS: vm-cloudvmcluster-${uniqueId}-scan.ocispdelegated.oraclevcn.com
+      shape: Exadata.X9M
+      state: AVAILABLE

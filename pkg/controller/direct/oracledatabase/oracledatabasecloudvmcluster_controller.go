@@ -68,6 +68,12 @@ func (m *modelCloudVmCluster) AdapterForObject(ctx context.Context, op *directba
 	}
 	id := i.(*krm.OracleDatabaseCloudVMClusterIdentity)
 
+	if !op.IsDeleting() {
+		if err := common.NormalizeGreenfieldReferences(ctx, reader, obj, nil); err != nil {
+			return nil, fmt.Errorf("normalizing references: %w", err)
+		}
+	}
+
 	// Get oracledatabase GCP client
 	gcpClient, err := m.client(ctx)
 	if err != nil {
@@ -183,7 +189,7 @@ func (a *CloudVmClusterAdapter) Update(ctx context.Context, updateOp *directbase
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating CloudVmCluster", "name", a.id)
 
-	_, report, updateMask, err := common.CompareGreenfieldSpec(
+	diffRes, err := common.CompareSpecifiedSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
@@ -194,15 +200,31 @@ func (a *CloudVmClusterAdapter) Update(ctx context.Context, updateOp *directbase
 	if err != nil {
 		return err
 	}
-	if report.HasDiff() {
-		report.Object = updateOp.GetUnstructured()
-		structuredreporting.ReportDiff(ctx, report)
-		return fmt.Errorf("updating OracleDatabaseCloudVMCluster is not supported, fields modified: %v", updateMask.Paths)
+	updated := a.actual
+	if diffRes.Empty() {
+		log.V(2).Info("no field needs update", "name", a.id)
+	} else {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		diffRes.MergedDesired.Name = a.id.String()
+		req := &oracledatabasepb.UpdateCloudVmClusterRequest{
+			UpdateMask:     diffRes.FieldMask,
+			CloudVmCluster: diffRes.MergedDesired,
+		}
+		op, err := a.gcpClient.UpdateCloudVmCluster(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating CloudVmCluster %s: %w", a.id, err)
+		}
+		updated, err = op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("CloudVmCluster %s waiting update: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated CloudVmCluster", "name", a.id)
 	}
 
 	status := &krm.OracleDatabaseCloudVMClusterStatus{}
 	mapCtx := &direct.MapContext{}
-	status.ObservedState = OracleDatabaseCloudVMClusterObservedState_FromProto(mapCtx, a.actual)
+	status.ObservedState = OracleDatabaseCloudVMClusterObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}

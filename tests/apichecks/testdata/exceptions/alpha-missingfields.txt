@@ -7596,44 +7596,6 @@
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.folderRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.kmsKeyRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=observabilitysettings.observability.cnrm.cloud.google.com version=v1alpha1: field ".spec.organizationRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.backupOdbSubnetRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.backupSubnetCIDR" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.cidr" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exadataInfrastructureRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exascaleDbStorageVaultRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.networkRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbDNSZoneRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetworkRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbSubnetRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.clusterName" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.cpuCoreCount" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dataStorageSizeTb" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbNodeStorageSizeGB" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.dbServerOcids[]" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.diagnosticsDataCollectionOptions.diagnosticsEventsEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.diagnosticsDataCollectionOptions.healthMonitoringEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.diagnosticsDataCollectionOptions.incidentLogsEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.diskRedundancy" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.giVersion" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.hostnamePrefix" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.licenseType" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.localBackupEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.memorySizeGB" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.nodeCount" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.ocpuCount" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.scanListenerPortTCP" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.scanListenerPortTCPSSL" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.sparseDiskgroupEnabled" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.sshPublicKeys[]" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.systemVersion" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.id" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.version" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.vmBackupStorageType" is not set in unstructured objects
-[missing_field] crd=oracledatabasecloudvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.vmFileSystemStorageType" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.backupOdbSubnetRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects

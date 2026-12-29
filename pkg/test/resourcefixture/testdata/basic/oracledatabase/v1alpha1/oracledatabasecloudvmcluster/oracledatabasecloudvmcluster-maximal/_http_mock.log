@@ -1,0 +1,1595 @@
+# Phase: CREATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures?%24alt=json%3Benum-encoding%3Dint&cloudExadataInfrastructureId=cloudexadatainfrastructure-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "properties": {
+    "shape": "Exadata.X9M"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.CloudExadataInfrastructure",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "entitlementId": "entitlement-cloudexadatainfrastructure-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "properties": {
+      "ociUrl": "https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+      "ocid": "ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+      "shape": "Exadata.X9M",
+      "state": "AVAILABLE"
+    }
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The resource 'projects/${projectId}/global/networks/${networkID}' was not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "The resource 'projects/${projectId}/global/networks/${networkID}' was not found"
+  }
+}
+
+---
+
+POST https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "autoCreateSubnetworks": false,
+  "name": "${networkID}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "insert",
+  "progress": 0,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "RUNNING",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "insert",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoCreateSubnetworks": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "kind": "compute#network",
+  "name": "${networkID}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "odbNetwork \"projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "odbNetwork \"projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks?%24alt=json%3Benum-encoding%3Dint&odbNetworkId=odbnetwork-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "network": "projects/${projectId}/global/networks/${networkID}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OdbNetwork",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "entitlementId": "entitlement-odbnetwork-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "network": "projects/${projectId}/global/networks/${networkID}",
+    "state": "AVAILABLE"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}%2FodbDnsZones%2Fodbdnszone-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones?%24alt=json%3Benum-encoding%3Dint&odbDnsZoneId=odbdnszone-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}
+
+{
+  "domain": "testdomain.com"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OdbDnsZone",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "domain": "testdomain.com",
+    "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "state": "AVAILABLE"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FexascaleDbStorageVaults%2Fexascaledbstoragevault-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "exascaleDbStorageVault \"projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "exascaleDbStorageVault \"projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/exascaleDbStorageVaults?%24alt=json%3Benum-encoding%3Dint&exascaleDbStorageVaultId=exascaledbstoragevault-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "displayName": "Test Exascale DB Storage Vault",
+  "properties": {
+    "exascaleDbStorageDetails": {
+      "totalSizeGbs": 300
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.ExascaleDbStorageVault",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Test Exascale DB Storage Vault",
+    "name": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "properties": {
+      "exascaleDbStorageDetails": {
+        "availableSizeGbs": 300,
+        "totalSizeGbs": 300
+      },
+      "ocid": "ocid1.exascaledbstoragevault.oc1..exascaledbstoragevault-${uniqueId}",
+      "state": "AVAILABLE"
+    }
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudVmClusters%2Fcloudvmcluster-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudVmClusters?%24alt=json%3Benum-encoding%3Dint&cloudVmClusterId=cloudvmcluster-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "backupOdbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}",
+  "backupSubnetCidr": "10.0.2.0/24",
+  "cidr": "10.0.1.0/24",
+  "displayName": "Maximal Cloud VM Cluster",
+  "exadataInfrastructure": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "exascaleDbStorageVault": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+  "labels": {
+    "env": "test",
+    "team": "database"
+  },
+  "network": "projects/${projectId}/global/networks/${networkID}",
+  "odbDnsZone": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}",
+  "properties": {
+    "clusterName": "cluster1",
+    "cpuCoreCount": 2,
+    "dataStorageSizeTb": 10,
+    "dbNodeStorageSizeGb": 120,
+    "dbServerOcids": [
+      "ocid1.dbserver.oc1..server1"
+    ],
+    "diagnosticsDataCollectionOptions": {
+      "diagnosticsEventsEnabled": true,
+      "healthMonitoringEnabled": true,
+      "incidentLogsEnabled": true
+    },
+    "diskRedundancy": 1,
+    "giVersion": "19.0.0.0",
+    "hostnamePrefix": "vm",
+    "licenseType": 1,
+    "localBackupEnabled": true,
+    "memorySizeGb": 60,
+    "nodeCount": 2,
+    "ocpuCount": 2,
+    "scanListenerPortTcp": 1521,
+    "scanListenerPortTcpSsl": 2484,
+    "sparseDiskgroupEnabled": true,
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+    ],
+    "systemVersion": "8.0",
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    },
+    "vmBackupStorageType": 1,
+    "vmFileSystemStorageType": 1
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.CloudVmCluster",
+    "backupOdbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}",
+    "backupSubnetCidr": "10.0.2.0/24",
+    "cidr": "10.0.1.0/24",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Cloud VM Cluster",
+    "exadataInfrastructure": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "exascaleDbStorageVault": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "gcpOracleZone": "us-east4-b-r1",
+    "identityConnector": {},
+    "labels": {
+      "env": "test",
+      "team": "database"
+    },
+    "name": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "network": "projects/${projectId}/global/networks/${networkID}",
+    "odbDnsZone": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}",
+    "properties": {
+      "clusterName": "cluster1",
+      "compartmentId": "ocid1.compartment.oc1..cloudvmcluster-${uniqueId}",
+      "cpuCoreCount": 2,
+      "dataStorageSizeTb": 10,
+      "dbNodeStorageSizeGb": 120,
+      "dbServerOcids": [
+        "ocid1.dbserver.oc1..server1"
+      ],
+      "diagnosticsDataCollectionOptions": {
+        "diagnosticsEventsEnabled": true,
+        "healthMonitoringEnabled": true,
+        "incidentLogsEnabled": true
+      },
+      "diskRedundancy": "HIGH",
+      "domain": "ocispdelegated.oraclevcn.com",
+      "giVersion": "19.0.0.0",
+      "hostname": "vm-cloudvmcluster-${uniqueId}",
+      "hostnamePrefix": "vm",
+      "licenseType": "LICENSE_INCLUDED",
+      "localBackupEnabled": true,
+      "memorySizeGb": 60,
+      "nodeCount": 2,
+      "ociUrl": "https://cloud.oracle.com/database/vmClusters/ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+      "ocid": "ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+      "ocpuCount": 2,
+      "scanDns": "vm-cloudvmcluster-${uniqueId}-scan.ocispdelegated.oraclevcn.com",
+      "scanListenerPortTcp": 1521,
+      "scanListenerPortTcpSsl": 2484,
+      "shape": "Exadata.X9M",
+      "sparseDiskgroupEnabled": true,
+      "sshPublicKeys": [
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+      ],
+      "state": "AVAILABLE",
+      "systemVersion": "8.0",
+      "timeZone": {
+        "id": "UTC",
+        "version": "2023a"
+      },
+      "vmBackupStorageType": "VM_BACKUP_STORAGE_TYPE_LOCAL",
+      "vmFileSystemStorageType": "VM_FILE_SYSTEM_STORAGE_TYPE_LOCAL"
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudVmClusters%2Fcloudvmcluster-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupOdbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}",
+  "backupSubnetCidr": "10.0.2.0/24",
+  "cidr": "10.0.1.0/24",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Cloud VM Cluster",
+  "exadataInfrastructure": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "exascaleDbStorageVault": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r1",
+  "identityConnector": {},
+  "labels": {
+    "env": "test",
+    "team": "database"
+  },
+  "name": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/${networkID}",
+  "odbDnsZone": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}",
+  "properties": {
+    "clusterName": "cluster1",
+    "compartmentId": "ocid1.compartment.oc1..cloudvmcluster-${uniqueId}",
+    "cpuCoreCount": 2,
+    "dataStorageSizeTb": 10,
+    "dbNodeStorageSizeGb": 120,
+    "dbServerOcids": [
+      "ocid1.dbserver.oc1..server1"
+    ],
+    "diagnosticsDataCollectionOptions": {
+      "diagnosticsEventsEnabled": true,
+      "healthMonitoringEnabled": true,
+      "incidentLogsEnabled": true
+    },
+    "diskRedundancy": 1,
+    "domain": "ocispdelegated.oraclevcn.com",
+    "giVersion": "19.0.0.0",
+    "hostname": "vm-cloudvmcluster-${uniqueId}",
+    "hostnamePrefix": "vm",
+    "licenseType": 1,
+    "localBackupEnabled": true,
+    "memorySizeGb": 60,
+    "nodeCount": 2,
+    "ociUrl": "https://cloud.oracle.com/database/vmClusters/ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+    "ocid": "ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+    "ocpuCount": 2,
+    "scanDns": "vm-cloudvmcluster-${uniqueId}-scan.ocispdelegated.oraclevcn.com",
+    "scanListenerPortTcp": 1521,
+    "scanListenerPortTcpSsl": 2484,
+    "shape": "Exadata.X9M",
+    "sparseDiskgroupEnabled": true,
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+    ],
+    "state": 2,
+    "systemVersion": "8.0",
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    },
+    "vmBackupStorageType": 1,
+    "vmFileSystemStorageType": 1
+  }
+}
+
+---
+
+PATCH https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: cloud_vm_cluster.name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudVmClusters%2Fcloudvmcluster-${uniqueId}
+
+{
+  "backupOdbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}",
+  "backupSubnetCidr": "10.0.2.0/24",
+  "cidr": "10.0.1.0/24",
+  "displayName": "Maximal Cloud VM Cluster",
+  "exadataInfrastructure": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "exascaleDbStorageVault": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+  "labels": {
+    "env": "staging",
+    "team": "database-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/${networkID}",
+  "odbDnsZone": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}",
+  "properties": {
+    "clusterName": "cluster1",
+    "cpuCoreCount": 2,
+    "dataStorageSizeTb": 10,
+    "dbNodeStorageSizeGb": 120,
+    "dbServerOcids": [
+      "ocid1.dbserver.oc1..server1"
+    ],
+    "diagnosticsDataCollectionOptions": {
+      "diagnosticsEventsEnabled": true,
+      "healthMonitoringEnabled": true,
+      "incidentLogsEnabled": true
+    },
+    "diskRedundancy": 1,
+    "giVersion": "19.0.0.0",
+    "hostnamePrefix": "vm",
+    "licenseType": 1,
+    "localBackupEnabled": true,
+    "memorySizeGb": 60,
+    "nodeCount": 2,
+    "ocpuCount": 2,
+    "scanListenerPortTcp": 1521,
+    "scanListenerPortTcpSsl": 2484,
+    "sparseDiskgroupEnabled": true,
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+    ],
+    "systemVersion": "8.0",
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    },
+    "vmBackupStorageType": 1,
+    "vmFileSystemStorageType": 1
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.CloudVmCluster",
+    "backupOdbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}",
+    "backupSubnetCidr": "10.0.2.0/24",
+    "cidr": "10.0.1.0/24",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal Cloud VM Cluster",
+    "exadataInfrastructure": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "exascaleDbStorageVault": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "gcpOracleZone": "us-east4-b-r1",
+    "identityConnector": {},
+    "labels": {
+      "env": "staging",
+      "team": "database-ops"
+    },
+    "name": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "network": "projects/${projectId}/global/networks/${networkID}",
+    "odbDnsZone": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}",
+    "properties": {
+      "clusterName": "cluster1",
+      "compartmentId": "ocid1.compartment.oc1..cloudvmcluster-${uniqueId}",
+      "cpuCoreCount": 2,
+      "dataStorageSizeTb": 10,
+      "dbNodeStorageSizeGb": 120,
+      "dbServerOcids": [
+        "ocid1.dbserver.oc1..server1"
+      ],
+      "diagnosticsDataCollectionOptions": {
+        "diagnosticsEventsEnabled": true,
+        "healthMonitoringEnabled": true,
+        "incidentLogsEnabled": true
+      },
+      "diskRedundancy": "HIGH",
+      "domain": "ocispdelegated.oraclevcn.com",
+      "giVersion": "19.0.0.0",
+      "hostname": "vm-cloudvmcluster-${uniqueId}",
+      "hostnamePrefix": "vm",
+      "licenseType": "LICENSE_INCLUDED",
+      "localBackupEnabled": true,
+      "memorySizeGb": 60,
+      "nodeCount": 2,
+      "ociUrl": "https://cloud.oracle.com/database/vmClusters/ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+      "ocid": "ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+      "ocpuCount": 2,
+      "scanDns": "vm-cloudvmcluster-${uniqueId}-scan.ocispdelegated.oraclevcn.com",
+      "scanListenerPortTcp": 1521,
+      "scanListenerPortTcpSsl": 2484,
+      "shape": "Exadata.X9M",
+      "sparseDiskgroupEnabled": true,
+      "sshPublicKeys": [
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+      ],
+      "state": "AVAILABLE",
+      "systemVersion": "8.0",
+      "timeZone": {
+        "id": "UTC",
+        "version": "2023a"
+      },
+      "vmBackupStorageType": "VM_BACKUP_STORAGE_TYPE_LOCAL",
+      "vmFileSystemStorageType": "VM_FILE_SYSTEM_STORAGE_TYPE_LOCAL"
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudVmClusters%2Fcloudvmcluster-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "backupOdbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}",
+  "backupSubnetCidr": "10.0.2.0/24",
+  "cidr": "10.0.1.0/24",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal Cloud VM Cluster",
+  "exadataInfrastructure": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "exascaleDbStorageVault": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r1",
+  "identityConnector": {},
+  "labels": {
+    "env": "staging",
+    "team": "database-ops"
+  },
+  "name": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/${networkID}",
+  "odbDnsZone": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}",
+  "properties": {
+    "clusterName": "cluster1",
+    "compartmentId": "ocid1.compartment.oc1..cloudvmcluster-${uniqueId}",
+    "cpuCoreCount": 2,
+    "dataStorageSizeTb": 10,
+    "dbNodeStorageSizeGb": 120,
+    "dbServerOcids": [
+      "ocid1.dbserver.oc1..server1"
+    ],
+    "diagnosticsDataCollectionOptions": {
+      "diagnosticsEventsEnabled": true,
+      "healthMonitoringEnabled": true,
+      "incidentLogsEnabled": true
+    },
+    "diskRedundancy": 1,
+    "domain": "ocispdelegated.oraclevcn.com",
+    "giVersion": "19.0.0.0",
+    "hostname": "vm-cloudvmcluster-${uniqueId}",
+    "hostnamePrefix": "vm",
+    "licenseType": 1,
+    "localBackupEnabled": true,
+    "memorySizeGb": 60,
+    "nodeCount": 2,
+    "ociUrl": "https://cloud.oracle.com/database/vmClusters/ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+    "ocid": "ocid1.cloudvmcluster.oc1..cloudvmcluster-${uniqueId}",
+    "ocpuCount": 2,
+    "scanDns": "vm-cloudvmcluster-${uniqueId}-scan.ocispdelegated.oraclevcn.com",
+    "scanListenerPortTcp": 1521,
+    "scanListenerPortTcpSsl": 2484,
+    "shape": "Exadata.X9M",
+    "sparseDiskgroupEnabled": true,
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+    ],
+    "state": 2,
+    "systemVersion": "8.0",
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    },
+    "vmBackupStorageType": 1,
+    "vmFileSystemStorageType": 1
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudVmClusters%2Fcloudvmcluster-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FexascaleDbStorageVaults%2Fexascaledbstoragevault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Test Exascale DB Storage Vault",
+  "name": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+  "properties": {
+    "exascaleDbStorageDetails": {
+      "availableSizeGbs": 300,
+      "totalSizeGbs": 300
+    },
+    "ocid": "ocid1.exascaledbstoragevault.oc1..exascaledbstoragevault-${uniqueId}",
+    "state": 2
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FexascaleDbStorageVaults%2Fexascaledbstoragevault-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/exascaleDbStorageVaults/exascaledbstoragevault-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}%2FodbDnsZones%2Fodbdnszone-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "domain": "testdomain.com",
+  "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+  "state": 2
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}%2FodbDnsZones%2Fodbdnszone-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}/odbDnsZones/odbdnszone-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entitlementId": "entitlement-odbnetwork-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/${networkID}",
+  "state": 2
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "autoCreateSubnetworks": false,
+  "creationTimestamp": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "kind": "compute#network",
+  "name": "${networkID}",
+  "networkFirewallPolicyEnforcementOrder": "AFTER_CLASSIC_FIREWALL",
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "selfLinkWithId": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}"
+}
+
+---
+
+DELETE https://compute.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 0,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "RUNNING",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://compute.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "endTime": "2024-04-01T12:34:56.123456Z",
+  "id": "000000000000000000000",
+  "insertTime": "2024-04-01T12:34:56.123456Z",
+  "kind": "compute#operation",
+  "name": "${operationID}",
+  "operationType": "delete",
+  "progress": 100,
+  "selfLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/operations/${operationID}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "status": "DONE",
+  "targetId": "${networkID}",
+  "targetLink": "https://www.googleapis.com/compute/v1/projects/${projectId}/global/networks/${networkID}",
+  "user": "user@example.com"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entitlementId": "entitlement-cloudexadatainfrastructure-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+  "properties": {
+    "ociUrl": "https://cloud.oracle.com/exadata/infrastructures/ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+    "ocid": "ocid1.cloudexadatainfrastructure.oc1..cloudexadatainfrastructure-${uniqueId}",
+    "shape": "Exadata.X9M",
+    "state": 2
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FcloudExadataInfrastructures%2Fcloudexadatainfrastructure-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
