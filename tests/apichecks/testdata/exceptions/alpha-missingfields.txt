@@ -7632,12 +7632,6 @@
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.id" is not set in unstructured objects
 [missing_field] crd=oracledatabasedbsystems.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.timeZone.version" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexascaledbstoragevaults.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.exadataInfrastructureRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateConnectionRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabasegoldengateconnectionassignments.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.goldengateDeploymentRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.accessKeyID" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.awsRegion" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.amazonKinesisConnectionProperties.endpoint" is not set in unstructured objects
