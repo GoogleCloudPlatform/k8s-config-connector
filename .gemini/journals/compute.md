@@ -1,5 +1,18 @@
 # Compute Service Journals
 
+### [2026-12-28] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputePublicDelegatedPrefix
+- **Context**: Prepopulated direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputePublicDelegatedPrefix` under `compute.cnrm.cloud.google.com/v1alpha1` backing proto `google.cloud.compute.v1.PublicDelegatedPrefix` (issue #20033) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Generator Script & Tooling**:
+  - Updated `apis/compute/generate.sh` configuring `generate-types` (with `--include-skipped-output` and `--prepopulate-resource`) and `generate-identity` for `ComputePublicDelegatedPrefix:PublicDelegatedPrefix`.
+  - Executed `apis/compute/generate.sh` which mechanically generated `computepublicdelegatedprefix_types.go`, `computepublicdelegatedprefix_identity.generated.go`, `computepublicdelegatedprefix_identity_generated_test.go`, `computepublicdelegatedprefix_reference.generated.go`, `types.generated.go`, `zz_generated.deepcopy.go`, `mapper.generated.go`, and the CRD under `config/crds/resources/`.
+- **Judgement Queue & Blocklist**:
+  - Appended entries for `ComputePublicDelegatedPrefix` in `apis/compute/judgement_queue.yaml` with `status: open`.
+  - Added `ComputePublicDelegatedPrefix` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Validation**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and removed the resolved `computepublicdelegatedprefix_reference.go` entry from `naming_violations.txt`.
+  - Ran unit tests across `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` with all tests passing.
+
+
 ### [2026-12-25] Greenfield (Mock-Only): Implement direct controller, MockGCP, and release ComputeCommitment
 - **Context**: Implemented direct controller, round-trip fuzzer, MockGCP service, mock-only E2E fixtures, and release for `ComputeCommitment` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19819) backing `google.cloud.compute.v1.Commitment` following `kcc-direct-controller-mock-only`. Real-GCP recording waived due to uncancellable 1-year/3-year billing commitments.
 - **Controller & Fuzzer Design**:
