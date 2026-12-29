@@ -150,6 +150,62 @@ func TestDiscoveryEngineDataStoreTargetSite_GetIdentity(t *testing.T) {
 			wantIdentitySpecified: true,
 		},
 		{
+			name: "GetIdentity with specified resourceID",
+			obj: &DiscoveryEngineDataStoreTargetSite{
+				Spec: DiscoveryEngineDataStoreTargetSiteSpec{
+					DataStoreRef: &DiscoveryEngineDataStoreRef{
+						External: "projects/my-project/locations/global/collections/default_collection/dataStores/my-datastore",
+					},
+					ResourceID: common.LazyPtr("my-targetsite"),
+				},
+			},
+			want: &DiscoveryEngineDataStoreTargetSiteIdentity{
+				Project:    "my-project",
+				Location:   "global",
+				Collection: "default_collection",
+				DataStore:  "my-datastore",
+				TargetSite: "my-targetsite",
+			},
+			wantIdentitySpecified: true,
+		},
+		{
+			name: "GetIdentity with specified resourceID and matching status externalRef",
+			obj: &DiscoveryEngineDataStoreTargetSite{
+				Spec: DiscoveryEngineDataStoreTargetSiteSpec{
+					DataStoreRef: &DiscoveryEngineDataStoreRef{
+						External: "projects/my-project/locations/global/collections/default_collection/dataStores/my-datastore",
+					},
+					ResourceID: common.LazyPtr("my-targetsite"),
+				},
+				Status: DiscoveryEngineDataStoreTargetSiteStatus{
+					ExternalRef: common.LazyPtr("projects/123456789012/locations/global/collections/default_collection/dataStores/my-datastore/siteSearchEngine/targetSites/my-targetsite"),
+				},
+			},
+			want: &DiscoveryEngineDataStoreTargetSiteIdentity{
+				Project:    "123456789012",
+				Location:   "global",
+				Collection: "default_collection",
+				DataStore:  "my-datastore",
+				TargetSite: "my-targetsite",
+			},
+			wantIdentitySpecified: true,
+		},
+		{
+			name: "GetIdentity with specified resourceID and mismatched status externalRef",
+			obj: &DiscoveryEngineDataStoreTargetSite{
+				Spec: DiscoveryEngineDataStoreTargetSiteSpec{
+					DataStoreRef: &DiscoveryEngineDataStoreRef{
+						External: "projects/my-project/locations/global/collections/default_collection/dataStores/my-datastore",
+					},
+					ResourceID: common.LazyPtr("my-targetsite"),
+				},
+				Status: DiscoveryEngineDataStoreTargetSiteStatus{
+					ExternalRef: common.LazyPtr("projects/my-project/locations/global/collections/default_collection/dataStores/my-datastore/siteSearchEngine/targetSites/other-targetsite"),
+				},
+			},
+			wantErr: true,
+		},
+		{
 			name: "GetIdentity with empty status (not yet created)",
 			obj: &DiscoveryEngineDataStoreTargetSite{
 				Spec: DiscoveryEngineDataStoreTargetSiteSpec{

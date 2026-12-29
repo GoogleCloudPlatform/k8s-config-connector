@@ -211,6 +211,12 @@ func (a *TargetSiteAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating TargetSite", "name", a.id)
 
+	if a.actual != nil && a.actual.GetName() != "" {
+		if err := a.id.FromExternal(a.actual.GetName()); err != nil {
+			return fmt.Errorf("parsing TargetSite name %q: %w", a.actual.GetName(), err)
+		}
+	}
+
 	resource, report, _, err := common.CompareGreenfieldSpec(
 		ctx,
 		&a.desired.Spec,
@@ -241,6 +247,9 @@ func (a *TargetSiteAdapter) Update(ctx context.Context, updateOp *directbase.Upd
 			return fmt.Errorf("TargetSite %s waiting update: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated TargetSite", "name", a.id)
+		if err := a.id.FromExternal(updated.GetName()); err != nil {
+			return fmt.Errorf("parsing TargetSite name %q: %w", updated.GetName(), err)
+		}
 	}
 
 	status := &krm.DiscoveryEngineDataStoreTargetSiteStatus{}

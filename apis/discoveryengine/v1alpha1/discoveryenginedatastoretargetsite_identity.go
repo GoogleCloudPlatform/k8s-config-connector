@@ -74,6 +74,10 @@ func (i *DiscoveryEngineDataStoreTargetSiteIdentity) Host() string {
 }
 
 func getIdentityFromDiscoveryEngineDataStoreTargetSiteSpec(ctx context.Context, reader client.Reader, obj *DiscoveryEngineDataStoreTargetSite) (*DiscoveryEngineDataStoreTargetSiteIdentity, error) {
+	// For DiscoveryEngineDataStoreTargetSite, resourceID is optional / server-generated.
+	// We retrieve it directly from Spec.ResourceID to avoid falling back to GetName().
+	resourceID := common.ValueOf(obj.Spec.ResourceID)
+
 	if obj.Spec.DataStoreRef == nil {
 		return nil, fmt.Errorf("spec.dataStoreRef is not set")
 	}
@@ -94,7 +98,7 @@ func getIdentityFromDiscoveryEngineDataStoreTargetSiteSpec(ctx context.Context, 
 		Location:   dataStoreLink.Location,
 		Collection: dataStoreLink.Collection,
 		DataStore:  dataStoreLink.DataStore,
-		TargetSite: "",
+		TargetSite: resourceID,
 	}
 	return identity, nil
 }
@@ -118,8 +122,15 @@ func (obj *DiscoveryEngineDataStoreTargetSite) GetIdentity(ctx context.Context, 
 			return nil, fmt.Errorf("cannot change DiscoveryEngineDataStoreTargetSite parent identity (old=%q, new parent=%s/%s/%s/%s)", statusIdentity.String(), specIdentity.Project, specIdentity.Location, specIdentity.Collection, specIdentity.DataStore)
 		}
 
+		if specIdentity.TargetSite == "" {
+			specIdentity.TargetSite = statusIdentity.TargetSite
+		}
+
+		if statusIdentity.TargetSite != specIdentity.TargetSite {
+			return nil, fmt.Errorf("cannot change DiscoveryEngineDataStoreTargetSite identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
+
 		specIdentity.Project = statusIdentity.Project
-		specIdentity.TargetSite = statusIdentity.TargetSite
 	}
 
 	return specIdentity, nil

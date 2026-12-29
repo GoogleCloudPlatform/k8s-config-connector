@@ -104,6 +104,10 @@ spec:
                 description: Required. Input only. The user provided URI pattern from
                   which the `generated_uri_pattern` is generated.
                 type: string
+              resourceID:
+                description: The DiscoveryEngineDataStoreTargetSite name. If not given,
+                  it will be server generated.
+                type: string
               type:
                 description: The type of the target site, e.g., whether the site is
                   to be included or excluded.
