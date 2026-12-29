@@ -1,0 +1,12 @@
+- caisURL: //oracledatabase.googleapis.com/projects/${projectId}/locations/us-east4/cloudExadataInfrastructures/cloudexadatainfrastructure-${uniqueId}
+  group: oracledatabase.cnrm.cloud.google.com
+  kind: OracleDatabaseCloudExadataInfrastructure
+  name: cloudexadatainfrastructure-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
+- caisURL: //oracledatabase.googleapis.com/projects/${projectId}/locations/us-east4/cloudVmClusters/cloudvmcluster-${uniqueId}
+  group: oracledatabase.cnrm.cloud.google.com
+  kind: OracleDatabaseCloudVMCluster
+  name: cloudvmcluster-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

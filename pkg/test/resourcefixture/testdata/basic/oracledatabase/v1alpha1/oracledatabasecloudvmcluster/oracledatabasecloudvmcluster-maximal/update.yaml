@@ -1,0 +1,58 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudVMCluster
+metadata:
+  name: cloudvmcluster-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  exadataInfrastructureRef:
+    name: cloudexadatainfrastructure-${uniqueId}
+  displayName: Maximal Cloud VM Cluster
+  labels:
+    env: staging
+    team: database-ops
+  cidr: 10.0.1.0/24
+  backupSubnetCIDR: 10.0.2.0/24
+  networkRef:
+    name: computenetwork-${uniqueId}
+  odbNetworkRef:
+    name: odbnetwork-${uniqueId}
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/subnet-${uniqueId}
+  backupOdbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/network-${uniqueId}/odbSubnets/backupsubnet-${uniqueId}
+  odbDNSZoneRef:
+    name: odbdnszone-${uniqueId}
+  exascaleDbStorageVaultRef:
+    name: exascaledbstoragevault-${uniqueId}
+  properties:
+    licenseType: LICENSE_INCLUDED
+    giVersion: "19.0.0.0"
+    timeZone:
+      id: "UTC"
+      version: "2023a"
+    sshPublicKeys:
+      - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3 test@example.com"
+    nodeCount: 2
+    ocpuCount: 2.0
+    memorySizeGB: 60
+    dbNodeStorageSizeGB: 120
+    dataStorageSizeTb: 10.0
+    diskRedundancy: HIGH
+    sparseDiskgroupEnabled: true
+    localBackupEnabled: true
+    hostnamePrefix: "vm"
+    diagnosticsDataCollectionOptions:
+      diagnosticsEventsEnabled: true
+      healthMonitoringEnabled: true
+      incidentLogsEnabled: true
+    scanListenerPortTCP: 1521
+    scanListenerPortTCPSSL: 2484
+    cpuCoreCount: 2
+    systemVersion: "8.0"
+    dbServerOcids:
+      - "ocid1.dbserver.oc1..server1"
+    clusterName: "cluster1"
+    vmFileSystemStorageType: VM_FILE_SYSTEM_STORAGE_TYPE_LOCAL
+    vmBackupStorageType: VM_BACKUP_STORAGE_TYPE_LOCAL

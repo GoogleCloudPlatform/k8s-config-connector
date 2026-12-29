@@ -1,0 +1,50 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudExadataInfrastructure
+metadata:
+  name: cloudexadatainfrastructure-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  properties:
+    shape: Exadata.X9M
+---
+apiVersion: compute.cnrm.cloud.google.com/v1beta1
+kind: ComputeNetwork
+metadata:
+  name: computenetwork-${uniqueId}
+spec:
+  autoCreateSubnetworks: false
+---
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseODBNetwork
+metadata:
+  name: odbnetwork-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  networkRef:
+    name: computenetwork-${uniqueId}
+---
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseODBDNSZone
+metadata:
+  name: odbdnszone-${uniqueId}
+spec:
+  parentRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-${uniqueId}
+  domain: testdomain.com
+---
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseExascaleDBStorageVault
+metadata:
+  name: exascaledbstoragevault-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Test Exascale DB Storage Vault
+  properties:
+    exascaleDbStorageDetails:
+      totalSizeGBs: 300

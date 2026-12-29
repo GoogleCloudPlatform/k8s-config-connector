@@ -1,0 +1,13 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseCloudVMCluster
+metadata:
+  name: cloudvmcluster-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  exadataInfrastructureRef:
+    name: cloudexadatainfrastructure-${uniqueId}
+  properties:
+    licenseType: LICENSE_INCLUDED
+    cpuCoreCount: 2
