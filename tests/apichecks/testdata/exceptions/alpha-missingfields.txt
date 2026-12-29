@@ -7993,10 +7993,6 @@
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.privateKeyPassphraseSecret" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.technologyType" is not set in unstructured objects
 [missing_field] crd=oracledatabasegoldengateconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.properties.snowflakeConnectionProperties.username" is not set in unstructured objects
-[missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.cidrRange" is not set in unstructured objects
-[missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
-[missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.purpose" is not set in unstructured objects
 [missing_field] crd=osconfigpatchdeployments.osconfig.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=osconfigpatchdeployments.osconfig.cnrm.cloud.google.com version=v1alpha1: field ".spec.duration" is not set in unstructured objects
 [missing_field] crd=osconfigpatchdeployments.osconfig.cnrm.cloud.google.com version=v1alpha1: field ".spec.instanceFilter.all" is not set in unstructured objects

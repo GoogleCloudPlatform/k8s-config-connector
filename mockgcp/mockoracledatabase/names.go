@@ -174,3 +174,64 @@ func (s *MockService) parseGoldengateConnectionParent(parent string) (*goldengat
 		parent,
 	)
 }
+
+// odbSubnetName is a parsed odbSubnet name
+type odbSubnetName struct {
+	Project    *projects.ProjectData
+	Location   string
+	OdbNetwork string
+	OdbSubnet  string
+}
+
+func (n *odbSubnetName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/odbNetworks/" + n.OdbNetwork + "/odbSubnets/" + n.OdbSubnet
+}
+
+func (n *odbSubnetName) Parent() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/odbNetworks/" + n.OdbNetwork
+}
+
+// parseOdbSubnetName parses a string into an odbSubnetName.
+// The expected form is projects/<projectID>/locations/<location>/odbNetworks/<odbNetworkID>/odbSubnets/<id>
+func (s *MockService) parseOdbSubnetName(name string) (*odbSubnetName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "odbNetworks" && tokens[6] == "odbSubnets" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &odbSubnetName{
+			Project:    project,
+			Location:   tokens[3],
+			OdbNetwork: tokens[5],
+			OdbSubnet:  tokens[7],
+		}
+
+		return name, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
+}
+
+// parseOdbSubnetParent parses a parent string into an odbSubnetName.
+// The expected form is projects/<projectID>/locations/<location>/odbNetworks/<odbNetworkID>
+func (s *MockService) parseOdbSubnetParent(parent string) (*odbSubnetName, error) {
+	tokens := strings.Split(parent, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "odbNetworks" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &odbSubnetName{
+			Project:    project,
+			Location:   tokens[3],
+			OdbNetwork: tokens[5],
+		}
+
+		return name, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "parent %q is malformed", parent)
+}

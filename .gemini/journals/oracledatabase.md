@@ -181,4 +181,12 @@
 - **Judgement Queue**: Resolved all 7 entries for `OracleDatabaseDatabaseConnection` in `apis/oracledatabase/judgement_queue.yaml`.
 - **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `apichecks`, and builds pass cleanly.
 
+### [2026-12-29] Greenfield Controller & MockGCP for OracleDatabaseODBSubnet (Mock-Only)
+- **Context**: Greenfield mock-only direct controller, round-trip fuzzer, MockGCP implementation, and release for `OracleDatabaseODBSubnet` (under issue #20052).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer using `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Registered `OracleDatabaseODBSubnet` in `pkg/controller/resourceconfig/static_config.go` with `k8s.ReconcilerTypeDirect`.
+- **MockGCP Implementation**: Extended `mockgcp/mockoracledatabase` with `GetOdbSubnet`, `CreateOdbSubnet`, `UpdateOdbSubnet`, `DeleteOdbSubnet`, and `ListOdbSubnets` supporting LROs and label update masks. Added `odbSubnetName`, `parseOdbSubnetName`, and `parseOdbSubnetParent` in `mockgcp/mockoracledatabase/names.go`. Registered `OracleDatabaseODBSubnet` in `config/tests/samples/create/harness.go`.
+- **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseodbsubnet/` using parent dependency `OracleDatabaseODBNetwork`. Removed `OracleDatabaseODBSubnet` entries from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Zero real-GCP HTTP logs or audit probe logs were generated.
+- **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseODBSubnet` CRD, regenerated CRDs via `./dev/tasks/generate-crds`, verified parent field conventions (single hierarchy field `spec.parentRef`), and removed `OracleDatabaseODBSubnet` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
 
