@@ -28,6 +28,7 @@
 // resource: OracleDatabaseGoldengateConnection:GoldengateConnection
 // resource: OracleDatabaseODBSubnet:OdbSubnet
 // resource: OracleDatabaseDatabaseConnection:DatabaseConnection
+// resource: OracleDatabaseDBSystem:DbSystem
 // resource: OracleDatabaseGoldengateConnectionAssignment:GoldengateConnectionAssignment
 
 package v1alpha1
@@ -293,11 +294,280 @@ type DataCollectionOptionsCommon struct {
 	IsIncidentLogsEnabled *bool `json:"isIncidentLogsEnabled,omitempty"`
 }
 
+// +kcc:proto=google.cloud.oracledatabase.v1.DataCollectionOptionsDbSystem
+type DataCollectionOptionsDbSystem struct {
+	// Optional. Indicates whether to enable data collection for diagnostics.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DataCollectionOptionsDbSystem.is_diagnostics_events_enabled
+	IsDiagnosticsEventsEnabled *bool `json:"isDiagnosticsEventsEnabled,omitempty"`
+
+	// Optional. Indicates whether to enable incident logs and trace collection.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DataCollectionOptionsDbSystem.is_incident_logs_enabled
+	IsIncidentLogsEnabled *bool `json:"isIncidentLogsEnabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.Database
+type Database struct {
+	// Identifier. The name of the Database resource in the following format:
+	//  projects/{project}/locations/{region}/databases/{database}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.name
+	Name *string `json:"name,omitempty"`
+
+	// Optional. The database name. The name must begin with an alphabetic
+	//  character and can contain a maximum of eight alphanumeric characters.
+	//  Special characters are not permitted.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.db_name
+	DbName *string `json:"dbName,omitempty"`
+
+	// Optional. The DB_UNIQUE_NAME of the Oracle Database being backed up.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.db_unique_name
+	DbUniqueName *string `json:"dbUniqueName,omitempty"`
+
+	// Optional. Input only. The password for the default ADMIN user.
+	//  Note: Only one of `admin_password_secret_version` or `admin_password` can
+	//  be populated.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.admin_password
+	AdminPassword *string `json:"adminPassword,omitempty"`
+
+	// Optional. Input only. The resource name of a secret version in Secret
+	//  Manager which contains the database admin user's password. Format:
+	//  projects/{project}/secrets/{secret}/versions/{version}. Note: Only one of
+	//  `admin_password_secret_version` or `admin_password` can be populated.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.admin_password_secret_version
+	AdminPasswordSecretVersion *string `json:"adminPasswordSecretVersion,omitempty"`
+
+	// Optional. Input only. The TDE wallet password for the database.
+	//  Note: Only one of `tde_wallet_password_secret_version` or
+	//  `tde_wallet_password` can be populated.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.tde_wallet_password
+	TdeWalletPassword *string `json:"tdeWalletPassword,omitempty"`
+
+	// Optional. Input only. The resource name of a secret version in Secret
+	//  Manager which contains the TDE wallet password for the database. Format:
+	//  projects/{project}/secrets/{secret}/versions/{version}. Note: Only one of
+	//  `tde_wallet_password_secret_version` or `tde_wallet_password` can be
+	//  populated.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.tde_wallet_password_secret_version
+	TdeWalletPasswordSecretVersion *string `json:"tdeWalletPasswordSecretVersion,omitempty"`
+
+	// Optional. The character set for the database. The default is AL32UTF8.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.character_set
+	CharacterSet *string `json:"characterSet,omitempty"`
+
+	// Optional. The national character set for the database. The default is
+	//  AL16UTF16.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.ncharacter_set
+	NcharacterSet *string `json:"ncharacterSet,omitempty"`
+
+	// Optional. The properties of the Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.properties
+	Properties *DatabaseProperties `json:"properties,omitempty"`
+
+	// Optional. The database ID of the Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.database_id
+	DatabaseID *string `json:"databaseID,omitempty"`
+
+	// Optional. The name of the DbHome resource associated with the Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.db_home_name
+	DbHomeName *string `json:"dbHomeName,omitempty"`
+
+	// Optional. The ID of the pluggable database associated with the Database.
+	//  The ID must be unique within the project and location.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.pluggable_database_id
+	PluggableDatabaseID *string `json:"pluggableDatabaseID,omitempty"`
+
+	// Optional. The pluggable database associated with the Database. The name
+	//  must begin with an alphabetic character and can contain a maximum of thirty
+	//  alphanumeric characters.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.pluggable_database_name
+	PluggableDatabaseName *string `json:"pluggableDatabaseName,omitempty"`
+}
+
 /* unreachable type DatabaseConnectionStringProfile
 // +kcc:proto=google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile
 type DatabaseConnectionStringProfile struct {
 }
 */
+
+/* unreachable type DatabaseManagementConfig
+// +kcc:proto=google.cloud.oracledatabase.v1.DatabaseManagementConfig
+type DatabaseManagementConfig struct {
+}
+*/
+
+// +kcc:proto=google.cloud.oracledatabase.v1.DatabaseProperties
+type DatabaseProperties struct {
+
+	// Required. The Oracle Database version.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseProperties.db_version
+	// +required
+	DbVersion *string `json:"dbVersion,omitempty"`
+
+	// Optional. Backup options for the Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseProperties.db_backup_config
+	DbBackupConfig *DbBackupConfig `json:"dbBackupConfig,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.DbBackupConfig
+type DbBackupConfig struct {
+	// Optional. If set to true, enables automatic backups on the database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.auto_backup_enabled
+	AutoBackupEnabled *bool `json:"autoBackupEnabled,omitempty"`
+
+	// Optional. Details of the database backup destinations.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.backup_destination_details
+	BackupDestinationDetails []DbBackupConfig_BackupDestinationDetails `json:"backupDestinationDetails,omitempty"`
+
+	// Optional. The number of days an automatic backup is retained before being
+	//  automatically deleted. This value determines the earliest point in time to
+	//  which a database can be restored. Min: 1, Max: 60.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.retention_period_days
+	RetentionPeriodDays *int32 `json:"retentionPeriodDays,omitempty"`
+
+	// Optional. This defines when the backups will be deleted after Database
+	//  termination.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.backup_deletion_policy
+	BackupDeletionPolicy *string `json:"backupDeletionPolicy,omitempty"`
+
+	// Optional. The day of the week on which the full backup should be performed
+	//  on the database. If no value is provided, it will default to Sunday.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.auto_full_backup_day
+	AutoFullBackupDay *string `json:"autoFullBackupDay,omitempty"`
+
+	// Optional. The window in which the full backup should be performed on the
+	//  database. If no value is provided, the default is anytime.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.auto_full_backup_window
+	AutoFullBackupWindow *string `json:"autoFullBackupWindow,omitempty"`
+
+	// Optional. The window in which the incremental backup should be performed on
+	//  the database. If no value is provided, the default is anytime except the
+	//  auto full backup day.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.auto_incremental_backup_window
+	AutoIncrementalBackupWindow *string `json:"autoIncrementalBackupWindow,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.DbBackupConfig.BackupDestinationDetails
+type DbBackupConfig_BackupDestinationDetails struct {
+	// Optional. The type of the database backup destination.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbBackupConfig.BackupDestinationDetails.type
+	Type *string `json:"type,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.DbHome
+type DbHome struct {
+	// Optional. The display name for the Database Home. The name does not have to
+	//  be unique within your project.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbHome.display_name
+	DisplayName *string `json:"displayName,omitempty"`
+
+	// Required. A valid Oracle Database version. For a list of supported
+	//  versions, use the ListDbVersions operation.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbHome.db_version
+	// +required
+	DbVersion *string `json:"dbVersion,omitempty"`
+
+	// Required. The Database resource.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbHome.database
+	// +required
+	Database *Database `json:"database,omitempty"`
+
+	// Optional. Whether unified auditing is enabled for the Database Home.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbHome.is_unified_auditing_enabled
+	IsUnifiedAuditingEnabled *bool `json:"isUnifiedAuditingEnabled,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.DbSystemOptions
+type DbSystemOptions struct {
+	// Optional. The storage option used in DB system.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemOptions.storage_management
+	StorageManagement *string `json:"storageManagement,omitempty"`
+}
+
+// +kcc:proto=google.cloud.oracledatabase.v1.DbSystemProperties
+type DbSystemProperties struct {
+	// Required. Shape of DB System.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.shape
+	// +required
+	Shape *string `json:"shape,omitempty"`
+
+	// Required. The number of CPU cores to enable for the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.compute_count
+	// +required
+	ComputeCount *int32 `json:"computeCount,omitempty"`
+
+	// Required. The initial data storage size in GB.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.initial_data_storage_size_gb
+	// +required
+	InitialDataStorageSizeGB *int32 `json:"initialDataStorageSizeGB,omitempty"`
+
+	// Required. The database edition of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.database_edition
+	// +required
+	DatabaseEdition *string `json:"databaseEdition,omitempty"`
+
+	// Required. The license model of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.license_model
+	// +required
+	LicenseModel *string `json:"licenseModel,omitempty"`
+
+	// Required. SSH public keys to be stored with the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.ssh_public_keys
+	// +required
+	SSHPublicKeys []string `json:"sshPublicKeys,omitempty"`
+
+	// Optional. Prefix for DB System host names.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.hostname_prefix
+	HostnamePrefix *string `json:"hostnamePrefix,omitempty"`
+
+	// Optional. The private IP address of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.private_ip
+	PrivateIP *string `json:"privateIP,omitempty"`
+
+	// Optional. Data collection options for diagnostics.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.data_collection_options
+	DataCollectionOptions *DataCollectionOptionsDbSystem `json:"dataCollectionOptions,omitempty"`
+
+	// Optional. Time zone of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.time_zone
+	TimeZone *TimeZone `json:"timeZone,omitempty"`
+
+	// Optional. Details for creating a Database Home.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.db_home
+	DbHome *DbHome `json:"dbHome,omitempty"`
+
+	// Optional. The memory size in GB. This value can not be set and is
+	//  automatically calculated based on the number of ECPUs allocated to the
+	//  DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.memory_size_gb
+	MemorySizeGB *int32 `json:"memorySizeGB,omitempty"`
+
+	// Optional. The compute model of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.compute_model
+	ComputeModel *string `json:"computeModel,omitempty"`
+
+	// Optional. The data storage size in GB that is currently available to
+	//  DbSystems. The value is same as initial_data_storage_size_gb. This can be
+	//  modified from OCI console.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.data_storage_size_gb
+	DataStorageSizeGB *int32 `json:"dataStorageSizeGB,omitempty"`
+
+	// Optional. The reco/redo storage size in GB. The value for recovery storage
+	//  size is based on the available data storage size.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.reco_storage_size_gb
+	RecoStorageSizeGB *int32 `json:"recoStorageSizeGB,omitempty"`
+
+	// Optional. The host domain name of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.domain
+	Domain *string `json:"domain,omitempty"`
+
+	// Optional. The number of nodes to launch for a virtual machine DbSystem. By
+	//  default this will be set to 1.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.node_count
+	NodeCount *int32 `json:"nodeCount,omitempty"`
+
+	// Optional. The options for the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.db_system_options
+	DbSystemOptions *DbSystemOptions `json:"dbSystemOptions,omitempty"`
+}
 
 /* unreachable type DeploymentDiagnosticData
 // +kcc:proto=google.cloud.oracledatabase.v1.DeploymentDiagnosticData
@@ -1446,6 +1716,30 @@ type CloudVMClusterPropertiesObservedState struct {
 	StorageManagementType *string `json:"storageManagementType,omitempty"`
 }
 
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.Database
+type DatabaseObservedState struct {
+	// Output only. HTTPS link to OCI resources exposed to Customer via UI
+	//  Interface.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.oci_url
+	OciURL *string `json:"ociURL,omitempty"`
+
+	// Output only. The date and time that the Database was created.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.create_time
+	CreateTime *string `json:"createTime,omitempty"`
+
+	// Optional. The properties of the Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.properties
+	Properties *DatabasePropertiesObservedState `json:"properties,omitempty"`
+
+	// Output only. The GCP Oracle zone where the Database is created.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.gcp_oracle_zone
+	GcpOracleZone *string `json:"gcpOracleZone,omitempty"`
+
+	// Output only. The Status of Operations Insights for this Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.Database.ops_insights_status
+	OpsInsightsStatus *string `json:"opsInsightsStatus,omitempty"`
+}
+
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile
 type DatabaseConnectionStringProfileObservedState struct {
 	// Output only. The current consumer group being used by the connection.
@@ -1486,6 +1780,54 @@ type DatabaseConnectionStringProfileObservedState struct {
 	// Output only. The value of the connection string.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseConnectionStringProfile.value
 	Value *string `json:"value,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DatabaseManagementConfig
+type DatabaseManagementConfigObservedState struct {
+	// Output only. The status of the Database Management service.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseManagementConfig.management_state
+	ManagementState *string `json:"managementState,omitempty"`
+
+	// Output only. The Database Management type.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseManagementConfig.management_type
+	ManagementType *string `json:"managementType,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DatabaseProperties
+type DatabasePropertiesObservedState struct {
+	// Output only. State of the Database.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseProperties.state
+	State *string `json:"state,omitempty"`
+
+	// Output only. The Database Management config.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseProperties.database_management_config
+	DatabaseManagementConfig *DatabaseManagementConfigObservedState `json:"databaseManagementConfig,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DbHome
+type DbHomeObservedState struct {
+	// Required. The Database resource.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbHome.database
+	Database *DatabaseObservedState `json:"database,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DbSystemProperties
+type DbSystemPropertiesObservedState struct {
+	// Output only. The hostname of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.hostname
+	Hostname *string `json:"hostname,omitempty"`
+
+	// Output only. State of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.lifecycle_state
+	LifecycleState *string `json:"lifecycleState,omitempty"`
+
+	// Optional. Details for creating a Database Home.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.db_home
+	DbHome *DbHomeObservedState `json:"dbHome,omitempty"`
+
+	// Output only. OCID of the DbSystem.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.DbSystemProperties.ocid
+	Ocid *string `json:"ocid,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.DeploymentDiagnosticData
