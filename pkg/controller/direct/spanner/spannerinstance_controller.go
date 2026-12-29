@@ -171,8 +171,7 @@ func (a *SpannerInstanceAdapter) Create(ctx context.Context, createOp *directbas
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	external := a.id.String()
-	status.ExternalRef = &external
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -251,7 +250,12 @@ func (a *SpannerInstanceAdapter) Update(ctx context.Context, updateOp *directbas
 
 	if len(updateMask.Paths) == 0 && !editionDowngrade {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		status := SpannerInstanceStatus_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	structuredreporting.ReportDiff(ctx, report)
@@ -297,6 +301,7 @@ func (a *SpannerInstanceAdapter) Update(ctx context.Context, updateOp *directbas
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

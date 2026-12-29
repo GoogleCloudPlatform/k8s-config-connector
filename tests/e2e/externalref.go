@@ -76,8 +76,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"RedisClusterEndpoint":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"SpannerBackupSchedule":             true,
-	"SpannerInstance":                   true,
 	"VertexAIMetadataStore":             true,
 	"Workstation":                       true,
 	"WorkstationCluster":                true,
@@ -102,7 +100,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"ReCAPTCHAEnterpriseFirewallPolicy": true,
 	"SecurityCenterManagementEventThreatDetectionCustomModule": true,
 	"ServiceNetworkingPeeredDNSDomain":                         true,
-	"SpannerInstanceConfig":                                    true,
 	"StorageFolder":                                            true,
 	"TasksQueue":                                               true,
 	"VertexAIFeaturestore":                                     true,
