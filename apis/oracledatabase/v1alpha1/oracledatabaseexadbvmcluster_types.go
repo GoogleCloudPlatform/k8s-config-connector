@@ -210,6 +210,7 @@ type OracleDatabaseExadbVMClusterObservedState struct {
 
 // OracleDatabaseExadbVMCluster is the Schema for the OracleDatabaseExadbVMCluster API
 // +k8s:openapi-gen=true
+// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"
 type OracleDatabaseExadbVMCluster struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

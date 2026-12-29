@@ -1,0 +1,42 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseExadbVMCluster
+metadata:
+  name: exadbvmcluster-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Maximal Exadb VM Cluster
+  labels:
+    app: exadb
+    env: staging
+    updated: "true"
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet
+  backupOdbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-backup-subnet
+  properties:
+    clusterName: cluster1
+    gridImageID: 19.0.0.0.0
+    nodeCount: 4
+    enabledEcpuCountPerNode: 8
+    additionalEcpuCountPerNode: 2
+    vmFileSystemStorage:
+      sizeInGBsPerNode: 300
+    licenseModel: LICENSE_INCLUDED
+    exascaleDbStorageVaultRef:
+      name: exascaledbstoragevault-${uniqueId}
+    hostnamePrefix: exa
+    sshPublicKeys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG... user@example.com"
+    dataCollectionOptions:
+      isDiagnosticsEventsEnabled: true
+      isHealthMonitoringEnabled: true
+      isIncidentLogsEnabled: true
+    timeZone:
+      id: America/New_York
+      version: "2024a"
+    shapeAttribute: SMART_STORAGE
+    scanListenerPortTCP: 1521
