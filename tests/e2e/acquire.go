@@ -173,7 +173,6 @@ var acquireExceptions = map[string]string{
 	"MigrationCenterGroup":                  "direct controller does not populate status on Update without diffs",
 	"NetAppBackupPolicy":                    "direct controller does not populate status on Update without diffs",
 	"NetworkConnectivityGroup":              "status.observedState.routeTable uses project ID vs project number",
-	"NetworkManagementConnectivityTest":     "direct controller update fails with invalid update_mask path protocol",
 	"NetworkSecurityAuthzPolicy":            "direct controller does not populate status on Update without diffs",
 	"NetworkSecurityDNSThreatDetector":      "direct controller does not populate status on Update without diffs",
 	"NetworkSecurityFirewallEndpoint":       "direct controller does not populate status on Update without diffs",
