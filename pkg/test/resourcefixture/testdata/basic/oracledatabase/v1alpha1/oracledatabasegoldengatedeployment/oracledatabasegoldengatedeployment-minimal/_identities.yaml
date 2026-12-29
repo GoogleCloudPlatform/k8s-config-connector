@@ -1,0 +1,6 @@
+- caisURL: //oracledatabase.googleapis.com/projects/${projectId}/locations/us-east4/goldengateDeployments/goldengatedeployment-${uniqueId}
+  group: oracledatabase.cnrm.cloud.google.com
+  kind: OracleDatabaseGoldengateDeployment
+  name: goldengatedeployment-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

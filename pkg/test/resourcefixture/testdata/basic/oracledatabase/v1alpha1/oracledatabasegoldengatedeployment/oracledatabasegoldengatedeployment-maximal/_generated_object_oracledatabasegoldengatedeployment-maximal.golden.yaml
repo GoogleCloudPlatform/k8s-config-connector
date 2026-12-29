@@ -1,0 +1,69 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseGoldengateDeployment
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: goldengatedeployment-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Maximal GoldenGate Deployment
+  gcpOracleZone: us-east4-b-r1
+  labels:
+    env: staging
+    team: database-ops
+  location: us-east4
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet
+  projectRef:
+    external: ${projectId}
+  properties:
+    cpuCoreCount: 2
+    deploymentType: OGG
+    description: Maximal test deployment
+    environmentType: PRODUCTION
+    isAutoScalingEnabled: true
+    licenseModel: LICENSE_INCLUDED
+    maintenanceConfig:
+      bundleReleaseUpgradePeriodDays: 90
+      interimReleaseUpgradePeriodDays: 30
+      isInterimReleaseAutoUpgradeEnabled: true
+      majorReleaseUpgradePeriodDays: 180
+      securityPatchUpgradePeriodDays: 14
+    maintenanceWindow:
+      day: MONDAY
+      startHour: 4
+    oggData:
+      adminPasswordSecretVersionRef:
+        name: smsecretversion-${uniqueId}
+      adminUsername: oggadmin
+      deployment: deployment1
+      oggVersion: 21.3.0.0.0
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/goldengateDeployments/goldengatedeployment-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    entitlementID: entitlement-goldengatedeployment-${uniqueId}
+    ociURL: https://cloud.oracle.com/goldengate/deployments/ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}
+    properties:
+      deploymentURL: https://goldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com
+      fqdn: goldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com
+      healthy: true
+      lifecycleState: ACTIVE
+      ocid: ocid1.goldengatedeployment.oc1..goldengatedeployment-${uniqueId}
+      oggData:
+        certificate: mock-certificate
+        credentialStore: GOLDENGATE
+      updateTime: "1970-01-01T00:00:00Z"
