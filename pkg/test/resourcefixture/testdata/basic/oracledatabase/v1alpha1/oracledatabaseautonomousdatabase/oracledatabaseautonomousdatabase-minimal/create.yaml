@@ -1,0 +1,11 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseAutonomousDatabase
+metadata:
+  name: autonomousdatabase-minimal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  properties:
+    dbWorkload: OLTP
+    licenseType: LICENSE_INCLUDED
