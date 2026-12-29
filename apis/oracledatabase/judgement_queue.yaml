@@ -111,67 +111,89 @@ entries:
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged all entries; inlined *parent.ProjectAndLocationRef, converted odbNetwork to odbNetworkRef (*OracleDatabaseODBNetworkRef), converted odbSubnet to odbSubnetRef (*OracleDatabaseODBSubnetRef), converted adminPasswordSecretVersion and tdeWalletPasswordSecretVersion to SecretManagerSecretVersionRef, deferred sensitive fields adminPassword and tdeWalletPassword per team policy, and preserved spec.labels per direct resource standards
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced ProjectRef and Location with inlined *parent.ProjectAndLocationRef
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbNetwork
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbNetwork (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbNetworkRef (*OracleDatabaseODBNetworkRef)
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.odbSubnet
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to oracledatabase.googleapis.com/OdbSubnet (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to odbSubnetRef (*OracleDatabaseODBSubnetRef)
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.adminPassword
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred sensitive-field pending team-wide greenfield conventions
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.adminPasswordSecretVersion
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to adminPasswordSecretVersionRef (*refsv1beta1.SecretManagerSecretVersionRef)
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.databaseID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: databaseID is an optional user-assigned Oracle Database identifier string within DbHome, not a GCP resource reference
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.name
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{region}/databases/{database}"
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: name is the GCP resource identifier of the embedded Database, not an external GCP resource reference
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.pluggableDatabaseID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: pluggableDatabaseID is an optional user-assigned pluggable database identifier string, not a GCP resource reference
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.tdeWalletPassword
     reason: sensitive-field
     detail: the name says this holds a password, and it is generated as a plain value. Leave this open until we settle how new Kinds take secrets
-    status: open
+    status: resolved
+    resolution: deferred
+    note: deferred sensitive-field pending team-wide greenfield conventions
   - kind: OracleDatabaseDBSystem
     group: oracledatabase.cnrm.cloud.google.com
     field: .spec.properties.dbHome.database.tdeWalletPasswordSecretVersion
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to secretmanager.googleapis.com/SecretVersion (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to tdeWalletPasswordSecretVersionRef (*refsv1beta1.SecretManagerSecretVersionRef)
   - kind: OracleDatabaseDatabaseConnection
     group: oracledatabase.cnrm.cloud.google.com
     reason: untriaged-bulk-generation

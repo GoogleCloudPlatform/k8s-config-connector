@@ -77,20 +77,73 @@ spec:
                 description: Optional. The labels or tags associated with the DbSystem.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
-              odbNetwork:
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
+              odbNetworkRef:
                 description: 'Optional. Immutable. The name of the OdbNetwork associated
                   with the DbSystem. Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}
                   It is optional but if specified, this should match the parent ODBNetwork
                   of the OdbSubnet.'
-                type: string
-              odbSubnet:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBNetwork
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBNetwork resource.
+                    type: string
+                type: object
+              odbSubnetRef:
                 description: 'Required. Immutable. The name of the OdbSubnet associated
                   with the DbSystem for IP allocation. Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBSubnet
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}/odbSubnets/{{odbSubnetID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBSubnet resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBSubnet resource.
+                    type: string
+                type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -133,7 +186,8 @@ spec:
                     description: Optional. The compute model of the DbSystem.
                     type: string
                   dataCollectionOptions:
-                    description: Optional. Data collection options for diagnostics.
+                    description: Optional. Data collection options for diagnostics
+                      and incident logs
                     properties:
                       isDiagnosticsEventsEnabled:
                         description: Optional. Indicates whether to enable data collection
@@ -145,16 +199,14 @@ spec:
                         type: boolean
                     type: object
                   dataStorageSizeGB:
-                    description: Optional. The data storage size in GB that is currently
-                      available to DbSystems. The value is same as initial_data_storage_size_gb.
-                      This can be modified from OCI console.
+                    description: Optional. Data storage size in GB.
                     format: int32
                     type: integer
                   databaseEdition:
                     description: Required. The database edition of the DbSystem.
                     type: string
                   dbHome:
-                    description: Optional. Details for creating a Database Home.
+                    description: Required. Details of the Database Home of the DbSystem.
                     properties:
                       database:
                         description: Required. The Database resource.
@@ -164,13 +216,39 @@ spec:
                               default ADMIN user. Note: Only one of `admin_password_secret_version`
                               or `admin_password` can be populated.'
                             type: string
-                          adminPasswordSecretVersion:
+                          adminPasswordSecretVersionRef:
                             description: 'Optional. Input only. The resource name
                               of a secret version in Secret Manager which contains
                               the database admin user''s password. Format: projects/{project}/secrets/{secret}/versions/{version}.
                               Note: Only one of `admin_password_secret_version` or
                               `admin_password` can be populated.'
-                            type: string
+                            oneOf:
+                            - not:
+                                required:
+                                - external
+                              required:
+                              - name
+                            - not:
+                                anyOf:
+                                - required:
+                                  - name
+                                - required:
+                                  - namespace
+                              required:
+                              - external
+                            properties:
+                              external:
+                                description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                                type: string
+                              name:
+                                description: The `name` field of a `SecretManagerSecretVersion`
+                                  resource.
+                                type: string
+                              namespace:
+                                description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                                  resource.
+                                type: string
+                            type: object
                           characterSet:
                             description: Optional. The character set for the database.
                               The default is AL32UTF8.
@@ -202,14 +280,13 @@ spec:
                             type: string
                           pluggableDatabaseID:
                             description: Optional. The ID of the pluggable database
-                              associated with the Database. The ID must be unique
-                              within the project and location.
+                              associated with the Database.
                             type: string
                           pluggableDatabaseName:
                             description: Optional. The pluggable database associated
                               with the Database. The name must begin with an alphabetic
-                              character and can contain a maximum of thirty alphanumeric
-                              characters.
+                              character and can contain a maximum of 30 alphanumeric
+                              characters. Special characters are not permitted.
                             type: string
                           properties:
                             description: Optional. The properties of the Database.
@@ -273,13 +350,39 @@ spec:
                               for the database. Note: Only one of `tde_wallet_password_secret_version`
                               or `tde_wallet_password` can be populated.'
                             type: string
-                          tdeWalletPasswordSecretVersion:
+                          tdeWalletPasswordSecretVersionRef:
                             description: 'Optional. Input only. The resource name
                               of a secret version in Secret Manager which contains
                               the TDE wallet password for the database. Format: projects/{project}/secrets/{secret}/versions/{version}.
                               Note: Only one of `tde_wallet_password_secret_version`
                               or `tde_wallet_password` can be populated.'
-                            type: string
+                            oneOf:
+                            - not:
+                                required:
+                                - external
+                              required:
+                              - name
+                            - not:
+                                anyOf:
+                                - required:
+                                  - name
+                                - required:
+                                  - namespace
+                              required:
+                              - external
+                            properties:
+                              external:
+                                description: ' If provided must be in the format `projects/*/secrets/*/versions/*`.'
+                                type: string
+                              name:
+                                description: The `name` field of a `SecretManagerSecretVersion`
+                                  resource.
+                                type: string
+                              namespace:
+                                description: The `metadata.namespace` field of a `SecretManagerSecretVersion`
+                                  resource.
+                                type: string
+                            type: object
                         type: object
                       dbVersion:
                         description: Required. A valid Oracle Database version. For
@@ -298,17 +401,17 @@ spec:
                     - dbVersion
                     type: object
                   dbSystemOptions:
-                    description: Optional. The options for the DbSystem.
+                    description: Optional. The storage option used in DB system.
                     properties:
                       storageManagement:
                         description: Optional. The storage option used in DB system.
                         type: string
                     type: object
                   domain:
-                    description: Optional. The host domain name of the DbSystem.
+                    description: Optional. The domain of the DbSystem.
                     type: string
                   hostnamePrefix:
-                    description: Optional. Prefix for DB System host names.
+                    description: Optional. Immutable. Prefix for the Hostname.
                     type: string
                   initialDataStorageSizeGB:
                     description: Required. The initial data storage size in GB.
@@ -318,35 +421,30 @@ spec:
                     description: Required. The license model of the DbSystem.
                     type: string
                   memorySizeGB:
-                    description: Optional. The memory size in GB. This value can not
-                      be set and is automatically calculated based on the number of
-                      ECPUs allocated to the DbSystem.
+                    description: Optional. Memory allocated to the DB System in GB.
                     format: int32
                     type: integer
                   nodeCount:
-                    description: Optional. The number of nodes to launch for a virtual
-                      machine DbSystem. By default this will be set to 1.
+                    description: Optional. The number of nodes for the DbSystem.
                     format: int32
                     type: integer
                   privateIP:
-                    description: Optional. The private IP address of the DbSystem.
+                    description: Optional. Private IP to access the DbSystem.
                     type: string
                   recoStorageSizeGB:
-                    description: Optional. The reco/redo storage size in GB. The value
-                      for recovery storage size is based on the available data storage
-                      size.
+                    description: Optional. The redo log storage size in GB.
                     format: int32
                     type: integer
                   shape:
                     description: Required. Shape of DB System.
                     type: string
                   sshPublicKeys:
-                    description: Required. SSH public keys to be stored with the DbSystem.
+                    description: Required. SSH public keys to be stored with cluster.
                     items:
                       type: string
                     type: array
                   timeZone:
-                    description: Optional. Time zone of the DbSystem.
+                    description: Optional. The time zone of the DbSystem.
                     properties:
                       id:
                         description: IANA Time Zone Database time zone. For example
@@ -360,6 +458,7 @@ spec:
                 required:
                 - computeCount
                 - databaseEdition
+                - dbHome
                 - initialDataStorageSizeGB
                 - licenseModel
                 - shape
@@ -372,7 +471,7 @@ spec:
             required:
             - displayName
             - location
-            - odbSubnet
+            - odbSubnetRef
             - projectRef
             type: object
           status:

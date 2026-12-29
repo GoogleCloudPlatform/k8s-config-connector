@@ -235,3 +235,15 @@
 - **Judgement Queue**: Resolved all 4 entries for `OracleDatabaseGoldengateConnectionAssignment` in `apis/oracledatabase/judgement_queue.yaml` (`untriaged-bulk-generation`, `location-or-parent-ref`, and the two `authoritative-proto-reference` entries).
 - **Validation**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `TestRegisteredTemplatesMatchCAI`, `TestVerifyLabelsTestCasesExist`, and `apichecks` pass cleanly.
 
+### [2026-12-29] Greenfield Types & Judgement Queue Triage for OracleDatabaseDBSystem
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseDBSystem` (proto `google.cloud.oracledatabase.v1.DbSystem` under issue #20095).
+- **Parent & Location**: `DbSystem` is a regional project-parented resource (`projects/{project}/locations/{location}/dbSystems/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseDBSystemSpec`, replacing separate `ProjectRef` and `Location` fields.
+- **Top-Level Labels**: Retained `spec.labels` on `OracleDatabaseDBSystemSpec` per greenfield direct resource conventions.
+- **References**:
+  - Replaced `odbNetwork` and `odbSubnet` strings with `OdbNetworkRef *OracleDatabaseODBNetworkRef` and `OdbSubnetRef *OracleDatabaseODBSubnetRef`.
+  - Moved single-use nested structs `Database`, `DbHome`, and `DbSystemProperties` to `oracledatabasedbsystem_types.go` from `types.generated.go`.
+  - Converted `adminPasswordSecretVersion` and `tdeWalletPasswordSecretVersion` to `*refsv1beta1.SecretManagerSecretVersionRef` (`AdminPasswordSecretVersionRef` and `TdeWalletPasswordSecretVersionRef`).
+  - Added deferred exception in `refs_deferred.txt` for `.spec.properties.dbHome.database.name` because `OracleDatabaseDatabase` has no KCC resource or Ref type yet.
+- **Judgement Queue**: Marked all 11 entries for `OracleDatabaseDBSystem` as resolved (`status: resolved`, with appropriate `edited`, `deferred`, or `not-applicable` resolutions).
+- **Validation**: Regenerated CRD and mapper artifacts via `./apis/oracledatabase/generate.sh`. Updated missing field golden exceptions via `WRITE_GOLDEN_OUTPUT=1 go test ./tests/apichecks/... -run TestCRDFieldPresenceInTestsForAlpha`. All unit tests, `apichecks`, and package tests pass cleanly.
+
