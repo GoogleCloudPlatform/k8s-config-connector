@@ -934,3 +934,29 @@ func GoldengateOggDeployment_ToProto(mapCtx *direct.MapContext, in *krm.Goldenga
 	out.OggVersion = direct.ValueOf(in.OggVersion)
 	return out
 }
+
+func OracleDatabaseDatabaseConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDatabaseConnectionSpec) *pb.DatabaseConnection {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DatabaseConnection{}
+	if in.WalletSecretVersionRef != nil {
+		out.WalletSource = &pb.DatabaseConnection_WalletSecretVersion{
+			WalletSecretVersion: in.WalletSecretVersionRef.External,
+		}
+	}
+	if in.OdbNetworkRef != nil {
+		out.NetworkConfiguration = &pb.DatabaseConnection_OdbNetwork{
+			OdbNetwork: in.OdbNetworkRef.External,
+		}
+	}
+	// MISSING: Name
+	out.DisplayName = direct.ValueOf(in.DisplayName)
+	out.Username = direct.ValueOf(in.Username)
+	if in.PasswordSecretVersionRef != nil {
+		out.PasswordSecretVersion = in.PasswordSecretVersionRef.External
+	}
+	out.ConnectionString = direct.ValueOf(in.ConnectionString)
+	out.Labels = in.Labels
+	return out
+}

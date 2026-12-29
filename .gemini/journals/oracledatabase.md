@@ -163,3 +163,16 @@
 - **Labels**: Retained `labels map[string]string` on `OracleDatabaseCloudVMClusterSpec` per direct resource standards.
 - **Code Generation & Testing**: Regenerated mappers, deepcopy code, and CRDs via `./apis/oracledatabase/generate.sh`. Verified round-trip focused fuzzer (`FOCUS=OracleDatabaseCloudVMCluster go test ./pkg/fuzztesting/fuzztests`), unit tests, and `apichecks` pass cleanly after updating `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseDatabaseConnection
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseDatabaseConnection` (proto `google.cloud.oracledatabase.v1.DatabaseConnection` under issue #20038).
+- **Parent & Location**: `DatabaseConnection` is a regional project-parented resource (`projects/{project}/locations/{location}/databaseConnections/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseDatabaseConnectionSpec` to replace separate `ProjectRef` and `Location` fields.
+- **Top-Level Labels**: Preserved `labels map[string]string` in `OracleDatabaseDatabaseConnectionSpec` per greenfield direct resource conventions.
+- **References**:
+  - Replaced proto string field `odbNetwork` with `OdbNetworkRef *OracleDatabaseODBNetworkRef`.
+  - Replaced proto string fields `walletSecretVersion` and `passwordSecretVersion` with `WalletSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef` and `PasswordSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef`.
+- **Oneof Mapping**: `wallet_secret_version` and `odb_network` are part of protobuf oneofs (`wallet_source` and `network_configuration`). Added `OracleDatabaseDatabaseConnectionSpec_ToProto` in `pkg/controller/direct/oracledatabase/custom_mappers.go` to cleanly map the references into oneof wrappers.
+- **Documentation & Identity**: Verified identity URL format against proto pattern, resolved `identity-not-in-cai`, and removed unverified `resource-docs` link.
+- **Judgement Queue**: Resolved all 7 entries for `OracleDatabaseDatabaseConnection` in `apis/oracledatabase/judgement_queue.yaml`.
+- **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `apichecks`, and builds pass cleanly.
+
+

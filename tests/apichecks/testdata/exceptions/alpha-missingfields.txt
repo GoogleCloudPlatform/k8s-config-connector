@@ -7690,11 +7690,11 @@
 [missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
 [missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetwork" is not set in unstructured objects
-[missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.passwordSecretVersion" is not set in unstructured objects
+[missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.odbNetworkRef" is not set; neither 'external' nor 'name' are set
+[missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.passwordSecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.username" is not set in unstructured objects
-[missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.walletSecretVersion" is not set in unstructured objects
+[missing_field] crd=oracledatabasedatabaseconnections.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.walletSecretVersionRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.backupOdbSubnetRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.displayName" is not set in unstructured objects
 [missing_field] crd=oracledatabaseexadbvmclusters.oracledatabase.cnrm.cloud.google.com version=v1alpha1: field ".spec.labels" is not set in unstructured objects
