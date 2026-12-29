@@ -95,6 +95,11 @@ spec:
                     description: The namespace of a FirestoreDatabase resource.
                     type: string
                 type: object
+              resourceID:
+                description: Immutable. Optional. The service-generated name of the
+                  resource. Used for acquisition only. Leave unset to create a new
+                  resource.
+                type: string
               retention:
                 description: |-
                   At what relative time in the future, compared to its creation time,

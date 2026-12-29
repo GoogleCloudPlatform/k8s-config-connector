@@ -29,6 +29,9 @@ type FirestoreBackupScheduleSpec struct {
 	// +required
 	DatabaseRef v1beta1.FirestoreDatabaseRef `json:"databaseRef"`
 
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
+	ResourceID *string `json:"resourceID,omitempty"`
+
 	// At what relative time in the future, compared to its creation time,
 	//  the backup should be deleted, e.g. keep backups for 7 days.
 	//
