@@ -175,7 +175,13 @@ func (a *instanceConfigAdapter) Update(ctx context.Context, updateOp *directbase
 	}
 	if len(updateMask.Paths) == 0 {
 		log.V(2).Info("no field to update", "name", a.id)
-		return nil
+		status := &krm.SpannerInstanceConfigStatus{}
+		status.ObservedState = SpannerInstanceConfigObservedState_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	structuredreporting.ReportDiff(ctx, report)
@@ -201,6 +207,7 @@ func (a *instanceConfigAdapter) Update(ctx context.Context, updateOp *directbase
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
