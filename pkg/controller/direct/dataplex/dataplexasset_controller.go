@@ -190,13 +190,30 @@ func (a *AssetAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOp
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Asset", "name", a.id)
 
+	normalize := func(ctx context.Context, pb *dataplexpb.Asset) error {
+		if pb.ResourceSpec != nil {
+			if strings.Contains(pb.ResourceSpec.Name, "/buckets/") {
+				tokens := strings.Split(pb.ResourceSpec.Name, "/buckets/")
+				pb.ResourceSpec.Name = tokens[len(tokens)-1]
+			}
+			if strings.Contains(pb.ResourceSpec.Name, "/datasets/") {
+				tokens := strings.Split(pb.ResourceSpec.Name, "/datasets/")
+				pb.ResourceSpec.Name = tokens[len(tokens)-1]
+			}
+			if a.actual.ResourceSpec != nil && (a.desired.Spec.ResourceSpec == nil || a.desired.Spec.ResourceSpec.ReadAccessMode == nil) {
+				pb.ResourceSpec.ReadAccessMode = a.actual.ResourceSpec.ReadAccessMode
+			}
+		}
+		return nil
+	}
+
 	resource, report, updateMask, err := common.CompareGreenfieldSpec(
 		ctx,
 		&a.desired.Spec,
 		a.actual,
 		DataplexAssetSpec_FromProto,
 		DataplexAssetSpec_ToProto,
-		nil,
+		normalize,
 	)
 	if err != nil {
 		return err

@@ -238,10 +238,10 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-// aws.accessRole.Identity is a output-only field in CREATE, it is required in the UPDATE.
-func processAwsIdentityMerge(desired *pb.Connection, previouslyApplied *krm.BigQueryConnectionConnectionObservedState) *pb.Connection {
-	if previouslyApplied != nil && previouslyApplied.Aws != nil {
-		desired.GetAws().GetAccessRole().Identity = direct.ValueOf(previouslyApplied.Aws.AccessRole.Identity)
+// aws.accessRole.Identity is an output-only field in CREATE, it is preserved from actual during UPDATE.
+func processAwsIdentityMerge(desired *pb.Connection, actual *pb.Connection) *pb.Connection {
+	if desired.GetAws().GetAccessRole() != nil && actual.GetAws().GetAccessRole() != nil {
+		desired.GetAws().GetAccessRole().Identity = actual.GetAws().GetAccessRole().GetIdentity()
 	}
 	return desired
 }
@@ -256,7 +256,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	}
 	mapCtx := &direct.MapContext{}
 	connection := BigQueryConnectionConnectionSpec_ToProto(mapCtx, &a.desired.Spec)
-	connection = processAwsIdentityMerge(connection, a.desired.Status.ObservedState)
+	connection = processAwsIdentityMerge(connection, a.actual)
 
 	connection.Name = a.actual.Name
 	if mapCtx.Err() != nil {

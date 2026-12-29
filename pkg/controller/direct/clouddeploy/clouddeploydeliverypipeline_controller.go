@@ -172,6 +172,7 @@ func (a *DeliveryPipelineAdapter) Update(ctx context.Context, updateOp *directba
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	desiredPb.Name = a.id.String()
 
 	paths := make(sets.Set[string])
 	var err error
@@ -191,7 +192,6 @@ func (a *DeliveryPipelineAdapter) Update(ctx context.Context, updateOp *directba
 			Paths: sets.List(paths),
 		}
 
-		desiredPb.Name = a.id.String()
 		req := &clouddeploypb.UpdateDeliveryPipelineRequest{
 			UpdateMask:       updateMask,
 			DeliveryPipeline: desiredPb,

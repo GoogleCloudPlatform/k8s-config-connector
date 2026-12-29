@@ -106,15 +106,15 @@ func (s *tableAdminServer) UpdateAuthorizedView(ctx context.Context, req *pb.Upd
 	// TODO: Some sort of helper for fieldmask?
 	for _, path := range paths {
 		switch path {
-		case "subset_view":
+		case "subset_view", "subsetView":
 			updated.AuthorizedView = &pb.AuthorizedView_SubsetView_{
 				SubsetView: &pb.AuthorizedView_SubsetView{
 					RowPrefixes:   req.GetAuthorizedView().GetSubsetView().GetRowPrefixes(),
 					FamilySubsets: req.GetAuthorizedView().GetSubsetView().GetFamilySubsets(),
 				},
 			}
-		case "deletion_protection":
-			updated.DeletionProtection = false
+		case "deletion_protection", "deletionProtection":
+			updated.DeletionProtection = req.GetAuthorizedView().GetDeletionProtection()
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "update_mask path %q not valid", path)
 		}

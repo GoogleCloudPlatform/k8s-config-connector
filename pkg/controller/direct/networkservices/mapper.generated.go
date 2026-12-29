@@ -521,21 +521,26 @@ func HttprouteFaultInjectionPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in
 	out.Abort = HttprouteAbort_v1beta1_ToProto(mapCtx, in.Abort)
 	return out
 }
-func HttprouteHeaders_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_HeaderMatch) *krmnetworkservicesv1beta1.HttprouteHeaders {
-	if in == nil {
-		return nil
+
+/*
+found existing non-generated mapping function "HttprouteHeaders_v1beta1_FromProto", skipping
+
+	func HttprouteHeaders_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_HeaderMatch) *krmnetworkservicesv1beta1.HttprouteHeaders {
+		if in == nil {
+			return nil
+		}
+		out := &krmnetworkservicesv1beta1.HttprouteHeaders{}
+		out.ExactMatch = direct.LazyPtr(in.GetExactMatch())
+		out.RegexMatch = direct.LazyPtr(in.GetRegexMatch())
+		out.PrefixMatch = direct.LazyPtr(in.GetPrefixMatch())
+		out.PresentMatch = direct.LazyPtr(in.GetPresentMatch())
+		out.SuffixMatch = direct.LazyPtr(in.GetSuffixMatch())
+		out.RangeMatch = HttprouteRangeMatch_v1beta1_FromProto(mapCtx, in.GetRangeMatch())
+		out.Header = direct.LazyPtr(in.GetHeader())
+		out.InvertMatch = direct.LazyPtr(in.GetInvertMatch())
+		return out
 	}
-	out := &krmnetworkservicesv1beta1.HttprouteHeaders{}
-	out.ExactMatch = direct.LazyPtr(in.GetExactMatch())
-	out.RegexMatch = direct.LazyPtr(in.GetRegexMatch())
-	out.PrefixMatch = direct.LazyPtr(in.GetPrefixMatch())
-	out.PresentMatch = direct.LazyPtr(in.GetPresentMatch())
-	out.SuffixMatch = direct.LazyPtr(in.GetSuffixMatch())
-	out.RangeMatch = HttprouteRangeMatch_v1beta1_FromProto(mapCtx, in.GetRangeMatch())
-	out.Header = direct.LazyPtr(in.GetHeader())
-	out.InvertMatch = direct.LazyPtr(in.GetInvertMatch())
-	return out
-}
+*/
 func HttprouteHeaders_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.HttprouteHeaders) *pb.HttpRoute_HeaderMatch {
 	if in == nil {
 		return nil
@@ -593,19 +598,24 @@ func HttprouteHeaders_SuffixMatch_ToProto(mapCtx *direct.MapContext, in *string)
 	}
 	return &pb.HttpRoute_HeaderMatch_SuffixMatch{SuffixMatch: *in}
 }
-func HttprouteMatches_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_RouteMatch) *krmnetworkservicesv1beta1.HttprouteMatches {
-	if in == nil {
-		return nil
+
+/*
+found existing non-generated mapping function "HttprouteMatches_v1beta1_FromProto", skipping
+
+	func HttprouteMatches_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_RouteMatch) *krmnetworkservicesv1beta1.HttprouteMatches {
+		if in == nil {
+			return nil
+		}
+		out := &krmnetworkservicesv1beta1.HttprouteMatches{}
+		out.FullPathMatch = direct.LazyPtr(in.GetFullPathMatch())
+		out.PrefixMatch = direct.LazyPtr(in.GetPrefixMatch())
+		out.RegexMatch = direct.LazyPtr(in.GetRegexMatch())
+		out.IgnoreCase = direct.LazyPtr(in.GetIgnoreCase())
+		out.Headers = direct.Slice_FromProto(mapCtx, in.Headers, HttprouteHeaders_v1beta1_FromProto)
+		out.QueryParameters = direct.Slice_FromProto(mapCtx, in.QueryParameters, HttprouteQueryParameters_v1beta1_FromProto)
+		return out
 	}
-	out := &krmnetworkservicesv1beta1.HttprouteMatches{}
-	out.FullPathMatch = direct.LazyPtr(in.GetFullPathMatch())
-	out.PrefixMatch = direct.LazyPtr(in.GetPrefixMatch())
-	out.RegexMatch = direct.LazyPtr(in.GetRegexMatch())
-	out.IgnoreCase = direct.LazyPtr(in.GetIgnoreCase())
-	out.Headers = direct.Slice_FromProto(mapCtx, in.Headers, HttprouteHeaders_v1beta1_FromProto)
-	out.QueryParameters = direct.Slice_FromProto(mapCtx, in.QueryParameters, HttprouteQueryParameters_v1beta1_FromProto)
-	return out
-}
+*/
 func HttprouteMatches_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.HttprouteMatches) *pb.HttpRoute_RouteMatch {
 	if in == nil {
 		return nil
@@ -643,17 +653,22 @@ func HttprouteMatches_RegexMatch_ToProto(mapCtx *direct.MapContext, in *string) 
 	}
 	return &pb.HttpRoute_RouteMatch_RegexMatch{RegexMatch: *in}
 }
-func HttprouteQueryParameters_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_QueryParameterMatch) *krmnetworkservicesv1beta1.HttprouteQueryParameters {
-	if in == nil {
-		return nil
+
+/*
+found existing non-generated mapping function "HttprouteQueryParameters_v1beta1_FromProto", skipping
+
+	func HttprouteQueryParameters_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_QueryParameterMatch) *krmnetworkservicesv1beta1.HttprouteQueryParameters {
+		if in == nil {
+			return nil
+		}
+		out := &krmnetworkservicesv1beta1.HttprouteQueryParameters{}
+		out.ExactMatch = direct.LazyPtr(in.GetExactMatch())
+		out.RegexMatch = direct.LazyPtr(in.GetRegexMatch())
+		out.PresentMatch = direct.LazyPtr(in.GetPresentMatch())
+		out.QueryParameter = direct.LazyPtr(in.GetQueryParameter())
+		return out
 	}
-	out := &krmnetworkservicesv1beta1.HttprouteQueryParameters{}
-	out.ExactMatch = direct.LazyPtr(in.GetExactMatch())
-	out.RegexMatch = direct.LazyPtr(in.GetRegexMatch())
-	out.PresentMatch = direct.LazyPtr(in.GetPresentMatch())
-	out.QueryParameter = direct.LazyPtr(in.GetQueryParameter())
-	return out
-}
+*/
 func HttprouteQueryParameters_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.HttprouteQueryParameters) *pb.HttpRoute_QueryParameterMatch {
 	if in == nil {
 		return nil

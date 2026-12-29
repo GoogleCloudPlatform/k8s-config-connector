@@ -309,12 +309,12 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		resource.DisplayName = desired.DisplayName
 		updateMask.Paths = append(updateMask.Paths, "display_name")
 	}
-	if desired.EmailPreferences != nil && !reflect.DeepEqual(desired.EmailPreferences, actual.EmailPreferences) {
+	if desired.EmailPreferences != nil && !proto.Equal(desired.EmailPreferences, actual.EmailPreferences) {
 		report.AddField("email_preferences", actual.EmailPreferences, desired.EmailPreferences)
 		resource.EmailPreferences = desired.EmailPreferences
 		updateMask.Paths = append(updateMask.Paths, "email_preferences")
 	}
-	if desired.EncryptionConfiguration != nil && !reflect.DeepEqual(desired.EncryptionConfiguration, actual.EncryptionConfiguration) {
+	if desired.EncryptionConfiguration != nil && !proto.Equal(desired.EncryptionConfiguration, actual.EncryptionConfiguration) {
 		report.AddField("encryption_configuration", actual.EncryptionConfiguration, desired.EncryptionConfiguration)
 		resource.EncryptionConfiguration = desired.EncryptionConfiguration
 		updateMask.Paths = append(updateMask.Paths, "encryption_configuration")
@@ -324,7 +324,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		resource.NotificationPubsubTopic = desired.NotificationPubsubTopic
 		updateMask.Paths = append(updateMask.Paths, "notification_pubsub_topic")
 	}
-	if desired.Params != nil && !reflect.DeepEqual(desired.Params, actual.Params) {
+	if desired.Params != nil && !proto.Equal(desired.Params, actual.Params) {
 		// TODO: sensitive fields maybe masked by the service, leading to constant diff.
 		report.AddField("params", actual.Params, desired.Params)
 		resource.Params = desired.Params
@@ -335,7 +335,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		resource.Schedule = desired.Schedule
 		updateMask.Paths = append(updateMask.Paths, "schedule")
 	}
-	if desired.ScheduleOptions != nil && !reflect.DeepEqual(desired.ScheduleOptions, actual.ScheduleOptions) {
+	if desired.ScheduleOptions != nil && !proto.Equal(desired.ScheduleOptions, actual.ScheduleOptions) {
 		report.AddField("schedule_options", actual.ScheduleOptions, desired.ScheduleOptions)
 		resource.ScheduleOptions = desired.ScheduleOptions
 		updateMask.Paths = append(updateMask.Paths, "schedule_options")

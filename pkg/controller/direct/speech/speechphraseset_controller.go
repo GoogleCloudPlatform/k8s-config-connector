@@ -27,6 +27,7 @@ import (
 
 	gcp "cloud.google.com/go/speech/apiv2"
 	pb "cloud.google.com/go/speech/apiv2/speechpb"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -171,7 +172,7 @@ func (a *phraseSetAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 
 	paths := []string{}
-	if !reflect.DeepEqual(resource.Phrases, a.actual.Phrases) {
+	if !proto.Equal(&pb.PhraseSet{Phrases: resource.Phrases}, &pb.PhraseSet{Phrases: a.actual.Phrases}) {
 		report.AddField("phrases", a.actual.Phrases, resource.Phrases)
 		paths = append(paths, "phrases")
 	}

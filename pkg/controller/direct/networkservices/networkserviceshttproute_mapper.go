@@ -442,3 +442,63 @@ func HttprouteRetryPolicy_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Ht
 func HttprouteRetryPolicy_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmnetworkservicesv1beta1.HttprouteRetryPolicy) *pb.HttpRoute_RetryPolicy {
 	return HttprouteRetryPolicy_ToProto(mapCtx, in)
 }
+
+func HttprouteHeaders_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_HeaderMatch) *krmnetworkservicesv1beta1.HttprouteHeaders {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.HttprouteHeaders{}
+	switch m := in.GetMatchType().(type) {
+	case *pb.HttpRoute_HeaderMatch_ExactMatch:
+		out.ExactMatch = direct.LazyPtr(m.ExactMatch)
+	case *pb.HttpRoute_HeaderMatch_RegexMatch:
+		out.RegexMatch = direct.LazyPtr(m.RegexMatch)
+	case *pb.HttpRoute_HeaderMatch_PrefixMatch:
+		out.PrefixMatch = direct.LazyPtr(m.PrefixMatch)
+	case *pb.HttpRoute_HeaderMatch_PresentMatch:
+		out.PresentMatch = direct.LazyPtr(m.PresentMatch)
+	case *pb.HttpRoute_HeaderMatch_SuffixMatch:
+		out.SuffixMatch = direct.LazyPtr(m.SuffixMatch)
+	case *pb.HttpRoute_HeaderMatch_RangeMatch:
+		out.RangeMatch = HttprouteRangeMatch_v1beta1_FromProto(mapCtx, m.RangeMatch)
+	}
+	out.Header = direct.LazyPtr(in.GetHeader())
+	out.InvertMatch = direct.LazyPtr(in.GetInvertMatch())
+	return out
+}
+
+func HttprouteMatches_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_RouteMatch) *krmnetworkservicesv1beta1.HttprouteMatches {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.HttprouteMatches{}
+	switch m := in.GetPathMatch().(type) {
+	case *pb.HttpRoute_RouteMatch_FullPathMatch:
+		out.FullPathMatch = direct.LazyPtr(m.FullPathMatch)
+	case *pb.HttpRoute_RouteMatch_PrefixMatch:
+		out.PrefixMatch = direct.LazyPtr(m.PrefixMatch)
+	case *pb.HttpRoute_RouteMatch_RegexMatch:
+		out.RegexMatch = direct.LazyPtr(m.RegexMatch)
+	}
+	out.IgnoreCase = direct.LazyPtr(in.GetIgnoreCase())
+	out.Headers = direct.Slice_FromProto(mapCtx, in.Headers, HttprouteHeaders_v1beta1_FromProto)
+	out.QueryParameters = direct.Slice_FromProto(mapCtx, in.QueryParameters, HttprouteQueryParameters_v1beta1_FromProto)
+	return out
+}
+
+func HttprouteQueryParameters_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_QueryParameterMatch) *krmnetworkservicesv1beta1.HttprouteQueryParameters {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkservicesv1beta1.HttprouteQueryParameters{}
+	switch m := in.GetMatchType().(type) {
+	case *pb.HttpRoute_QueryParameterMatch_ExactMatch:
+		out.ExactMatch = direct.LazyPtr(m.ExactMatch)
+	case *pb.HttpRoute_QueryParameterMatch_RegexMatch:
+		out.RegexMatch = direct.LazyPtr(m.RegexMatch)
+	case *pb.HttpRoute_QueryParameterMatch_PresentMatch:
+		out.PresentMatch = direct.LazyPtr(m.PresentMatch)
+	}
+	out.QueryParameter = direct.LazyPtr(in.GetQueryParameter())
+	return out
+}

@@ -116,9 +116,11 @@ func (s *featurestoreService) UpdateFeaturestore(ctx context.Context, req *pb.Up
 			obj.Etag = req.GetFeaturestore().GetEtag()
 		case "labels":
 			obj.Labels = req.GetFeaturestore().GetLabels()
-		case "onlineServingConfig.fixedNodeCount":
+		case "onlineServingConfig.fixedNodeCount", "online_serving_config.fixed_node_count":
 			obj.OnlineServingConfig.FixedNodeCount = req.GetFeaturestore().GetOnlineServingConfig().GetFixedNodeCount()
-		case "onlineStorageTtlDays":
+		case "onlineServingConfig", "online_serving_config":
+			obj.OnlineServingConfig = req.GetFeaturestore().GetOnlineServingConfig()
+		case "onlineStorageTtlDays", "online_storage_ttl_days":
 			obj.OnlineStorageTtlDays = req.GetFeaturestore().GetOnlineStorageTtlDays()
 		default:
 			return nil, status.Errorf(codes.InvalidArgument, "field %q is not yet handled in mock", path)

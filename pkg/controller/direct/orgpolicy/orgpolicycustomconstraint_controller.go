@@ -24,11 +24,13 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 
 	gcp "cloud.google.com/go/orgpolicy/apiv2"
 
 	orgpolicypb "cloud.google.com/go/orgpolicy/apiv2/orgpolicypb"
 	"google.golang.org/api/option"
+	"google.golang.org/protobuf/proto"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -166,6 +168,25 @@ func (a *CustomConstraintAdapter) Update(ctx context.Context, updateOp *directba
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+
+	actualCopy := proto.Clone(a.actual).(*orgpolicypb.CustomConstraint)
+	actualCopy.UpdateTime = nil
+	actualCopy.Name = desiredPb.Name
+
+	if proto.Equal(desiredPb, actualCopy) {
+		log.V(2).Info("no field needs update", "name", a.id)
+		status := &krmv1beta1.OrgPolicyCustomConstraintStatus{}
+		status.ObservedState = OrgPolicyCustomConstraintObservedState_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
+	}
+
+	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+	report.AddField("custom_constraint", a.actual, desiredPb)
+	structuredreporting.ReportDiff(ctx, report)
 
 	req := &orgpolicypb.UpdateCustomConstraintRequest{
 		CustomConstraint: desiredPb,

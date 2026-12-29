@@ -119,13 +119,19 @@ var acquireExceptions = map[string]string{
 	"AlloyDBUser":                        "POST users endpoint used for user update/creation in Terraform controller",
 	"BillingBudgetsBudget":               "POST budgets endpoint used on acquire in DCL controller",
 	"ComputeFirewallPolicy":              "server-generated ID; Terraform controller cannot acquire without status.selfLink",
+	"ComputeImage":                       "direct controller computes diff on sourceDisk and storageLocations during acquire (#16243)",
+	"ComputeInstance":                    "direct controller computes diff on metadata and scheduling during acquire (#17309)",
 	"ComputeOrganizationSecurityPolicy":  "server-generated ID; Terraform controller cannot acquire without status.policyId",
+	"DataflowFlexTemplateJob":            "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataflowJob":                        "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataprocJob":                        "cannot be acquired without status.jobId; controller fails with 409 already exists",
 	"DialogflowKnowledgeBase":            "server-generated ID cannot be acquired with fixture spec.resourceID",
 	"DiscoveryEngineDataStoreTargetSite": "server-generated ID cannot be specified for acquisition",
 	"FirestoreBackupSchedule":            "server-generated ID cannot be specified; CRD lacks spec.resourceID",
 	"IAMServiceAccountKey":               "cannot be acquired; private key only returned on creation and import is not supported",
+	"NotebookInstance":                   "direct controller computes diff on metadata during acquire",
+	"OSLoginSSHPublicKey":                "server-generated fingerprint in ID; cannot be acquired without status.externalRef (#18831)",
+	"ServiceIdentity":                    "GCP Service Usage API only provides generateServiceIdentity mutation endpoint and no GET/read endpoint (#18988)",
 }
 
 // acquireFixtureOverrides maps a resource kind to a specific fixture name or TestKey,
@@ -491,20 +497,28 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 			acquired.GetNamespace(), acquired.GetName(), acquired.GroupVersionKind(), observedGen, generation)
 	}
 
-	// 5b. No Create request while acquiring; report-only for non-read-only requests
+	// 5b. No write requests while acquiring for direct controllers; report-only for TF/DCL
 	if h.Events != nil {
 		acquireEvents := h.Events.GetHTTPEvents()[eventsBeforeAcquire:]
-		for _, event := range acquireEvents {
-			if isCreateRequest(event) {
-				t.Errorf("FAIL: unexpected Create request to GCP while acquiring %s/%s: %s %s",
-					acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
+		isDirect := !options.FallbackToOldController && (options.ForceDirectController || isDirectReconciler(acquired, h.GetClient()))
+		if isDirect {
+			for _, event := range acquireEvents {
+				if !isReadOnlyRequest(event) {
+					if isCreateRequest(event) {
+						t.Errorf("FAIL: unexpected Create request to GCP while acquiring %s/%s: controller created a duplicate resource and left the original behind: %s %s",
+							acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
+					} else {
+						t.Errorf("FAIL: unexpected write request to GCP while acquiring %s/%s: %s %s",
+							acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
+					}
+				}
 			}
-		}
-
-		for _, event := range acquireEvents {
-			if !isReadOnlyRequest(event) {
-				t.Logf("[REPORT ONLY] non-read-only request during acquire of %s/%s: %s %s",
-					acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
+		} else {
+			for _, event := range acquireEvents {
+				if !isReadOnlyRequest(event) {
+					t.Logf("[REPORT ONLY] non-read-only request during acquire of %s/%s: %s %s",
+						acquired.GetNamespace(), acquired.GetName(), event.Request.Method, event.Request.URL)
+				}
 			}
 		}
 	}

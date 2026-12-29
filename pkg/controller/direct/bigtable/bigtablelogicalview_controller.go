@@ -17,7 +17,6 @@ package bigtable
 import (
 	"context"
 	"fmt"
-	"reflect"
 	"strings"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/bigtable/v1alpha1"
@@ -136,7 +135,7 @@ func (a *LogicalViewAdapter) Find(ctx context.Context) (bool, error) {
 	}
 
 	deletionProtection := false
-	if logicalViewInfo.DeletionProtection != 0 {
+	if logicalViewInfo.DeletionProtection == gcp.Protected {
 		deletionProtection = true
 	}
 
@@ -216,7 +215,7 @@ func (a *LogicalViewAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		updateMask.Paths = append(updateMask.Paths, "query")
 	}
 	// Deletion protection can either be unset (which is in itself a possible resource state), false, or true.
-	if !reflect.DeepEqual(spec.DeletionProtection, a.actual.DeletionProtection) {
+	if spec.DeletionProtection != nil && (*spec.DeletionProtection != a.actual.DeletionProtection) {
 		report.AddField("deletion_protection", a.actual.DeletionProtection, spec.DeletionProtection)
 		updateMask.Paths = append(updateMask.Paths, "deletion_protection")
 	}

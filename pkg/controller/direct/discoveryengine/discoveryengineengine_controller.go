@@ -265,6 +265,13 @@ func compareEngine(ctx context.Context, actual, desired *pb.Engine) (*structured
 	populateDefaults(maskedActual)
 	populateDefaults(clonedDesired)
 
+	if clonedDesired.GetSearchEngineConfig() == nil && maskedActual.GetSearchEngineConfig() != nil {
+		clonedDesired.EngineConfig = maskedActual.EngineConfig
+	}
+	if clonedDesired.GetChatEngineConfig() == nil && maskedActual.GetChatEngineConfig() != nil {
+		clonedDesired.EngineConfig = maskedActual.EngineConfig
+	}
+
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err

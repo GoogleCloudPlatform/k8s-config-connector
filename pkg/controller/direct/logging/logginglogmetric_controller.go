@@ -369,10 +369,11 @@ func compareLogMetric(ctx context.Context, actual, desired *api.LogMetric, u *un
 		}
 	}
 
-	if updateTimeMatches {
+	isAcquire := u != nil && getObservedGeneration(u) == 0
+	if updateTimeMatches || isAcquire {
 		if maskedActual.MetricDescriptor != nil && clonedDesired.MetricDescriptor != nil {
-			// If the updateTime matches and the object is ready, the GCP side matches KRM status.
-			// We can safely assume the unreadable fields (LaunchStage and Metadata) match, so we align them to avoid false diffs.
+			// If the updateTime matches or during acquisition from an empty status,
+			// we assume unreadable fields (LaunchStage and Metadata) match to avoid false diffs.
 			maskedActual.MetricDescriptor.LaunchStage = clonedDesired.MetricDescriptor.LaunchStage
 			maskedActual.MetricDescriptor.Metadata = clonedDesired.MetricDescriptor.Metadata
 		}

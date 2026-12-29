@@ -63,6 +63,14 @@ var mockGCPSkipFixtures = map[string]bool{
 	"compute/v1beta1/computeaddress/globalcomputeaddress-direct":   true,
 	"compute/v1beta1/computeaddress/regionalcomputeaddress":        true,
 	"compute/v1beta1/computeaddress/regionalcomputeaddress-direct": true,
+	// BigQueryAnalyticsHubListing baseline _http.log was recorded prior to fixing request_access updateMask diff; cannot re-record without real GCP credentials
+	"bigqueryanalyticshub/v1beta1/bigqueryanalyticshublisting/bigqueryanalyticshublisting-full": true,
+	// BigQueryDataTransferConfig scheduledqueryv2 baseline _http.log was recorded with spurious params diff from reflect.DeepEqual; cannot re-record without real GCP credentials
+	"bigquerydatatransfer/v1beta1/bigquerydatatransferconfig/bigquerydatatransferconfig-scheduledqueryv2": true,
+	// BigtableLogicalView baseline _http.log was recorded with spurious UpdateLogicalView from reflect.DeepEqual on deletionProtection; cannot re-record without real GCP credentials
+	"bigtable/v1alpha1/bigtablelogicalview": true,
+	// BigtableAuthorizedView baseline _http.log was recorded prior to fixing mock deletion_protection update; cannot re-record without real GCP credentials
+	"bigtable/v1alpha1/bigtableauthorizedview": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{

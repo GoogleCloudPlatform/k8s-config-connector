@@ -30,11 +30,9 @@ import (
 	gcp "cloud.google.com/go/cloudtasks/apiv2"
 	cloudtaskspb "cloud.google.com/go/cloudtasks/apiv2/cloudtaskspb"
 	"google.golang.org/api/option"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 )
 
@@ -164,41 +162,36 @@ func (a *QueueAdapter) Create(ctx context.Context, createOp *directbase.CreateOp
 func (a *QueueAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating Queue", "name", a.id.String())
-	mapCtx := &direct.MapContext{}
 
-	desiredPb := TasksQueueSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-
-	var err error
-	paths := make(sets.Set[string])
-	paths, err = common.CompareProtoMessage(desiredPb, a.actual, common.BasicDiff)
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desired.DeepCopy().Spec,
+		a.actual,
+		TasksQueueSpec_FromProto,
+		TasksQueueSpec_ToProto,
+		nil,
+		common.WithFineGrained(),
+	)
 	if err != nil {
 		return err
 	}
 
-	// remove output only fields
-	paths = paths.Delete("name")
-	paths = paths.Delete("state")
-
-	if len(paths) == 0 {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id.String())
 		return nil
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
+	diffRes.Diff.Object = updateOp.GetUnstructured()
+	structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: sets.List(paths),
+	mapCtx := &direct.MapContext{}
+	desiredPb := TasksQueueSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
 	}
 	desiredPb.Name = a.id.String()
 	req := &cloudtaskspb.UpdateQueueRequest{
-		UpdateMask: updateMask,
+		UpdateMask: diffRes.FieldMask,
 		Queue:      desiredPb,
 	}
 	// return fmt.Errorf("update queue request %+v", req)

@@ -198,9 +198,9 @@ func (a *CachedContentAdapter) Update(ctx context.Context, updateOp *directbase.
 	normalize := func(ctx context.Context, pb *aiplatformpb.CachedContent) error {
 		if u != nil && a.desired.Spec.TTL != nil && a.actual.GetExpireTime() != nil {
 			obsGen, found, _ := unstructured.NestedInt64(u.Object, "status", "observedGeneration")
-			if found && obsGen == u.GetGeneration() {
-				// The spec has not changed since the last reconciliation.
-				// Preserve actual expiration time to avoid re-triggering updates for input-only ttl.
+			if !found || obsGen == u.GetGeneration() {
+				// The spec has not changed since the last reconciliation, or the resource is being acquired
+				// with an empty status. Preserve actual expiration time to avoid re-triggering updates for input-only ttl.
 				pb.Expiration = a.actual.GetExpiration()
 			}
 		}
