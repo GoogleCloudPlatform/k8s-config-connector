@@ -63,10 +63,35 @@ spec:
             description: OracleDatabaseCloudVMClusterSpec defines the desired state
               of OracleDatabaseCloudVMCluster
             properties:
-              backupOdbSubnet:
+              backupOdbSubnetRef:
                 description: 'Optional. The name of the backup OdbSubnet associated
                   with the VM Cluster. Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBSubnet
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}/odbSubnets/{{odbSubnetID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBSubnet resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBSubnet resource.
+                    type: string
+                type: object
               backupSubnetCIDR:
                 description: Optional. CIDR range of the backup subnet.
                 type: string
@@ -77,38 +102,199 @@ spec:
               displayName:
                 description: Optional. User friendly name for this resource.
                 type: string
-              exadataInfrastructure:
+              exadataInfrastructureRef:
                 description: 'Required. The name of the Exadata Infrastructure resource
                   on which VM cluster resource is created, in the following format:
                   projects/{project}/locations/{region}/cloudExadataInfrastuctures/{cloud_extradata_infrastructure}'
-                type: string
-              exascaleDbStorageVault:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseCloudExadataInfrastructure
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/cloudExadataInfrastructures/{{cloudExadataInfrastructureID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseCloudExadataInfrastructure
+                      resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseCloudExadataInfrastructure
+                      resource.
+                    type: string
+                type: object
+              exascaleDbStorageVaultRef:
                 description: 'Optional. The name of ExascaleDbStorageVault associated
                   with the VM Cluster. Format: projects/{project}/locations/{location}/exascaleDbStorageVaults/{exascale_db_storage_vault}'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseExascaleDBStorageVault
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/exascaleDbStorageVaults/{{exascaleDbStorageVaultID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseExascaleDBStorageVault
+                      resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseExascaleDBStorageVault
+                      resource.
+                    type: string
+                type: object
               labels:
                 additionalProperties:
                   type: string
                 description: Optional. Labels or tags associated with the VM Cluster.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
-              network:
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
+              networkRef:
                 description: 'Optional. The name of the VPC network. Format: projects/{project}/global/networks/{network}'
-                type: string
-              odbNetwork:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeNetwork
+                      resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".
+                    type: string
+                  name:
+                    description: The name of a ComputeNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeNetwork resource.
+                    type: string
+                type: object
+              odbDNSZoneRef:
+                description: 'Optional. The name of the OdbDnsZone for using custom
+                  domain name for the VM Cluster. Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbDnsZones/{odb_dns_zone}'
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBDNSZone
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}/odbDnsZones/{{odbDnsZoneID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBDNSZone resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBDNSZone resource.
+                    type: string
+                type: object
+              odbNetworkRef:
                 description: 'Optional. The name of the OdbNetwork associated with
                   the VM Cluster. Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}
                   It is optional but if specified, this should match the parent ODBNetwork
                   of the odb_subnet and backup_odb_subnet.'
-                type: string
-              odbSubnet:
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBNetwork
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBNetwork resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBNetwork resource.
+                    type: string
+                type: object
+              odbSubnetRef:
                 description: 'Optional. The name of the OdbSubnet associated with
                   the VM Cluster for IP allocation. Format: projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed OracleDatabaseODBSubnet
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}/odbSubnets/{{odbSubnetID}}".
+                    type: string
+                  name:
+                    description: The name of a OracleDatabaseODBSubnet resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a OracleDatabaseODBSubnet resource.
+                    type: string
+                type: object
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -254,7 +440,7 @@ spec:
                   the metadata.name will be used.
                 type: string
             required:
-            - exadataInfrastructure
+            - exadataInfrastructureRef
             - location
             - projectRef
             type: object
