@@ -165,6 +165,8 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterInterconnectAttachmentGroupsServer(grpcServer, &InterconnectAttachmentGroupsV1{MockService: s})
 	pb.RegisterLicensesServer(grpcServer, &LicensesV1{MockService: s})
 	pb.RegisterPublicAdvertisedPrefixesServer(grpcServer, &PublicAdvertisedPrefixesV1{MockService: s})
+	pb.RegisterPublicDelegatedPrefixesServer(grpcServer, &PublicDelegatedPrefixesV1{MockService: s})
+	pb.RegisterGlobalPublicDelegatedPrefixesServer(grpcServer, &GlobalPublicDelegatedPrefixesV1{MockService: s})
 	pb.RegisterInstanceSettingsServiceServer(grpcServer, &instanceSettingsV1{MockService: s})
 	pb.RegisterSnapshotSettingsServiceServer(grpcServer, &SnapshotSettingsV1{MockService: s})
 	pb.RegisterPreviewFeaturesServer(grpcServer, &PreviewFeaturesV1{MockService: s})
@@ -434,6 +436,12 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		return nil, err
 	}
 	if err := pb.RegisterPublicAdvertisedPrefixesHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterPublicDelegatedPrefixesHandler(ctx, mux.ServeMux, conn); err != nil {
+		return nil, err
+	}
+	if err := pb.RegisterGlobalPublicDelegatedPrefixesHandler(ctx, mux.ServeMux, conn); err != nil {
 		return nil, err
 	}
 	if err := pb.RegisterInstanceSettingsServiceHandler(ctx, mux.ServeMux, conn); err != nil {

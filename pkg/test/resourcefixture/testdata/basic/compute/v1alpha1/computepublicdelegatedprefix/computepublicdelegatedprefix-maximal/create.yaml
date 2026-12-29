@@ -1,0 +1,22 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputePublicDelegatedPrefix
+metadata:
+  name: computepublicdelegatedprefix-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: global
+  description: Maximal Public Delegated Prefix for testing
+  ipCIDRRange: 203.0.113.0/24
+  parentPrefix: projects/${projectId}/global/publicAdvertisedPrefixes/parent-prefix
+  mode: FRAMEWORK_IPV4_GLOBAL
+  allocatablePrefixLength: 32
+  isLiveMigration: false
+  publicDelegatedSubPrefixs:
+  - name: subprefix-1
+    description: First sub prefix
+    ipCIDRRange: 203.0.113.0/28
+    allocatablePrefixLength: 32
+    delegateeProject: ${projectId}
+    isAddress: true
+    mode: FRAMEWORK_IPV4_GLOBAL

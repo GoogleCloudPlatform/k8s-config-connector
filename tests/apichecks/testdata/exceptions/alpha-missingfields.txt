@@ -2728,22 +2728,7 @@
 [missing_field] crd=computeperinstanceconfigs.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.zone" is not set in unstructured objects
 [missing_field] crd=computepreviewfeatures.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.rolloutOperation.rolloutInput.rolloutPlanRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=computepublicadvertisedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.allocatablePrefixLength" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.description" is not set in unstructured objects
 [missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.fingerprint" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.ipCIDRRange" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.isLiveMigration" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.location" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.mode" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.parentPrefix" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.projectRef" is not set; neither 'external' nor 'name' are set
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].allocatablePrefixLength" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].delegateeProject" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].description" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].ipCIDRRange" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].isAddress" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].mode" is not set in unstructured objects
-[missing_field] crd=computepublicdelegatedprefixes.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.publicDelegatedSubPrefixs[].name" is not set in unstructured objects
 [missing_field] crd=computeregionautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.cooldownPeriod" is not set in unstructured objects
 [missing_field] crd=computeregionautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.cpuUtilization.predictiveMethod" is not set in unstructured objects
 [missing_field] crd=computeregionautoscalers.compute.cnrm.cloud.google.com version=v1alpha1: field ".spec.autoscalingPolicy.cpuUtilization.target" is not set in unstructured objects

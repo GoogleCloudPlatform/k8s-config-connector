@@ -1,0 +1,52 @@
+apiVersion: compute.cnrm.cloud.google.com/v1alpha1
+kind: ComputePublicDelegatedPrefix
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: ${publicDelegatedPrefixeID}
+  namespace: ${uniqueId}
+spec:
+  allocatablePrefixLength: 32
+  description: Maximal Public Delegated Prefix updated description
+  ipCIDRRange: 203.0.113.0/24
+  isLiveMigration: false
+  location: global
+  mode: FRAMEWORK_IPV4_GLOBAL
+  parentPrefix: projects/${projectId}/global/publicAdvertisedPrefixes/parent-prefix
+  projectRef:
+    external: ${projectId}
+  publicDelegatedSubPrefixs:
+  - allocatablePrefixLength: 32
+    delegateeProject: ${projectId}
+    description: Updated first sub prefix
+    ipCIDRRange: 203.0.113.0/28
+    isAddress: true
+    mode: FRAMEWORK_IPV4_GLOBAL
+    name: subprefix-1
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/global/publicDelegatedPrefixes/${publicDelegatedPrefixeID}
+  observedGeneration: 2
+  observedState:
+    creationTimestamp: "1970-01-01T00:00:00Z"
+    id: 1111111111111111
+    kind: compute#publicDelegatedPrefix
+    publicDelegatedSubPrefixs:
+    - allocatablePrefixLength: 32
+      delegateeProject: ${projectId}
+      description: Updated first sub prefix
+      ipCIDRRange: 203.0.113.0/28
+      isAddress: true
+      mode: FRAMEWORK_IPV4_GLOBAL
+      name: subprefix-1
+    selfLink: https://www.googleapis.com/compute/v1/projects/${projectId}/global/publicDelegatedPrefixes/${publicDelegatedPrefixeID}
+    status: INITIALIZING
