@@ -142,3 +142,51 @@
 - **Blocked Kinds**: Added `OracleDatabaseDatabaseConnection` to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle` in strict alphabetical order.
 - **Queue**: Judgement queue entries generated with status `open` and untriaged-bulk-generation preserved for Step 1b triage.
 
+### [2026-12-28] Greenfield Controller & MockGCP for OracleDatabaseGoldengateDeployment (Mock-Only)
+- **Context**: Greenfield mock-only direct controller, round-trip fuzzer, MockGCP implementation, and release for `OracleDatabaseGoldengateDeployment` (under issue #20003).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer using `controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Registered `OracleDatabaseGoldengateDeployment` with `k8s.ReconcilerTypeDirect` in `pkg/controller/resourceconfig/static_config.go`. Verified 200-seed round-trip fuzzing passes with `FOCUS=OracleDatabaseGoldengateDeployment`.
+- **MockGCP Implementation**: Added `mockoracledatabase` service handlers for `GoldengateDeployment` (`GetGoldengateDeployment`, `CreateGoldengateDeployment`, `UpdateGoldengateDeployment`, `DeleteGoldengateDeployment`, `ListGoldengateDeployments`) supporting LROs and label update masks. Added `.properties.updateTime` and `.properties.createTime` normalization in `mockgcp/mockoracledatabase/normalize.go` and `tests/e2e/normalize.go`. Enabled Kind in `config/tests/samples/create/harness.go`.
+- **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabasegoldengatedeployment/`, covering all 25 spec fields and removing all missing field entries from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Verified zero real-GCP HTTP logs or audit probe logs were generated.
+- **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseGoldengateDeployment` CRD, regenerated CRD manifests via `./dev/tasks/generate-crds`, verified parent field conventions (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseGoldengateDeployment` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+### [2026-12-28] Greenfield Types Judgement for OracleDatabaseODBSubnet
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, IdentityV2, and CRD for `OracleDatabaseODBSubnet` (under issue #20028).
+- **Hierarchy & Parent Reference**: `OracleDatabaseODBSubnet` is a child resource of `OracleDatabaseODBNetwork` (`projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}`). Replaced `projectRef`, `location`, and guessed `odbNetworkRef` with a single required, immutable `spec.parentRef` (`*OracleDatabaseODBNetworkRef`), which reuses the existing reference type `OracleDatabaseODBNetworkRef`.
+- **Identity & References**: Removed placeholder `OracleDatabaseODBSubnetRef` and `OracleDatabaseODBSubnetIdentity` from `apis/oracledatabase/v1alpha1/oracledatabase_references.go` (and deleted the file since it was the last placeholder in it). Running `apis/oracledatabase/generate.sh` generated `oracledatabaseodbsubnet_reference.generated.go` (registering `refs.Register(&OracleDatabaseODBSubnetRef{}, &OracleDatabaseODBSubnet{})`) and generated canonical `oracledatabaseodbsubnet_identity.generated.go` with `getIdentityFromOracleDatabaseODBSubnetSpec` resolving `spec.parentRef`.
+- **Labels & Docs**: Preserved `spec.labels` on `OracleDatabaseODBSubnetSpec` per greenfield direct resource conventions. Verified `resource-docs` link (`https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.odbNetworks.odbSubnets`).
+- **Judgement Queue & Validation**: Resolved all 4 judgement queue entries for `OracleDatabaseODBSubnet`. Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `TestRegisteredTemplatesMatchCAI`, `TestVerifyLabelsTestCasesExist`, and `apichecks` pass cleanly.
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseCloudVMCluster
+- **Context**: Triaged `apis/oracledatabase/judgement_queue.yaml` and finalized direct KRM types, identity, and references for `OracleDatabaseCloudVMCluster` (under issue #20027).
+- **Parent & Location**: Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseCloudVMClusterSpec` per Greenfield direct resource standards, replacing separate `projectRef` and `location` fields.
+- **References**: Converted string fields with authoritative proto references into typed references:
+  - `exadataInfrastructure` -> `ExadataInfrastructureRef *OracleDatabaseCloudExadataInfrastructureRef` (required)
+  - `network` -> `NetworkRef *computerefs.ComputeNetworkRef`
+  - `odbNetwork` -> `OdbNetworkRef *OracleDatabaseODBNetworkRef`
+  - `odbSubnet` -> `OdbSubnetRef *OracleDatabaseODBSubnetRef`
+  - `backupOdbSubnet` -> `BackupOdbSubnetRef *OracleDatabaseODBSubnetRef`
+  - `odbDNSZone` -> `OdbDNSZoneRef *OracleDatabaseODBDNSZoneRef`
+  - `exascaleDbStorageVault` -> `ExascaleDbStorageVaultRef *OracleDatabaseExascaleDBStorageVaultRef`
+- **Labels**: Retained `labels map[string]string` on `OracleDatabaseCloudVMClusterSpec` per direct resource standards.
+- **Code Generation & Testing**: Regenerated mappers, deepcopy code, and CRDs via `./apis/oracledatabase/generate.sh`. Verified round-trip focused fuzzer (`FOCUS=OracleDatabaseCloudVMCluster go test ./pkg/fuzztesting/fuzztests`), unit tests, and `apichecks` pass cleanly after updating `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+
+### [2026-12-28] Greenfield Types & Judgement Queue Triage for OracleDatabaseDatabaseConnection
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseDatabaseConnection` (proto `google.cloud.oracledatabase.v1.DatabaseConnection` under issue #20038).
+- **Parent & Location**: `DatabaseConnection` is a regional project-parented resource (`projects/{project}/locations/{location}/databaseConnections/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseDatabaseConnectionSpec` to replace separate `ProjectRef` and `Location` fields.
+- **Top-Level Labels**: Preserved `labels map[string]string` in `OracleDatabaseDatabaseConnectionSpec` per greenfield direct resource conventions.
+- **References**:
+  - Replaced proto string field `odbNetwork` with `OdbNetworkRef *OracleDatabaseODBNetworkRef`.
+  - Replaced proto string fields `walletSecretVersion` and `passwordSecretVersion` with `WalletSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef` and `PasswordSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef`.
+- **Oneof Mapping**: `wallet_secret_version` and `odb_network` are part of protobuf oneofs (`wallet_source` and `network_configuration`). Added `OracleDatabaseDatabaseConnectionSpec_ToProto` in `pkg/controller/direct/oracledatabase/custom_mappers.go` to cleanly map the references into oneof wrappers.
+- **Documentation & Identity**: Verified identity URL format against proto pattern, resolved `identity-not-in-cai`, and removed unverified `resource-docs` link.
+- **Judgement Queue**: Resolved all 7 entries for `OracleDatabaseDatabaseConnection` in `apis/oracledatabase/judgement_queue.yaml`.
+- **Validation**: Re-recorded `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `apichecks`, and builds pass cleanly.
+
+### [2026-12-29] Greenfield Controller & MockGCP for OracleDatabaseODBSubnet (Mock-Only)
+- **Context**: Greenfield mock-only direct controller, round-trip fuzzer, MockGCP implementation, and release for `OracleDatabaseODBSubnet` (under issue #20052).
+- **Controller & Fuzzer**: Generated direct controller and round-trip fuzzer using `dev/tools/controllerbuilder generate-controller` and `generate-fuzzer` with `--prepopulate-resource`. Registered `OracleDatabaseODBSubnet` in `pkg/controller/resourceconfig/static_config.go` with `k8s.ReconcilerTypeDirect`.
+- **MockGCP Implementation**: Extended `mockgcp/mockoracledatabase` with `GetOdbSubnet`, `CreateOdbSubnet`, `UpdateOdbSubnet`, `DeleteOdbSubnet`, and `ListOdbSubnets` supporting LROs and label update masks. Added `odbSubnetName`, `parseOdbSubnetName`, and `parseOdbSubnetParent` in `mockgcp/mockoracledatabase/names.go`. Registered `OracleDatabaseODBSubnet` in `config/tests/samples/create/harness.go`.
+- **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseodbsubnet/` using parent dependency `OracleDatabaseODBNetwork`. Removed `OracleDatabaseODBSubnet` entries from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Zero real-GCP HTTP logs or audit probe logs were generated.
+- **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseODBSubnet` CRD, regenerated CRDs via `./dev/tasks/generate-crds`, verified parent field conventions (single hierarchy field `spec.parentRef`), and removed `OracleDatabaseODBSubnet` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
+
+

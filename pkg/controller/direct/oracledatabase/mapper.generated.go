@@ -3045,7 +3045,6 @@ func OracleDatabaseCloudVMClusterObservedState_FromProto(mapCtx *direct.MapConte
 	out.Properties = CloudVMClusterPropertiesObservedState_FromProto(mapCtx, in.GetProperties())
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.GcpOracleZone = direct.LazyPtr(in.GetGcpOracleZone())
-	// MISSING: OdbDNSZone
 	out.IdentityConnector = IdentityConnectorObservedState_FromProto(mapCtx, in.GetIdentityConnector())
 	// MISSING: IdentityConnectorDisabled
 	return out
@@ -3060,7 +3059,6 @@ func OracleDatabaseCloudVMClusterObservedState_ToProto(mapCtx *direct.MapContext
 	out.Properties = CloudVMClusterPropertiesObservedState_ToProto(mapCtx, in.Properties)
 	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
 	out.GcpOracleZone = direct.ValueOf(in.GcpOracleZone)
-	// MISSING: OdbDNSZone
 	out.IdentityConnector = IdentityConnectorObservedState_ToProto(mapCtx, in.IdentityConnector)
 	// MISSING: IdentityConnectorDisabled
 	return out
@@ -3072,18 +3070,32 @@ func OracleDatabaseCloudVMClusterSpec_FromProto(mapCtx *direct.MapContext, in *p
 	}
 	out := &krm.OracleDatabaseCloudVMClusterSpec{}
 	// MISSING: Name
-	out.ExadataInfrastructure = direct.LazyPtr(in.GetExadataInfrastructure())
+	if in.GetExadataInfrastructure() != "" {
+		out.ExadataInfrastructureRef = &krm.OracleDatabaseCloudExadataInfrastructureRef{External: in.GetExadataInfrastructure()}
+	}
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Properties = CloudVMClusterProperties_FromProto(mapCtx, in.GetProperties())
 	out.Labels = in.Labels
 	out.CIDR = direct.LazyPtr(in.GetCidr())
 	out.BackupSubnetCIDR = direct.LazyPtr(in.GetBackupSubnetCidr())
-	out.Network = direct.LazyPtr(in.GetNetwork())
-	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
-	out.OdbSubnet = direct.LazyPtr(in.GetOdbSubnet())
-	out.BackupOdbSubnet = direct.LazyPtr(in.GetBackupOdbSubnet())
-	// MISSING: OdbDNSZone
-	out.ExascaleDbStorageVault = direct.LazyPtr(in.GetExascaleDbStorageVault())
+	if in.GetNetwork() != "" {
+		out.NetworkRef = &krmcomputerefs.ComputeNetworkRef{External: in.GetNetwork()}
+	}
+	if in.GetOdbNetwork() != "" {
+		out.OdbNetworkRef = &krm.OracleDatabaseODBNetworkRef{External: in.GetOdbNetwork()}
+	}
+	if in.GetOdbSubnet() != "" {
+		out.OdbSubnetRef = &krm.OracleDatabaseODBSubnetRef{External: in.GetOdbSubnet()}
+	}
+	if in.GetBackupOdbSubnet() != "" {
+		out.BackupOdbSubnetRef = &krm.OracleDatabaseODBSubnetRef{External: in.GetBackupOdbSubnet()}
+	}
+	if in.GetOdbDnsZone() != "" {
+		out.OdbDNSZoneRef = &krm.OracleDatabaseODBDNSZoneRef{External: in.GetOdbDnsZone()}
+	}
+	if in.GetExascaleDbStorageVault() != "" {
+		out.ExascaleDbStorageVaultRef = &krm.OracleDatabaseExascaleDBStorageVaultRef{External: in.GetExascaleDbStorageVault()}
+	}
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
@@ -3094,18 +3106,32 @@ func OracleDatabaseCloudVMClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm
 	}
 	out := &pb.CloudVmCluster{}
 	// MISSING: Name
-	out.ExadataInfrastructure = direct.ValueOf(in.ExadataInfrastructure)
+	if in.ExadataInfrastructureRef != nil {
+		out.ExadataInfrastructure = in.ExadataInfrastructureRef.External
+	}
 	out.DisplayName = direct.ValueOf(in.DisplayName)
 	out.Properties = CloudVMClusterProperties_ToProto(mapCtx, in.Properties)
 	out.Labels = in.Labels
 	out.Cidr = direct.ValueOf(in.CIDR)
 	out.BackupSubnetCidr = direct.ValueOf(in.BackupSubnetCIDR)
-	out.Network = direct.ValueOf(in.Network)
-	out.OdbNetwork = direct.ValueOf(in.OdbNetwork)
-	out.OdbSubnet = direct.ValueOf(in.OdbSubnet)
-	out.BackupOdbSubnet = direct.ValueOf(in.BackupOdbSubnet)
-	// MISSING: OdbDNSZone
-	out.ExascaleDbStorageVault = direct.ValueOf(in.ExascaleDbStorageVault)
+	if in.NetworkRef != nil {
+		out.Network = in.NetworkRef.External
+	}
+	if in.OdbNetworkRef != nil {
+		out.OdbNetwork = in.OdbNetworkRef.External
+	}
+	if in.OdbSubnetRef != nil {
+		out.OdbSubnet = in.OdbSubnetRef.External
+	}
+	if in.BackupOdbSubnetRef != nil {
+		out.BackupOdbSubnet = in.BackupOdbSubnetRef.External
+	}
+	if in.OdbDNSZoneRef != nil {
+		out.OdbDnsZone = in.OdbDNSZoneRef.External
+	}
+	if in.ExascaleDbStorageVaultRef != nil {
+		out.ExascaleDbStorageVault = in.ExascaleDbStorageVaultRef.External
+	}
 	// MISSING: IdentityConnectorDisabled
 	return out
 }
@@ -3141,33 +3167,19 @@ func OracleDatabaseDatabaseConnectionSpec_FromProto(mapCtx *direct.MapContext, i
 		return nil
 	}
 	out := &krm.OracleDatabaseDatabaseConnectionSpec{}
-	out.WalletSecretVersion = direct.LazyPtr(in.GetWalletSecretVersion())
-	out.OdbNetwork = direct.LazyPtr(in.GetOdbNetwork())
+	if in.GetWalletSecretVersion() != "" {
+		out.WalletSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetWalletSecretVersion()}
+	}
+	if in.GetOdbNetwork() != "" {
+		out.OdbNetworkRef = &krm.OracleDatabaseODBNetworkRef{External: in.GetOdbNetwork()}
+	}
 	// MISSING: Name
 	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
 	out.Username = direct.LazyPtr(in.GetUsername())
-	out.PasswordSecretVersion = direct.LazyPtr(in.GetPasswordSecretVersion())
+	if in.GetPasswordSecretVersion() != "" {
+		out.PasswordSecretVersionRef = &refsv1beta1.SecretManagerSecretVersionRef{External: in.GetPasswordSecretVersion()}
+	}
 	out.ConnectionString = direct.LazyPtr(in.GetConnectionString())
-	out.Labels = in.Labels
-	return out
-}
-
-func OracleDatabaseDatabaseConnectionSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseDatabaseConnectionSpec) *pb.DatabaseConnection {
-	if in == nil {
-		return nil
-	}
-	out := &pb.DatabaseConnection{}
-	if oneof := OracleDatabaseDatabaseConnectionSpec_WalletSecretVersion_ToProto(mapCtx, in.WalletSecretVersion); oneof != nil {
-		out.WalletSource = oneof
-	}
-	if oneof := OracleDatabaseDatabaseConnectionSpec_OdbNetwork_ToProto(mapCtx, in.OdbNetwork); oneof != nil {
-		out.NetworkConfiguration = oneof
-	}
-	// MISSING: Name
-	out.DisplayName = direct.ValueOf(in.DisplayName)
-	out.Username = direct.ValueOf(in.Username)
-	out.PasswordSecretVersion = direct.ValueOf(in.PasswordSecretVersion)
-	out.ConnectionString = direct.ValueOf(in.ConnectionString)
 	out.Labels = in.Labels
 	return out
 }

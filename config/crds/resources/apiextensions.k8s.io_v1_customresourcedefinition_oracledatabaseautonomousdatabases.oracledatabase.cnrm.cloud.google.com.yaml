@@ -7,6 +7,7 @@ metadata:
     cnrm.cloud.google.com/version: 0.0.0-dev
   creationTimestamp: null
   labels:
+    cnrm.cloud.google.com/experimental: "true"
     cnrm.cloud.google.com/managed-by-kcc: "true"
     cnrm.cloud.google.com/stability-level: alpha
     cnrm.cloud.google.com/system: "true"
@@ -194,13 +195,13 @@ spec:
                 properties:
                   external:
                     description: A reference to an externally managed OracleDatabaseODBSubnet
-                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetwork}}/odbSubnets/{{odbSubnet}}".
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}/odbSubnets/{{odbSubnetID}}".
                     type: string
                   name:
-                    description: The name of an OracleDatabaseODBSubnet resource.
+                    description: The name of a OracleDatabaseODBSubnet resource.
                     type: string
                   namespace:
-                    description: The namespace of an OracleDatabaseODBSubnet resource.
+                    description: The namespace of a OracleDatabaseODBSubnet resource.
                     type: string
                 type: object
               projectRef:

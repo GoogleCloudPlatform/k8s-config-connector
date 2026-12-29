@@ -124,6 +124,7 @@ func buildKRMNormalizer(t *testing.T, u *unstructured.Unstructured, project test
 	visitor.replacePaths[".status.observedState.endTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.submitTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.updateTime"] = mockgcpregistry.PlaceholderTime
+	visitor.replacePaths[".status.observedState.properties.createTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.properties.updateTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.nextRunTime"] = mockgcpregistry.PlaceholderTime
 	visitor.replacePaths[".status.observedState.nextScheduleTime"] = mockgcpregistry.PlaceholderTime
@@ -1861,6 +1862,7 @@ func NormalizeHTTPLog(t *testing.T, events test.LogEntries, services mockgcpregi
 	// Remove headers that just aren't very relevant to testing
 	// Remove headers in request.
 	events.RemoveHTTPRequestHeader("X-Goog-Api-Client")
+	events.RemoveHTTPRequestHeader("X-Goog-Api-Version")
 	if os.Getenv("E2E_GCP_TARGET") == "mock" {
 		for _, event := range events {
 			for i, ua := range event.Request.Header["User-Agent"] {

@@ -38,9 +38,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"spannerbackupschedule_controller.go":                                    true,
-	"spannerinstance_controller.go":                                          true,
-	"vertexaimetadatastore_controller.go":                                    true,
 	"workstation_controller.go":                                              true,
 	"workstationcluster_controller.go":                                       true,
 	"workstationconfig_controller.go":                                        true,
@@ -63,10 +60,8 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"recaptchaenterprisefirewallpolicy_controller.go":                        true,
 	"securitycentermanagementeventthreatdetectioncustommodule_controller.go": true,
 	"servicenetworkingpeereddnsdomain_controller.go":                         true,
-	"spannerinstanceconfig_controller.go":                                    true,
 	"storagefolder_controller.go":                                            true,
 	"tasksqueue_controller.go":                                               true,
-	"vertexaifeaturestore_controller.go":                                     true,
 	"workflowsexecution_controller.go":                                       true,
 	"workflowsworkflow_controller.go":                                        true,
 
@@ -97,7 +92,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"networksecuritysecurityprofile_controller.go":        true,
 	"networksecuritysecurityprofilegroup_controller.go":   true,
 	"securitycenterbigqueryexport_controller.go":          true,
-	"vertexaiexamplestore_controller.go":                  true,
 	"vertexaifeatureonlinestore_controller.go":            true,
 
 	// Additional legacy direct controllers with missing externalRef in Update/Create

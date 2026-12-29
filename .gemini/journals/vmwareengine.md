@@ -104,6 +104,14 @@
 - **E2E Fixtures & Golden Files**: Created minimal and maximal test fixtures with `VMwareEngineNetwork` and `VMwareEnginePrivateCloud` dependencies, and recorded mock golden files (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) with zero live GCP API calls or real golden files. Removed entries from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
 - **CRD Experimental Label & Release**: Added `cnrm.cloud.google.com/experimental=true` to `VMwareEngineLoggingServer` in `apis/vmwareengine/v1alpha1/vmwareengineloggingserver_types.go`, regenerated CRDs, verified child parent hierarchy (`spec.parentRef` only), and removed `VMwareEngineLoggingServer` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-28] VMwareEngineManagementDNSZoneBinding Greenfield Mock-Only Direct Controller, MockGCP & Release
+- **Context**: Implemented MockGCP service, mock-only E2E fixtures, marked CRD experimental, and released `VMwareEngineManagementDNSZoneBinding` from `BLOCKED_KINDS`.
+- **Preconditions**: Verified listed in `tests/apichecks/testdata/experimental_kinds.txt`, CRD is `v1alpha1`-only, and zero open judgement queue items.
+- **Direct Controller & Fuzzer**: Verified existing controller (`vmwareenginemanagementdnszonebinding_controller.go`), custom mapper (`vmwareenginemanagementdnszonebinding_mapper.go`), and round-trip fuzzer (`vmwareenginemanagementdnszonebinding_fuzzer.generated.go`) pass 200-seed focused fuzzing and apichecks.
+- **MockGCP Implementation**: Added `CreateManagementDnsZoneBinding`, `GetManagementDnsZoneBinding`, `UpdateManagementDnsZoneBinding`, `DeleteManagementDnsZoneBinding`, and `ListManagementDnsZoneBindings` in `mockgcp/mockvmwareengine/managementdnszonebinding.go`. Registered `mockvmwareengine` in `mockgcp/register.go` and added `VMwareEngineManagementDNSZoneBinding` to `config/tests/samples/create/harness.go`.
+- **Fixtures & Golden Files**: Created minimal and maximal E2E fixtures covering both oneof bind networks (`vpcNetworkRef` and `vmwareEngineNetworkRef`), mutable description updates, and recorded mock golden files (`_http_mock.log` and `_generated_object_*.golden.yaml`) without live GCP calls. Removed missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+- **CRD Experimental Label & Release**: Added `// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"` to `vmwareenginemanagementdnszonebinding_types.go`, regenerated CRDs, verified single hierarchy field (`spec.parentRef`), and removed `VMwareEngineManagementDNSZoneBinding` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+
 
 
 

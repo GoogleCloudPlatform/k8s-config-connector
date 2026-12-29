@@ -1,5 +1,35 @@
 # Compute Service Journals
 
+### [2026-12-29] Greenfield Step 1b: Triage judgement queue and finalize direct KRM types and identity for ComputePublicDelegatedPrefix
+- **Context**: Triaged and resolved all 16 entries in `apis/compute/judgement_queue.yaml` and finalized direct KRM types, identity, CRD schema, and mappers for `ComputePublicDelegatedPrefix` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #20059) backing `google.cloud.compute.v1.PublicDelegatedPrefix` following Greenfield Step 1b (`judgement/SKILL.md`).
+- **Hierarchy, Pattern & Identity**:
+  - `PublicDelegatedPrefix` in Compute Engine API v1 (`compute.googleapis.com`) can be regional (`projects/{project}/regions/{region}/publicDelegatedPrefixes/{publicDelegatedPrefix}`) or global (`projects/{project}/global/publicDelegatedPrefixes/{publicDelegatedPrefix}`).
+  - Retained required `spec.projectRef` (`*refsv1beta1.ProjectRef`, `// +required`) and `spec.location` (`string`, `// +required`) representing region or "global", adhering to Compute conventions.
+  - Promoted identity and reference to handwritten implementations (`computepublicdelegatedprefix_identity.go` and `computepublicdelegatedprefix_reference.go`) supporting both regional and global URIs (matching `apis/compute/v1beta1/computepublicdelegatedprefix_reference.go`). Removed single regional `--pattern` flag from `generate-identity` in `apis/compute/generate.sh`. Added unit test `computepublicdelegatedprefix_identity_test.go` verifying parsing, formatting, and validation for regional and global formats.
+- **Field & Struct Adjustments**:
+  - Moved output-only fields from `ComputePublicDelegatedPrefixSpec` to `ComputePublicDelegatedPrefixObservedState`: `byoipAPIVersion`, `region`, `status`.
+  - Sub-prefixes: Separated `PublicDelegatedPrefixPublicDelegatedSubPrefix` (desired spec, dropping output-only `region` and `status`) from `PublicDelegatedPrefixPublicDelegatedSubPrefixObservedState` (observed state in `ComputePublicDelegatedPrefixObservedState`, retaining `region` and `status`).
+  - `parentPrefix`: GCP REST API expects a full URL string pointing to either a `ComputePublicAdvertisedPrefix` or another `ComputePublicDelegatedPrefix` (which may be regional or global, and in the same or separate project). Left as raw `*string` with an explicit technical comment and rationale in `judgement_queue.yaml`.
+  - Preserved `creationTimestamp`, `id`, `kind`, `selfLink` in `ComputePublicDelegatedPrefixObservedState`.
+  - Updated resource docs link to `https://cloud.google.com/compute/docs/reference/rest/v1/publicDelegatedPrefixes`.
+- **Validation**:
+  - Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
+  - Regenerated deepcopy, CRD, and mappers via `apis/compute/generate.sh`.
+  - Ran unit tests across `apis/compute/...`, `pkg/controller/direct/compute/...`, `pkg/gcpurls`, and `tests/apichecks/...` with all tests passing.
+
+### [2026-12-28] Greenfield: Prepopulate direct KRM types, identity, and judgement queue for ComputePublicDelegatedPrefix
+- **Context**: Prepopulated direct KRM types, IdentityV2, reference, CRD, and `judgement_queue.yaml` for `ComputePublicDelegatedPrefix` under `compute.cnrm.cloud.google.com/v1alpha1` backing proto `google.cloud.compute.v1.PublicDelegatedPrefix` (issue #20033) following Greenfield Step 1a (`prepopulate/SKILL.md`).
+- **Generator Script & Tooling**:
+  - Updated `apis/compute/generate.sh` configuring `generate-types` (with `--include-skipped-output` and `--prepopulate-resource`) and `generate-identity` for `ComputePublicDelegatedPrefix:PublicDelegatedPrefix`.
+  - Executed `apis/compute/generate.sh` which mechanically generated `computepublicdelegatedprefix_types.go`, `computepublicdelegatedprefix_identity.generated.go`, `computepublicdelegatedprefix_identity_generated_test.go`, `computepublicdelegatedprefix_reference.generated.go`, `types.generated.go`, `zz_generated.deepcopy.go`, `mapper.generated.go`, and the CRD under `config/crds/resources/`.
+- **Judgement Queue & Blocklist**:
+  - Appended entries for `ComputePublicDelegatedPrefix` in `apis/compute/judgement_queue.yaml` with `status: open`.
+  - Added `ComputePublicDelegatedPrefix` in alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Validation**:
+  - Synchronized `tests/apichecks/testdata/exceptions/alpha-missingfields.txt` and removed the resolved `computepublicdelegatedprefix_reference.go` entry from `naming_violations.txt`.
+  - Ran unit tests across `apis/compute/...`, `pkg/controller/direct/compute/...`, and `tests/apichecks/...` with all tests passing.
+
+
 ### [2026-12-25] Greenfield (Mock-Only): Implement direct controller, MockGCP, and release ComputeCommitment
 - **Context**: Implemented direct controller, round-trip fuzzer, MockGCP service, mock-only E2E fixtures, and release for `ComputeCommitment` (`compute.cnrm.cloud.google.com/v1alpha1`, issue #19819) backing `google.cloud.compute.v1.Commitment` following `kcc-direct-controller-mock-only`. Real-GCP recording waived due to uncancellable 1-year/3-year billing commitments.
 - **Controller & Fuzzer Design**:

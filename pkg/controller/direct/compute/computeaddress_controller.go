@@ -24,11 +24,10 @@ package compute
 import (
 	"context"
 	"fmt"
+	"reflect"
 
 	compute "cloud.google.com/go/compute/apiv1"
 	pb "cloud.google.com/go/compute/apiv1/computepb"
-	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -43,7 +42,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/export"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/mappers"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -113,6 +111,7 @@ func (m *computeAddressModel) AdapterForObject(ctx context.Context, op *directba
 		gcpGlobalClient: globalAddressesClient,
 		id:              addressId,
 		desired:         resource,
+		desiredSpec:     &desired.Spec,
 		reader:          reader,
 	}, nil
 }
@@ -156,6 +155,7 @@ type ComputeAddressAdapter struct {
 	gcpGlobalClient *compute.GlobalAddressesClient
 	id              *krm.ComputeAddressIdentity
 	desired         *pb.Address
+	desiredSpec     *krm.ComputeAddressSpec
 	actual          *pb.Address
 	reader          client.Reader
 }
@@ -243,79 +243,82 @@ func (a *ComputeAddressAdapter) Update(ctx context.Context, updateOp *directbase
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ComputeAddress", "name", a.id)
 
-	diffs, _, err := compareAddress(ctx, a.actual, a.desired)
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		a.desiredSpec,
+		a.actual,
+		ComputeAddressSpec_v1beta1_FromProto,
+		ComputeAddressSpec_v1beta1_ToProto,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
 
-	if !diffs.HasDiff() {
+	desiredLabels := label.GCPLabels(updateOp.GetUnstructured())
+	labelsChanged := !reflect.DeepEqual(a.actual.Labels, desiredLabels)
+
+	if diffRes.Empty() && !labelsChanged {
 		log.V(2).Info("no field needs update", "name", a.id)
 		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
-	// Check if only labels changed by comparing actual vs desired without labels
-	actualNoLabels := proto.CloneOf(a.actual)
-	desiredNoLabels := proto.CloneOf(a.desired)
-	actualNoLabels.Labels = nil
-	desiredNoLabels.Labels = nil
+	if !diffRes.Empty() {
+		// Surfacing exact diff back to the user
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
-	specDiffs, _, err := compareAddress(ctx, actualNoLabels, desiredNoLabels)
-	if err != nil {
-		return err
+		// Since ComputeAddress spec is immutable, any change is not supported.
+		return fmt.Errorf("ComputeAddress is immutable and cannot be updated")
 	}
 
-	if !specDiffs.HasDiff() {
-		// Only labels changed, so we can update labels!
-		log.V(2).Info("updating ComputeAddress labels", "name", a.id)
-		if a.id.IsGlobal() {
-			req := &pb.SetLabelsGlobalAddressRequest{
-				Project:  a.id.Project,
-				Resource: a.id.Address,
-				GlobalSetLabelsRequestResource: &pb.GlobalSetLabelsRequest{
-					Labels:           a.desired.Labels,
-					LabelFingerprint: a.actual.LabelFingerprint,
-				},
-			}
-			op, err := a.gcpGlobalClient.SetLabels(ctx, req)
-			if err != nil {
-				return fmt.Errorf("updating ComputeGlobalAddress labels %s: %w", a.id, err)
-			}
-			if err = op.Wait(ctx); err != nil {
-				return fmt.Errorf("waiting ComputeGlobalAddress %s labels update: %w", a.id, err)
-			}
-		} else {
-			req := &pb.SetLabelsAddressRequest{
-				Project:  a.id.Project,
-				Region:   a.id.Region,
-				Resource: a.id.Address,
-				RegionSetLabelsRequestResource: &pb.RegionSetLabelsRequest{
-					Labels:           a.desired.Labels,
-					LabelFingerprint: a.actual.LabelFingerprint,
-				},
-			}
-			op, err := a.gcpClient.SetLabels(ctx, req)
-			if err != nil {
-				return fmt.Errorf("updating ComputeRegionalAddress labels %s: %w", a.id, err)
-			}
-			if err = op.Wait(ctx); err != nil {
-				return fmt.Errorf("waiting ComputeRegionalAddress %s labels update: %w", a.id, err)
-			}
+	// Only labels changed
+	log.V(2).Info("updating ComputeAddress labels", "name", a.id)
+	labels := desiredLabels
+	if labels == nil {
+		labels = make(map[string]string)
+	}
+	if a.id.IsGlobal() {
+		req := &pb.SetLabelsGlobalAddressRequest{
+			Project:  a.id.Project,
+			Resource: a.id.Address,
+			GlobalSetLabelsRequestResource: &pb.GlobalSetLabelsRequest{
+				Labels:           labels,
+				LabelFingerprint: a.actual.LabelFingerprint,
+			},
 		}
-
-		// Retrieve latest state after update
-		latest, err := a.get(ctx)
+		op, err := a.gcpGlobalClient.SetLabels(ctx, req)
 		if err != nil {
-			return fmt.Errorf("getting ComputeAddress %s after labels update: %w", a.id, err)
+			return fmt.Errorf("updating ComputeGlobalAddress labels %s: %w", a.id, err)
 		}
-		return a.updateStatus(ctx, updateOp, latest)
+		if err = op.Wait(ctx); err != nil {
+			return fmt.Errorf("waiting ComputeGlobalAddress %s labels update: %w", a.id, err)
+		}
+	} else {
+		req := &pb.SetLabelsAddressRequest{
+			Project:  a.id.Project,
+			Region:   a.id.Region,
+			Resource: a.id.Address,
+			RegionSetLabelsRequestResource: &pb.RegionSetLabelsRequest{
+				Labels:           labels,
+				LabelFingerprint: a.actual.LabelFingerprint,
+			},
+		}
+		op, err := a.gcpClient.SetLabels(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating ComputeRegionalAddress labels %s: %w", a.id, err)
+		}
+		if err = op.Wait(ctx); err != nil {
+			return fmt.Errorf("waiting ComputeRegionalAddress %s labels update: %w", a.id, err)
+		}
 	}
 
-	// Surfacing exact diff back to the user
-	diffs.Object = updateOp.GetUnstructured()
-	structuredreporting.ReportDiff(ctx, diffs)
-
-	// Since ComputeAddress spec is immutable, any change is not supported.
-	return fmt.Errorf("ComputeAddress is immutable and cannot be updated")
+	// Retrieve latest state after update
+	latest, err := a.get(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ComputeAddress %s after labels update: %w", a.id, err)
+	}
+	return a.updateStatus(ctx, updateOp, latest)
 }
 
 func (a *ComputeAddressAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
@@ -421,36 +424,4 @@ func (a *ComputeAddressAdapter) updateStatus(ctx context.Context, op directbase.
 	}
 
 	return op.UpdateStatus(ctx, status, nil)
-}
-
-func compareAddress(ctx context.Context, actual, desired *pb.Address) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
-	maskedActual, err := mappers.OnlySpecFields(actual, ComputeAddressSpec_v1beta1_FromProto, ComputeAddressSpec_v1beta1_ToProto)
-	if err != nil {
-		return nil, nil, err
-	}
-	maskedActual.Name = desired.Name
-	maskedActual.Labels = actual.Labels
-
-	clonedDesired := proto.CloneOf(desired)
-
-	populateDefaults := func(obj *pb.Address) {
-		// Even if empty, it's a good pattern to define and populate GCP/server defaults here
-		if obj.AddressType == nil {
-			obj.AddressType = direct.PtrTo("EXTERNAL")
-		}
-		if obj.IpVersion == nil {
-			obj.IpVersion = direct.PtrTo("IPV4")
-		}
-		if obj.NetworkTier == nil {
-			obj.NetworkTier = direct.PtrTo("PREMIUM")
-		}
-	}
-	populateDefaults(maskedActual)
-	populateDefaults(clonedDesired)
-
-	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, clonedDesired.ProtoReflect(), maskedActual.ProtoReflect())
-	if err != nil {
-		return nil, nil, err
-	}
-	return diffs, updateMask, nil
 }

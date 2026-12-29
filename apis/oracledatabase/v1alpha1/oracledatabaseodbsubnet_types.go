@@ -20,7 +20,6 @@
 package v1alpha1
 
 import (
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -31,18 +30,14 @@ var OracleDatabaseODBSubnetGVK = GroupVersion.WithKind("OracleDatabaseODBSubnet"
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.OdbSubnet
 // +kcc:required-from-proto
 type OracleDatabaseODBSubnetSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
-
-	// A reference to the projects/{project}/locations/{location}/odbNetworks/{odb_network} this resource belongs to.
-	// +kcc:guess
-	// OdbNetworkRef *OracleDatabaseODBNetworkRef `json:"odbNetworkRef,omitempty"`
+	// The OracleDatabaseODBNetwork this OracleDatabaseODBSubnet is created under.
+	// +required
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="parentRef is immutable"
+	ParentRef *OracleDatabaseODBNetworkRef `json:"parentRef"`
 
 	// The OracleDatabaseODBSubnet name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Required. Immutable. The CIDR range of the subnet.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.OdbSubnet.cidr_range
 	// +required
@@ -92,6 +87,7 @@ type OracleDatabaseODBSubnetObservedState struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/managed-by-kcc=true"
 // +kubebuilder:metadata:labels="cnrm.cloud.google.com/system=true"
+// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"
 // +kubebuilder:printcolumn:name="Age",JSONPath=".metadata.creationTimestamp",type="date"
 // +kubebuilder:printcolumn:name="Ready",JSONPath=".status.conditions[?(@.type=='Ready')].status",type="string",description="When 'True', the most recent reconcile of the resource succeeded"
 // +kubebuilder:printcolumn:name="Status",JSONPath=".status.conditions[?(@.type=='Ready')].reason",type="string",description="The reason for the value in 'Ready'"
@@ -99,6 +95,7 @@ type OracleDatabaseODBSubnetObservedState struct {
 
 // OracleDatabaseODBSubnet is the Schema for the OracleDatabaseODBSubnet API
 // +k8s:openapi-gen=true
+// +kubebuilder:metadata:labels="cnrm.cloud.google.com/experimental=true"
 type OracleDatabaseODBSubnet struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`

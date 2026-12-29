@@ -15,12 +15,11 @@
 // API sources for OracleDatabaseDatabaseConnection, recorded by generate-types:
 // +kcc:source:proto=https://github.com/googleapis/googleapis/blob/9c0bfc06db6841da058b88c7054153ac22fc2465/google/cloud/oracledatabase/v1/database_connection.proto
 // +kcc:source:service-docs=https://cloud.google.com/oracle/database/docs
-// +kcc:guess=source-link reason=verify-resource-docs-link
-// +kcc:source:resource-docs=https://docs.cloud.google.com/oracle/database/docs/reference/rest/v1/projects.locations.databaseConnections
 
 package v1alpha1
 
 import (
+	parent "github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/parent"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -32,14 +31,11 @@ var OracleDatabaseDatabaseConnectionGVK = GroupVersion.WithKind("OracleDatabaseD
 // +kcc:spec:proto=google.cloud.oracledatabase.v1.DatabaseConnection
 // +kcc:required-from-proto
 type OracleDatabaseDatabaseConnectionSpec struct {
-	// The project that this resource belongs to.
-	ProjectRef *refsv1beta1.ProjectRef `json:"projectRef"`
-
-	// The location of this resource.
-	Location *string `json:"location"`
+	*parent.ProjectAndLocationRef `json:",inline"`
 
 	// The OracleDatabaseDatabaseConnection name. If not given, the metadata.name will be used.
 	ResourceID *string `json:"resourceID,omitempty"`
+
 	// Optional. Optional: The resource name of the GCP Secret Manager secret
 	//  version containing base64 encoded content of the Oracle Wallet ZIP file
 	//  required for mTLS/TLS connections. Format:
@@ -47,12 +43,12 @@ type OracleDatabaseDatabaseConnectionSpec struct {
 	//  service's Per-Product Per-Project Service Account (P4SA) must have the
 	//  'secretmanager.secretAccessor' permission on this secret.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseConnection.wallet_secret_version
-	WalletSecretVersion *string `json:"walletSecretVersion,omitempty"`
+	WalletSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"walletSecretVersionRef,omitempty"`
 
 	// Optional. Immutable. For Oracle Database@Google cloud resources.
 	//  Format: projects/{project}/locations/{location}/odbNetworks/{odbNetwork}
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseConnection.odb_network
-	OdbNetwork *string `json:"odbNetwork,omitempty"`
+	OdbNetworkRef *OracleDatabaseODBNetworkRef `json:"odbNetworkRef,omitempty"`
 
 	// Optional. Immutable. User-friendly display name for the connection.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseConnection.display_name
@@ -68,7 +64,7 @@ type OracleDatabaseDatabaseConnectionSpec struct {
 	//  The service's Per-Product Per-Project Service Account (P4SA)
 	//  must have the 'secretmanager.secretAccessor' permission on this secret.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.DatabaseConnection.password_secret_version
-	PasswordSecretVersion *string `json:"passwordSecretVersion,omitempty"`
+	PasswordSecretVersionRef *refsv1beta1.SecretManagerSecretVersionRef `json:"passwordSecretVersionRef,omitempty"`
 
 	// Required. Immutable. Oracle Easy Connect or TNS connection string.
 	//  Example: "your-db-host.example.com:1521/YOUR_SERVICE_NAME"

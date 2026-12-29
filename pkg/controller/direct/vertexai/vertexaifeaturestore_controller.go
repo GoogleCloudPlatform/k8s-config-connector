@@ -182,7 +182,13 @@ func (a *FeaturestoreAdapter) Update(ctx context.Context, updateOp *directbase.U
 
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		status := &krm.VertexAIFeaturestoreStatus{}
+		status.ObservedState = VertexAIFeaturestoreObservedState_FromProto(mapCtx, a.actual)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
@@ -215,6 +221,7 @@ func (a *FeaturestoreAdapter) Update(ctx context.Context, updateOp *directbase.U
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

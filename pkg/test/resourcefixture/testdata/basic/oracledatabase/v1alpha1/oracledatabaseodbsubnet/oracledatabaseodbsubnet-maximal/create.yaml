@@ -1,0 +1,12 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseODBSubnet
+metadata:
+  name: odbsubnet-maximal-${uniqueId}
+spec:
+  parentRef:
+    name: odbnetwork-maximal-${uniqueId}
+  cidrRange: 10.1.0.0/24
+  purpose: CLIENT_SUBNET
+  labels:
+    env: test
+    team: dba

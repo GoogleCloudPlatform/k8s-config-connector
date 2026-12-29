@@ -7,6 +7,7 @@ metadata:
     cnrm.cloud.google.com/version: 0.0.0-dev
   creationTimestamp: null
   labels:
+    cnrm.cloud.google.com/experimental: "true"
     cnrm.cloud.google.com/managed-by-kcc: "true"
     cnrm.cloud.google.com/system: "true"
   name: oracledatabaseodbsubnets.oracledatabase.cnrm.cloud.google.com
@@ -71,11 +72,9 @@ spec:
                   type: string
                 description: Optional. Labels or tags associated with the resource.
                 type: object
-              location:
-                description: The location of this resource.
-                type: string
-              projectRef:
-                description: The project that this resource belongs to.
+              parentRef:
+                description: The OracleDatabaseODBNetwork this OracleDatabaseODBSubnet
+                  is created under.
                 oneOf:
                 - not:
                     required:
@@ -92,20 +91,19 @@ spec:
                   - external
                 properties:
                   external:
-                    description: The `projectID` field of a project, when not managed
-                      by Config Connector.
-                    type: string
-                  kind:
-                    description: The kind of the Project resource; optional but must
-                      be `Project` if provided.
+                    description: A reference to an externally managed OracleDatabaseODBNetwork
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/odbNetworks/{{odbNetworkID}}".
                     type: string
                   name:
-                    description: The `name` field of a `Project` resource.
+                    description: The name of a OracleDatabaseODBNetwork resource.
                     type: string
                   namespace:
-                    description: The `namespace` field of a `Project` resource.
+                    description: The namespace of a OracleDatabaseODBNetwork resource.
                     type: string
                 type: object
+                x-kubernetes-validations:
+                - message: parentRef is immutable
+                  rule: self == oldSelf
               purpose:
                 description: Required. Immutable. Purpose of the subnet.
                 type: string
@@ -115,8 +113,7 @@ spec:
                 type: string
             required:
             - cidrRange
-            - location
-            - projectRef
+            - parentRef
             - purpose
             type: object
           status:

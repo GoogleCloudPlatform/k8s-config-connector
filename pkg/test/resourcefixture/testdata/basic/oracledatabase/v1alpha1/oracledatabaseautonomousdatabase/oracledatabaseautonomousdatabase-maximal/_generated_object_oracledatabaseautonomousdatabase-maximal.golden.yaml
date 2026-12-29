@@ -1,0 +1,92 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseAutonomousDatabase
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: autonomousdatabase-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  adminPasswordSecretVersionRef:
+    external: projects/${projectId}/secrets/secret-${uniqueId}/versions/1
+  cidr: 10.5.0.0/24
+  database: database${uniqueId}
+  displayName: Maximal Autonomous Database Updated
+  labels:
+    env: staging
+    team: dba-ops
+  location: us-east4
+  networkRef:
+    external: projects/${projectId}/global/networks/network-${uniqueId}
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}
+  projectRef:
+    external: ${projectId}
+  properties:
+    allowlistedIPs:
+    - 10.0.0.0/16
+    backupRetentionPeriodDays: 30
+    characterSet: AL32UTF8
+    computeCount: 2
+    cpuCoreCount: 2
+    customerContacts:
+    - email: dba@example.com
+    dataStorageSizeGB: 1024
+    dataStorageSizeTb: 1
+    dbEdition: ENTERPRISE_EDITION
+    dbVersion: 19c
+    dbWorkload: OLTP
+    encryptionKey:
+      kmsKeyRef:
+        external: projects/${projectId}/locations/us-east4/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}
+      provider: GOOGLE_MANAGED
+    isAutoScalingEnabled: true
+    isStorageAutoScalingEnabled: true
+    licenseType: LICENSE_INCLUDED
+    localAdgAutoFailoverMaxDataLossLimitDuration: 60
+    localDataGuardEnabled: false
+    maintenanceScheduleType: REGULAR
+    mtlsConnectionRequired: false
+    nCharacterSet: AL16UTF16
+    privateEndpointIP: 10.5.0.10
+    privateEndpointLabel: pe-${uniqueId}
+    refreshableClone: false
+    secretID: secret-id-${uniqueId}
+    vaultID: vault-id-${uniqueId}
+  sourceConfig:
+    autoRefreshFrequencySeconds: 3600
+    autoRefreshPointLagSeconds: 60
+    autoRefreshStartTime: "2026-12-30T00:00:00Z"
+    automaticBackupsReplicationEnabled: false
+    autonomousDatabaseBackupRef:
+      external: projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}
+    autonomousDatabaseRef:
+      external: projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}
+    backupTime: "2026-12-29T12:00:00Z"
+    cloneType: FULL
+    refreshableMode: MANUAL
+    sourceType: CLONE_DATABASE
+    useLatestAvailableBackup: false
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    entitlementID: entitlement-autonomousdatabase-maximal-${uniqueId}
+    properties:
+      actualUsedDataStorageSizeTb: 1
+      allocatedStorageSizeTb: 1
+      ociURL: https://cloud.oracle.com/db/autonomous/ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}
+      ocid: ocid1.autonomousdatabase.oc1..autonomousdatabase-maximal-${uniqueId}
+      state: AVAILABLE

@@ -1,0 +1,67 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseAutonomousDatabase
+metadata:
+  name: autonomousdatabase-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  database: database${uniqueId}
+  displayName: Maximal Autonomous Database
+  labels:
+    env: test
+    team: dba
+  cidr: 10.5.0.0/24
+  networkRef:
+    external: projects/${projectId}/global/networks/network-${uniqueId}
+  odbNetworkRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/odbnet-${uniqueId}/odbSubnets/odbsub-${uniqueId}
+  adminPasswordSecretVersionRef:
+    external: projects/${projectId}/secrets/secret-${uniqueId}/versions/1
+  properties:
+    computeCount: 2
+    cpuCoreCount: 2
+    dataStorageSizeTb: 1
+    dataStorageSizeGB: 1024
+    dbWorkload: OLTP
+    dbEdition: ENTERPRISE_EDITION
+    characterSet: AL32UTF8
+    nCharacterSet: AL16UTF16
+    privateEndpointIP: 10.5.0.10
+    privateEndpointLabel: pe-${uniqueId}
+    dbVersion: 19c
+    isAutoScalingEnabled: true
+    isStorageAutoScalingEnabled: true
+    licenseType: LICENSE_INCLUDED
+    customerContacts:
+      - email: dba@example.com
+    secretID: secret-id-${uniqueId}
+    vaultID: vault-id-${uniqueId}
+    maintenanceScheduleType: REGULAR
+    mtlsConnectionRequired: false
+    backupRetentionPeriodDays: 30
+    allowlistedIPs:
+      - 10.0.0.0/16
+    localDataGuardEnabled: false
+    localAdgAutoFailoverMaxDataLossLimitDuration: 60
+    refreshableClone: false
+    encryptionKey:
+      provider: GOOGLE_MANAGED
+      kmsKeyRef:
+        external: projects/${projectId}/locations/us-east4/keyRings/keyring-${uniqueId}/cryptoKeys/key-${uniqueId}
+  sourceConfig:
+    sourceType: CLONE_DATABASE
+    cloneType: FULL
+    refreshableMode: MANUAL
+    autoRefreshFrequencySeconds: 3600
+    autoRefreshPointLagSeconds: 60
+    autoRefreshStartTime: "2026-12-30T00:00:00Z"
+    automaticBackupsReplicationEnabled: false
+    backupTime: "2026-12-29T12:00:00Z"
+    useLatestAvailableBackup: false
+    autonomousDatabaseRef:
+      external: projects/${projectId}/locations/us-east4/autonomousDatabases/adb-source-${uniqueId}
+    autonomousDatabaseBackupRef:
+      external: projects/${projectId}/locations/us-east4/autonomousDatabaseBackups/backup-${uniqueId}

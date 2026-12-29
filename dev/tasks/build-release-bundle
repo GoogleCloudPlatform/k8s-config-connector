@@ -118,6 +118,7 @@ BLOCKED_KINDS=(
     "CloudRunWorkerPool"
     "CloudTasksQueue"
     "ComputeInstanceGroupManagerResizeRequest"
+    "ComputePublicDelegatedPrefix"
     "ContactCenterInsightsConversation"
     "DatabaseMigrationConnectionProfile"
     "DatabaseMigrationJob"
@@ -158,11 +159,8 @@ BLOCKED_KINDS=(
     "NotebookRuntime"
     "NotebooksRuntime"
     "NotebooksSchedule"
-    "OracleDatabaseAutonomousDatabase"
     "OracleDatabaseCloudVMCluster"
     "OracleDatabaseDatabaseConnection"
-    "OracleDatabaseGoldengateDeployment"
-    "OracleDatabaseODBSubnet"
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
     "SQLAdminCustomerManagedCertificateConfig"
@@ -197,7 +195,6 @@ BLOCKED_KINDS=(
     "VMMigrationDatacenterConnector"
     "VMMigrationMigratingVM"
     "VMMigrationSource"
-    "VMwareEngineManagementDNSZoneBinding"
     "VMwareEnginePrivateConnection"
 )
 

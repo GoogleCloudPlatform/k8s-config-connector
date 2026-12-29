@@ -42,6 +42,7 @@ func main() {
 	flag.BoolVar(&opt.Flatten, "flatten", false, "Flatten output to path=type lines (easier for diffing)")
 	flag.BoolVar(&opt.IgnoreIntegerTypeDifferences, "ignore-integer-type-differences", opt.IgnoreIntegerTypeDifferences, "Treat int32 and int64 as equivalent to integer when diffing.")
 	flag.BoolVar(&opt.AllowStatusExternalRefAddition, "allow-status-external-ref-addition", opt.AllowStatusExternalRefAddition, "Ignore additions of status.externalRef=string.")
+	flag.BoolVar(&opt.AllowDefaultControllerLabel, "allow-default-controller-label", opt.AllowDefaultControllerLabel, "Ignore additions or changes of metadata.labels.cnrm.cloud.google.com/default-controller.")
 
 	flag.Parse()
 
@@ -69,6 +70,9 @@ type ConvertOptions struct {
 
 	// AllowStatusExternalRefAddition ignores additions of status.externalRef=string.
 	AllowStatusExternalRefAddition bool
+
+	// AllowDefaultControllerLabel ignores additions or changes of metadata.labels.cnrm.cloud.google.com/default-controller.
+	AllowDefaultControllerLabel bool
 }
 
 func Run(ctx context.Context, opt ConvertOptions, out io.Writer) error {
@@ -145,7 +149,7 @@ func Run(ctx context.Context, opt ConvertOptions, out io.Writer) error {
 
 func diffCRD(out io.Writer, crd1, crd2 *apiextensionsv1.CustomResourceDefinition, opt ConvertOptions) error {
 	// Metadata Diffs
-	if err := diffMetadata(out, crd1, crd2); err != nil {
+	if err := diffMetadata(out, crd1, crd2, opt); err != nil {
 		return fmt.Errorf("diffing metadata: %w", err)
 	}
 
@@ -168,10 +172,10 @@ func diffCRD(out io.Writer, crd1, crd2 *apiextensionsv1.CustomResourceDefinition
 	return nil
 }
 
-func diffMetadata(out io.Writer, crd1, crd2 *apiextensionsv1.CustomResourceDefinition) error {
+func diffMetadata(out io.Writer, crd1, crd2 *apiextensionsv1.CustomResourceDefinition, opt ConvertOptions) error {
 	var buf bytes.Buffer
-	printMapDiff(&buf, "metadata.labels", crd1.Labels, crd2.Labels)
-	printMapDiff(&buf, "metadata.annotations", crd1.Annotations, crd2.Annotations)
+	printMapDiff(&buf, "metadata.labels", crd1.Labels, crd2.Labels, opt)
+	printMapDiff(&buf, "metadata.annotations", crd1.Annotations, crd2.Annotations, opt)
 
 	if buf.Len() > 0 {
 		fmt.Fprintln(out, "metadata:")
@@ -227,7 +231,7 @@ func diffNames(out io.Writer, crd1, crd2 *apiextensionsv1.CustomResourceDefiniti
 	return nil
 }
 
-func printMapDiff(out io.Writer, prefix string, m1, m2 map[string]string) {
+func printMapDiff(out io.Writer, prefix string, m1, m2 map[string]string, opt ConvertOptions) {
 	keys := make(map[string]bool)
 	for k := range m1 {
 		keys[k] = true
@@ -237,6 +241,9 @@ func printMapDiff(out io.Writer, prefix string, m1, m2 map[string]string) {
 	}
 
 	for _, k := range slices.Sorted(maps.Keys(keys)) {
+		if opt.AllowDefaultControllerLabel && prefix == "metadata.labels" && k == "cnrm.cloud.google.com/default-controller" {
+			continue
+		}
 		v1, ok1 := m1[k]
 		v2, ok2 := m2[k]
 

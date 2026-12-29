@@ -1,0 +1,6 @@
+- caisURL: //oracledatabase.googleapis.com/projects/${projectId}/locations/us-east4/autonomousDatabases/autonomousdatabase-maximal-${uniqueId}
+  group: oracledatabase.cnrm.cloud.google.com
+  kind: OracleDatabaseAutonomousDatabase
+  name: autonomousdatabase-maximal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

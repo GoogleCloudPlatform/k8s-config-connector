@@ -24,16 +24,47 @@ package v1alpha1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.Resource = &OracleDatabaseODBSubnet{}
+	_ identity.IdentityV2 = &OracleDatabaseODBSubnetIdentity{}
+	_ identity.Resource   = &OracleDatabaseODBSubnet{}
 )
+
+var OracleDatabaseODBSubnetIdentityFormat = gcpurls.Template[OracleDatabaseODBSubnetIdentity]("oracledatabase.googleapis.com", "projects/{project}/locations/{location}/odbNetworks/{odbNetwork}/odbSubnets/{odbSubnet}")
+
+// OracleDatabaseODBSubnetIdentity is the identity of a GCP OracleDatabaseODBSubnet resource.
+// +k8s:deepcopy-gen=false
+type OracleDatabaseODBSubnetIdentity struct {
+	Project    string
+	Location   string
+	OdbNetwork string
+	OdbSubnet  string
+}
+
+func (i *OracleDatabaseODBSubnetIdentity) String() string {
+	return OracleDatabaseODBSubnetIdentityFormat.ToString(*i)
+}
+
+func (i *OracleDatabaseODBSubnetIdentity) FromExternal(ref string) error {
+	parsed, match, err := OracleDatabaseODBSubnetIdentityFormat.Parse(ref)
+	if err != nil {
+		return fmt.Errorf("format of OracleDatabaseODBSubnet external=%q was not known (use %s): %w", ref, OracleDatabaseODBSubnetIdentityFormat.CanonicalForm(), err)
+	}
+	if !match {
+		return fmt.Errorf("format of OracleDatabaseODBSubnet external=%q was not known (use %s)", ref, OracleDatabaseODBSubnetIdentityFormat.CanonicalForm())
+	}
+
+	*i = *parsed
+	return nil
+}
 
 func (i *OracleDatabaseODBSubnetIdentity) Host() string {
 	return OracleDatabaseODBSubnetIdentityFormat.Host()
@@ -49,28 +80,19 @@ func getIdentityFromOracleDatabaseODBSubnetSpec(ctx context.Context, reader clie
 		return nil, fmt.Errorf("cannot resolve resource ID: %w", err)
 	}
 
-	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve project: %w", err)
+	if obj.Spec.ParentRef == nil {
+		return nil, fmt.Errorf("spec.parentRef is required")
 	}
-
-	location, err := refs.GetLocation(obj)
-	if err != nil {
-		return nil, fmt.Errorf("cannot resolve location: %w", err)
+	parentRef := *obj.Spec.ParentRef
+	if err := parentRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+		return nil, fmt.Errorf("resolving spec.parentRef: %w", err)
 	}
-
-	// +kcc:guess reason=identity-root-unknown
-	odbNetwork := ""
-	if odbNetwork == "" {
-		return nil, fmt.Errorf("cannot resolve odb_network for OracleDatabaseODBSubnet")
+	parsed := &OracleDatabaseODBSubnetIdentity{}
+	if err := parsed.FromExternal(strings.TrimSuffix(parentRef.GetExternal(), "/") + "/odbSubnets" + "/" + resourceID); err != nil {
+		return nil, fmt.Errorf("parsing spec.parentRef external=%q: %w", parentRef.GetExternal(), err)
 	}
-
-	return &OracleDatabaseODBSubnetIdentity{
-		Project:    projectID,
-		Location:   location,
-		OdbNetwork: odbNetwork,
-		OdbSubnet:  resourceID,
-	}, nil
+	parsed.OdbSubnet = resourceID
+	return parsed, nil
 }
 
 func (obj *OracleDatabaseODBSubnet) GetIdentity(ctx context.Context, reader client.Reader) (identity.Identity, error) {
