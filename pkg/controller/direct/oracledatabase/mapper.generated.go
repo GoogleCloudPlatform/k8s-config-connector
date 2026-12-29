@@ -1458,6 +1458,58 @@ func GoldengateBackupScheduleObservedState_ToProto(mapCtx *direct.MapContext, in
 	return out
 }
 
+func GoldengateConnectionAssignmentProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionAssignmentProperties) *krm.GoldengateConnectionAssignmentProperties {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateConnectionAssignmentProperties{}
+	// MISSING: Ocid
+	out.GoldengateConnection = direct.LazyPtr(in.GetGoldengateConnection())
+	out.GoldengateDeployment = direct.LazyPtr(in.GetGoldengateDeployment())
+	// MISSING: Alias
+	// MISSING: State
+	return out
+}
+
+func GoldengateConnectionAssignmentProperties_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateConnectionAssignmentProperties) *pb.GoldengateConnectionAssignmentProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnectionAssignmentProperties{}
+	// MISSING: Ocid
+	out.GoldengateConnection = direct.ValueOf(in.GoldengateConnection)
+	out.GoldengateDeployment = direct.ValueOf(in.GoldengateDeployment)
+	// MISSING: Alias
+	// MISSING: State
+	return out
+}
+
+func GoldengateConnectionAssignmentPropertiesObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionAssignmentProperties) *krm.GoldengateConnectionAssignmentPropertiesObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.GoldengateConnectionAssignmentPropertiesObservedState{}
+	out.Ocid = direct.LazyPtr(in.GetOcid())
+	// MISSING: GoldengateConnection
+	// MISSING: GoldengateDeployment
+	out.Alias = direct.LazyPtr(in.GetAlias())
+	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
+	return out
+}
+
+func GoldengateConnectionAssignmentPropertiesObservedState_ToProto(mapCtx *direct.MapContext, in *krm.GoldengateConnectionAssignmentPropertiesObservedState) *pb.GoldengateConnectionAssignmentProperties {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnectionAssignmentProperties{}
+	out.Ocid = direct.ValueOf(in.Ocid)
+	// MISSING: GoldengateConnection
+	// MISSING: GoldengateDeployment
+	out.Alias = direct.ValueOf(in.Alias)
+	out.State = direct.Enum_ToProto[pb.GoldengateConnectionAssignmentProperties_State](mapCtx, in.State)
+	return out
+}
+
 func GoldengateConnectionProperties_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionProperties) *krm.GoldengateConnectionProperties {
 	if in == nil {
 		return nil
@@ -3325,6 +3377,54 @@ func OracleDatabaseExascaleDBStorageVaultSpec_ToProto(mapCtx *direct.MapContext,
 	if in.ExadataInfrastructureRef != nil {
 		out.ExadataInfrastructure = in.ExadataInfrastructureRef.External
 	}
+	return out
+}
+
+func OracleDatabaseGoldengateConnectionAssignmentObservedState_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionAssignment) *krm.OracleDatabaseGoldengateConnectionAssignmentObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseGoldengateConnectionAssignmentObservedState{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionAssignmentPropertiesObservedState_FromProto(mapCtx, in.GetProperties())
+	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
+	out.EntitlementID = direct.LazyPtr(in.GetEntitlementId())
+	return out
+}
+
+func OracleDatabaseGoldengateConnectionAssignmentObservedState_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateConnectionAssignmentObservedState) *pb.GoldengateConnectionAssignment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnectionAssignment{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionAssignmentPropertiesObservedState_ToProto(mapCtx, in.Properties)
+	out.CreateTime = direct.StringTimestamp_ToProto(mapCtx, in.CreateTime)
+	out.EntitlementId = direct.ValueOf(in.EntitlementID)
+	return out
+}
+
+func OracleDatabaseGoldengateConnectionAssignmentSpec_FromProto(mapCtx *direct.MapContext, in *pb.GoldengateConnectionAssignment) *krm.OracleDatabaseGoldengateConnectionAssignmentSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.OracleDatabaseGoldengateConnectionAssignmentSpec{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionAssignmentProperties_FromProto(mapCtx, in.GetProperties())
+	out.Labels = in.Labels
+	out.DisplayName = direct.LazyPtr(in.GetDisplayName())
+	return out
+}
+
+func OracleDatabaseGoldengateConnectionAssignmentSpec_ToProto(mapCtx *direct.MapContext, in *krm.OracleDatabaseGoldengateConnectionAssignmentSpec) *pb.GoldengateConnectionAssignment {
+	if in == nil {
+		return nil
+	}
+	out := &pb.GoldengateConnectionAssignment{}
+	// MISSING: Name
+	out.Properties = GoldengateConnectionAssignmentProperties_ToProto(mapCtx, in.Properties)
+	out.Labels = in.Labels
+	out.DisplayName = direct.ValueOf(in.DisplayName)
 	return out
 }
 

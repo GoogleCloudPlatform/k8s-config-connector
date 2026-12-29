@@ -28,6 +28,7 @@
 // resource: OracleDatabaseGoldengateConnection:GoldengateConnection
 // resource: OracleDatabaseODBSubnet:OdbSubnet
 // resource: OracleDatabaseDatabaseConnection:DatabaseConnection
+// resource: OracleDatabaseGoldengateConnectionAssignment:GoldengateConnectionAssignment
 
 package v1alpha1
 
@@ -452,6 +453,24 @@ type GoldengateAzureDataLakeStorageConnectionProperties struct {
 type GoldengateBackupSchedule struct {
 }
 */
+
+// +kcc:proto=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties
+type GoldengateConnectionAssignmentProperties struct {
+
+	// Required. The GoldengateConnection resource to be assigned.
+	//  Format:
+	//  projects/{project}/locations/{location}/goldengateConnections/{goldengate_connection}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.goldengate_connection
+	// +required
+	GoldengateConnection *string `json:"goldengateConnection,omitempty"`
+
+	// Required. The GoldenGateDeployment to assign the connection to.
+	//  Format:
+	//  projects/{project}/locations/{location}/goldengateDeployments/{goldengate_deployment}
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.goldengate_deployment
+	// +required
+	GoldengateDeployment *string `json:"goldengateDeployment,omitempty"`
+}
 
 // +kcc:proto=google.cloud.oracledatabase.v1.GoldengateConnectionProperties
 type GoldengateConnectionProperties struct {
@@ -1591,6 +1610,23 @@ type GoldengateBackupScheduleObservedState struct {
 	// Output only. The timestamp of when the backup was scheduled.
 	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateBackupSchedule.backup_scheduled_time
 	BackupScheduledTime *string `json:"backupScheduledTime,omitempty"`
+}
+
+// +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties
+type GoldengateConnectionAssignmentPropertiesObservedState struct {
+	// Output only. The
+	//  [OCID](https://docs.cloud.oracle.com/Content/General/Concepts/identifiers.htm)
+	//  of the connection assignment being referenced.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.ocid
+	Ocid *string `json:"ocid,omitempty"`
+
+	// Output only. Credential store alias.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.alias
+	Alias *string `json:"alias,omitempty"`
+
+	// Output only. The lifecycle state of the connection assignment.
+	// +kcc:proto:field=google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.state
+	State *string `json:"state,omitempty"`
 }
 
 // +kcc:observedstate:proto=google.cloud.oracledatabase.v1.GoldengateConnectionProperties
