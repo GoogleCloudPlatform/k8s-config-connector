@@ -1,0 +1,6 @@
+- caisURL: //oracledatabase.googleapis.com/projects/${projectId}/locations/us-east4/databaseConnections/oracledatabasedatabaseconnection-minimal-${uniqueId}
+  group: oracledatabase.cnrm.cloud.google.com
+  kind: OracleDatabaseDatabaseConnection
+  name: oracledatabasedatabaseconnection-minimal-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

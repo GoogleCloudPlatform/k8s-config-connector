@@ -235,3 +235,60 @@ func (s *MockService) parseOdbSubnetParent(parent string) (*odbSubnetName, error
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "parent %q is malformed", parent)
 }
+
+// databaseConnectionName is a parsed databaseConnection name
+type databaseConnectionName struct {
+	Project            *projects.ProjectData
+	Location           string
+	DatabaseConnection string
+}
+
+func (n *databaseConnectionName) String() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location + "/databaseConnections/" + n.DatabaseConnection
+}
+
+func (n *databaseConnectionName) Parent() string {
+	return "projects/" + n.Project.ID + "/locations/" + n.Location
+}
+
+// parseDatabaseConnectionName parses a string into a databaseConnectionName.
+// The expected form is projects/<projectID>/locations/<location>/databaseConnections/<id>
+func (s *MockService) parseDatabaseConnectionName(name string) (*databaseConnectionName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "databaseConnections" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		name := &databaseConnectionName{
+			Project:            project,
+			Location:           tokens[3],
+			DatabaseConnection: tokens[5],
+		}
+
+		return name, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
+}
+
+func (s *MockService) parseDatabaseConnectionParent(parent string) (*databaseConnectionName, error) {
+	tokens := strings.Split(parent, "/")
+	if len(tokens) == 4 && tokens[0] == "projects" && tokens[2] == "locations" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+
+		return &databaseConnectionName{
+			Project:  project,
+			Location: tokens[3],
+		}, nil
+	}
+	return nil, status.Errorf(
+		codes.InvalidArgument,
+		"parent %q is not valid. expected format is projects/<projectID>/locations/<location>",
+		parent,
+	)
+}
