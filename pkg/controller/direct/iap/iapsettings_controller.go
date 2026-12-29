@@ -139,27 +139,25 @@ func (a *IAPSettingsAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	}
 
 	paths := calculateUpdateMask(desiredPb, a.actual)
-	if len(paths) == 0 {
+	if len(paths) > 0 {
+		desiredPb.Name = a.id.String() // explicitly set Name field for the underlying GCP API
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for _, path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
+		req := &pb.UpdateIapSettingsRequest{
+			IapSettings: desiredPb,
+			UpdateMask:  &fieldmaskpb.FieldMask{Paths: paths},
+		}
+		_, err := a.gcpClient.UpdateIapSettings(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating IAPSettings %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated IAPSettings", "name", a.id.String())
+	} else {
 		log.V(2).Info("no field needs update", "name", a.id.String())
-		status := &krm.IAPSettingsStatus{}
-		return updateOp.UpdateStatus(ctx, status, nil)
 	}
-
-	desiredPb.Name = a.id.String() // explicitly set Name field for the underlying GCP API
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for _, path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-	req := &pb.UpdateIapSettingsRequest{
-		IapSettings: desiredPb,
-		UpdateMask:  &fieldmaskpb.FieldMask{Paths: paths},
-	}
-	_, err := a.gcpClient.UpdateIapSettings(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating IAPSettings %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated IAPSettings", "name", a.id.String())
 
 	status := &krm.IAPSettingsStatus{}
 
