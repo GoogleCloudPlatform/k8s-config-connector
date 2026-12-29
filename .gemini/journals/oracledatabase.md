@@ -223,3 +223,15 @@
 - **Fixtures & Mutability**: Created minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabaseexadbvmcluster/` with `OracleDatabaseExascaleDBStorageVault` in `dependencies.yaml`, covering all spec fields and clearing all 24 missing field exceptions from `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. Recorded mock-only golden files (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) with zero real-GCP HTTP or audit logs.
 - **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseExadbVMCluster` CRD, regenerated CRD manifests via `./dev/tasks/generate-crds`, verified parent field conventions (`spec.projectRef` + `spec.location`), and verified release status.
 
+### [2026-12-29] Greenfield Types & Judgement Queue Triage for OracleDatabaseGoldengateConnectionAssignment
+- **Context**: Triaging `apis/oracledatabase/judgement_queue.yaml` and finalizing direct KRM types, identity, and references for `OracleDatabaseGoldengateConnectionAssignment` (proto `google.cloud.oracledatabase.v1.GoldengateConnectionAssignment` under issue #20093).
+- **Parent & Location**: `GoldengateConnectionAssignment` is a regional project-parented resource (`projects/{project}/locations/{location}/goldengateConnectionAssignments/{id}`). Inlined `*parent.ProjectAndLocationRef` in `OracleDatabaseGoldengateConnectionAssignmentSpec` to replace separate `ProjectRef` and `Location` fields.
+- **Top-Level Labels**: Retained `spec.labels` on `OracleDatabaseGoldengateConnectionAssignmentSpec` per greenfield direct resource standards.
+- **References**:
+  - Moved single-use `GoldengateConnectionAssignmentProperties` struct from `types.generated.go` to `oracledatabasegoldengateconnectionassignment_types.go`.
+  - Converted proto string field `goldengateConnection` to `GoldengateConnectionRef *OracleDatabaseGoldengateConnectionRef`.
+  - Converted proto string field `goldengateDeployment` to `GoldengateDeploymentRef *OracleDatabaseGoldengateDeploymentRef`.
+- **Code Generation & Mappers**: Regenerated code via `./apis/oracledatabase/generate.sh`. `mapper.generated.go` automatically generated `GoldengateConnectionRef` and `GoldengateDeploymentRef` mappings.
+- **Judgement Queue**: Resolved all 4 entries for `OracleDatabaseGoldengateConnectionAssignment` in `apis/oracledatabase/judgement_queue.yaml` (`untriaged-bulk-generation`, `location-or-parent-ref`, and the two `authoritative-proto-reference` entries).
+- **Validation**: Updated `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests, `TestRegisteredTemplatesMatchCAI`, `TestVerifyLabelsTestCasesExist`, and `apichecks` pass cleanly.
+

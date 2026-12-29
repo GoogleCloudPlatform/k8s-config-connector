@@ -72,10 +72,13 @@ spec:
                 description: Optional. The labels or tags associated with the GoldengateConnectionAssignment.
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -109,17 +112,71 @@ spec:
               properties:
                 description: Required. Immutable. The properties of the GoldengateConnectionAssignment.
                 properties:
-                  goldengateConnection:
+                  goldengateConnectionRef:
                     description: 'Required. The GoldengateConnection resource to be
                       assigned. Format: projects/{project}/locations/{location}/goldengateConnections/{goldengate_connection}'
-                    type: string
-                  goldengateDeployment:
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed OracleDatabaseGoldengateConnection
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/goldengateConnections/{{goldengateConnectionID}}".
+                        type: string
+                      name:
+                        description: The name of a OracleDatabaseGoldengateConnection
+                          resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a OracleDatabaseGoldengateConnection
+                          resource.
+                        type: string
+                    type: object
+                  goldengateDeploymentRef:
                     description: 'Required. The GoldenGateDeployment to assign the
                       connection to. Format: projects/{project}/locations/{location}/goldengateDeployments/{goldengate_deployment}'
-                    type: string
+                    oneOf:
+                    - not:
+                        required:
+                        - external
+                      required:
+                      - name
+                    - not:
+                        anyOf:
+                        - required:
+                          - name
+                        - required:
+                          - namespace
+                      required:
+                      - external
+                    properties:
+                      external:
+                        description: A reference to an externally managed OracleDatabaseGoldengateDeployment
+                          resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/goldengateDeployments/{{goldengateDeploymentID}}".
+                        type: string
+                      name:
+                        description: The name of a OracleDatabaseGoldengateDeployment
+                          resource.
+                        type: string
+                      namespace:
+                        description: The namespace of a OracleDatabaseGoldengateDeployment
+                          resource.
+                        type: string
+                    type: object
                 required:
-                - goldengateConnection
-                - goldengateDeployment
+                - goldengateConnectionRef
+                - goldengateDeploymentRef
                 type: object
               resourceID:
                 description: The OracleDatabaseGoldengateConnectionAssignment name.
