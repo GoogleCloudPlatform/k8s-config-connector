@@ -259,7 +259,6 @@ func (a *firestoreBackupScheduleAdapter) Export(ctx context.Context) (*unstructu
 
 	obj.SetGroupVersionKind(krm.FirestoreBackupScheduleGVK)
 	obj.Name = a.id.BackupSchedule
-	obj.Spec.ResourceID = direct.LazyPtr(a.id.BackupSchedule)
 
 	obj.Spec.DatabaseRef = v1beta1.FirestoreDatabaseRef{
 		External: fmt.Sprintf("projects/%s/databases/%s", a.id.Project, a.id.Database),

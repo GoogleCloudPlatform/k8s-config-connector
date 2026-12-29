@@ -96,10 +96,9 @@ spec:
                     type: string
                 type: object
               resourceID:
-                description: 'The FirestoreBackupSchedule ID (which is server-generated).
-                  This field is acquire-only: if not given, a new FirestoreBackupSchedule
-                  is created with a server-assigned ID; if given, Config Connector
-                  will acquire the existing resource with this ID.'
+                description: Immutable. Optional. The service-generated name of the
+                  resource. Used for acquisition only. Leave unset to create a new
+                  resource.
                 type: string
               retention:
                 description: |-
