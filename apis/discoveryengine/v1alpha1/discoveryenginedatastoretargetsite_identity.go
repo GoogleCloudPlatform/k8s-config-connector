@@ -74,8 +74,6 @@ func (i *DiscoveryEngineDataStoreTargetSiteIdentity) Host() string {
 }
 
 func getIdentityFromDiscoveryEngineDataStoreTargetSiteSpec(ctx context.Context, reader client.Reader, obj *DiscoveryEngineDataStoreTargetSite) (*DiscoveryEngineDataStoreTargetSiteIdentity, error) {
-	// For DiscoveryEngineDataStoreTargetSite, resourceID is optional / server-generated.
-	// We retrieve it directly from Spec.ResourceID to avoid falling back to GetName().
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
 
 	if obj.Spec.DataStoreRef == nil {

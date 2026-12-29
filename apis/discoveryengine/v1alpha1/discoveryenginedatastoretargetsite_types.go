@@ -27,7 +27,7 @@ type DiscoveryEngineDataStoreTargetSiteSpec struct {
 	// The DataStore this target site should be part of.
 	DataStoreRef *DiscoveryEngineDataStoreRef `json:"dataStoreRef,omitempty"`
 
-	// The DiscoveryEngineDataStoreTargetSite name. If not given, it will be server generated.
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
 
 	// Required. Input only. The user provided URI pattern from which the
