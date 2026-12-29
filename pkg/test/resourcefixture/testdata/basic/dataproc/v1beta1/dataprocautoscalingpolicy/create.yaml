@@ -20,6 +20,7 @@ spec:
   projectRef:
     external: projects/${projectId}
   location: "us-central1"
+  clusterType: "STANDARD"
   workerConfig:
     maxInstances: 2
   secondaryWorkerConfig:

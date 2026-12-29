@@ -89,3 +89,35 @@ func BasicYarnAutoscalingConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *k
 	out.ScaleDownMinWorkerFraction = direct.ValueOf(in.ScaleDownMinWorkerFraction)
 	return out
 }
+
+func DataprocAutoscalingPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.AutoscalingPolicy) *krm.DataprocAutoscalingPolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DataprocAutoscalingPolicySpec{}
+	// MISSING: ID
+	// MISSING: Name
+	out.BasicAlgorithm = BasicAutoscalingAlgorithm_v1beta1_FromProto(mapCtx, in.GetBasicAlgorithm())
+	out.WorkerConfig = InstanceGroupAutoscalingPolicyConfig_v1beta1_FromProto(mapCtx, in.GetWorkerConfig())
+	out.SecondaryWorkerConfig = SecondaryInstanceGroupAutoscalingPolicyConfig_v1beta1_FromProto(mapCtx, in.GetSecondaryWorkerConfig())
+	out.ClusterType = direct.Enum_FromProto(mapCtx, in.GetClusterType())
+	// MISSING: Labels
+	return out
+}
+
+func DataprocAutoscalingPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.DataprocAutoscalingPolicySpec) *pb.AutoscalingPolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AutoscalingPolicy{}
+	// MISSING: ID
+	// MISSING: Name
+	if oneof := BasicAutoscalingAlgorithm_v1beta1_ToProto(mapCtx, in.BasicAlgorithm); oneof != nil {
+		out.Algorithm = &pb.AutoscalingPolicy_BasicAlgorithm{BasicAlgorithm: oneof}
+	}
+	out.WorkerConfig = InstanceGroupAutoscalingPolicyConfig_v1beta1_ToProto(mapCtx, in.WorkerConfig)
+	out.SecondaryWorkerConfig = SecondaryInstanceGroupAutoscalingPolicyConfig_v1beta1_ToProto(mapCtx, in.SecondaryWorkerConfig)
+	out.ClusterType = direct.Enum_ToProto[pb.AutoscalingPolicy_ClusterType](mapCtx, in.ClusterType)
+	// MISSING: Labels
+	return out
+}
