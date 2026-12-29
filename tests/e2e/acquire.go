@@ -126,7 +126,6 @@ var acquireExceptions = map[string]string{
 	"DiscoveryEngineDataStoreTargetSite": "server-generated ID cannot be specified for acquisition",
 	"FirestoreBackupSchedule":            "server-generated ID cannot be specified; CRD lacks spec.resourceID",
 	"IAMServiceAccountKey":               "cannot be acquired; private key only returned on creation and import is not supported",
-	"NetworkManagementConnectivityTest":  "direct controller update fails with invalid update_mask path protocol",
 }
 
 // acquireFixtureOverrides maps a resource kind to a specific fixture name or TestKey,

@@ -23,14 +23,11 @@ package networkmanagement
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	gcp "cloud.google.com/go/networkmanagement/apiv1"
 	pb "cloud.google.com/go/networkmanagement/apiv1/networkmanagementpb"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/klog/v2"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -169,45 +166,33 @@ func (a *connectivityTestAdapter) Update(ctx context.Context, updateOp *directba
 		return err
 	}
 
-	mapCtx := &direct.MapContext{}
-	desired := a.desired.DeepCopy()
-	resource := NetworkManagementConnectivityTestSpec_ToProto(mapCtx, &desired.Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-	resource.Name = a.id.String() // Set the name for the update request
-
-	paths, err := common.CompareProtoMessage(resource, a.actual, common.BasicDiff)
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		NetworkManagementConnectivityTestSpec_FromProto,
+		NetworkManagementConnectivityTestSpec_ToProto,
+		nil,
+	)
 	if err != nil {
-		return fmt.Errorf("calculating diff for connectivity test %s: %w", a.id, err)
+		return err
 	}
-
-	topLevelFieldPaths := sets.New[string]()
-	for path, _ := range paths {
-		tokens := strings.Split(path, ".")
-		topLevelFieldPaths.Insert(tokens[0])
-	}
-	// Remove output-only fields.
-	topLevelFieldPaths.Delete("reachability_details")
 
 	var updated *pb.ConnectivityTest
-	if len(topLevelFieldPaths) == 0 {
+	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id)
 		// Still update the status to cover the use case of acquisition.
 		updated = a.actual
 	} else {
-		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-		for path := range paths {
-			report.AddField(path, nil, nil)
-		}
-		structuredreporting.ReportDiff(ctx, report)
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
-		updateMask := &fieldmaskpb.FieldMask{Paths: sets.List(topLevelFieldPaths)}
-		log.V(2).Info("updating fields", "name", a.id, "paths", updateMask.Paths)
+		diffRes.MergedDesired.Name = a.id.String()
+		log.V(2).Info("updating fields", "name", a.id, "paths", diffRes.FieldMask.Paths)
 
 		req := &pb.UpdateConnectivityTestRequest{
-			UpdateMask: updateMask,
-			Resource:   resource,
+			UpdateMask: diffRes.FieldMask,
+			Resource:   diffRes.MergedDesired,
 		}
 		op, err := a.gcpClient.UpdateConnectivityTest(ctx, req)
 		if err != nil {
@@ -218,11 +203,10 @@ func (a *connectivityTestAdapter) Update(ctx context.Context, updateOp *directba
 			return fmt.Errorf("networkmanagement connectivitytest %s waiting for update: %w", a.id.String(), err)
 		}
 		log.V(2).Info("successfully updated networkmanagement connectivitytest", "name", a.id)
-
-		updated = a.actual // Use the fetched resource for status update
 	}
 
 	status := &krm.NetworkManagementConnectivityTestStatus{}
+	mapCtx := &direct.MapContext{}
 	status.ObservedState = NetworkManagementConnectivityTestObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
