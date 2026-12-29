@@ -63,7 +63,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"workflowsworkflow_controller.go":                                        true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
-	"iapsettings_controller.go":                           true,
 	"managedkafkacluster_controller.go":                   true,
 	"managedkafkatopic_controller.go":                     true,
 	"secretmanagersecret_controller.go":                   true,
@@ -101,6 +100,7 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"dataplexcontent_controller.go":               true,
 	"dataplexenvironment_controller.go":           true,
 	"eventarcgooglechannelconfig_controller.go":   true,
+	"iapsettings_controller.go":                   true,
 	"kmsautokeyconfig_controller.go":              true,
 	"managedkafkaconsumergroup_controller.go":     true,
 	"modelarmorfloorsetting_controller.go":        true,
