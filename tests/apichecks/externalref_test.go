@@ -63,7 +63,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"workflowsworkflow_controller.go":                                        true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
-	"composerenvironment_controller.go":                   true,
 	"iapsettings_controller.go":                           true,
 	"managedkafkacluster_controller.go":                   true,
 	"managedkafkatopic_controller.go":                     true,
