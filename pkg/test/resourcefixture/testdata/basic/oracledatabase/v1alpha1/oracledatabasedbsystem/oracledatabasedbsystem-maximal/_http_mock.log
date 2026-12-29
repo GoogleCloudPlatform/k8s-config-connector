@@ -1,0 +1,1327 @@
+# Phase: CREATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "odbNetwork \"projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "odbNetwork \"projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks?%24alt=json%3Benum-encoding%3Dint&odbNetworkId=odbnetwork-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "network": "projects/${projectId}/global/networks/network-${uniqueId}"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OdbNetwork",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "entitlementId": "entitlement-odbnetwork-maximal-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+    "state": "AVAILABLE"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}%2FodbSubnets%2Fodbsubnet-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "odbSubnet \"projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "odbSubnet \"projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets?%24alt=json%3Benum-encoding%3Dint&odbSubnetId=odbsubnet-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}
+
+{
+  "cidrRange": "10.0.0.0/24",
+  "purpose": 1
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OdbSubnet",
+    "cidrRange": "10.0.0.0/24",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "purpose": "CLIENT_SUBNET",
+    "state": "AVAILABLE"
+  }
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsecret-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Secret [projects/${projectNumber}/secrets/secret-${uniqueId}] not found.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets?%24alt=json%3Benum-encoding%3Dint&secretId=secret-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}
+
+{
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "replication": {
+    "automatic": {}
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/secrets/secret-${uniqueId}",
+  "replication": {
+    "automatic": {}
+  }
+}
+
+---
+
+POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secret-${uniqueId}:addVersion?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Fsecrets%2Fsecret-${uniqueId}
+
+{
+  "parent": "projects/${projectId}/secrets/secret-${uniqueId}",
+  "payload": {
+    "data": "TW9ja1Bhc3N3b3JkMTIzIw=="
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/secret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 1
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FdbSystems%2Fdbsystem-maximal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/dbSystems?%24alt=json%3Benum-encoding%3Dint&dbSystemId=dbsystem-maximal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "displayName": "Maximal DB System ${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r2",
+  "labels": {
+    "env": "staging",
+    "tier": "enterprise"
+  },
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+  "properties": {
+    "computeCount": 2,
+    "computeModel": 1,
+    "dataCollectionOptions": {
+      "isDiagnosticsEventsEnabled": true,
+      "isIncidentLogsEnabled": true
+    },
+    "dataStorageSizeGb": 256,
+    "databaseEdition": 2,
+    "dbHome": {
+      "database": {
+        "adminPassword": "MockPassword123#",
+        "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}",
+        "characterSet": "AL32UTF8",
+        "databaseId": "db-${uniqueId}",
+        "dbHomeName": "Home1",
+        "dbName": "mockdb",
+        "dbUniqueName": "mockdb_uniq",
+        "ncharacterSet": "AL16UTF16",
+        "pluggableDatabaseId": "pdb-${uniqueId}",
+        "pluggableDatabaseName": "mockpdb",
+        "properties": {
+          "dbBackupConfig": {
+            "autoBackupEnabled": true,
+            "autoFullBackupDay": 1,
+            "autoFullBackupWindow": 1,
+            "autoIncrementalBackupWindow": 2,
+            "backupDeletionPolicy": 2,
+            "backupDestinationDetails": [
+              {
+                "type": 3
+              }
+            ],
+            "retentionPeriodDays": 30
+          },
+          "dbVersion": "19.0.0.0"
+        },
+        "tdeWalletPassword": "MockPassword123#",
+        "tdeWalletPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}"
+      },
+      "dbVersion": "19.0.0.0",
+      "displayName": "Home1",
+      "isUnifiedAuditingEnabled": true
+    },
+    "dbSystemOptions": {
+      "storageManagement": 1
+    },
+    "domain": "oracle.com",
+    "hostnamePrefix": "dbsys",
+    "initialDataStorageSizeGb": 256,
+    "licenseModel": 2,
+    "nodeCount": 1,
+    "privateIp": "10.0.0.15",
+    "recoStorageSizeGb": 128,
+    "shape": "VM.Standard.x86.4",
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+    ],
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.DbSystem",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal DB System ${uniqueId}",
+    "entitlementId": "entitlement-dbsystem-maximal-${uniqueId}",
+    "gcpOracleZone": "us-east4-b-r2",
+    "labels": {
+      "env": "staging",
+      "tier": "enterprise"
+    },
+    "name": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "ociUrl": "https://cloud.oracle.com/db/dbsystems/ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+    "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "properties": {
+      "computeCount": 2,
+      "computeModel": "ECPU",
+      "dataCollectionOptions": {
+        "isDiagnosticsEventsEnabled": true,
+        "isIncidentLogsEnabled": true
+      },
+      "dataStorageSizeGb": 256,
+      "databaseEdition": "ENTERPRISE_EDITION",
+      "dbHome": {
+        "database": {
+          "adminPassword": "MockPassword123#",
+          "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}",
+          "characterSet": "AL32UTF8",
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "databaseId": "db-${uniqueId}",
+          "dbHomeName": "Home1",
+          "dbName": "mockdb",
+          "dbUniqueName": "mockdb_uniq",
+          "gcpOracleZone": "us-east4-b-r2",
+          "name": "projects/${projectId}/locations/us-east4/databases/mockdb",
+          "ncharacterSet": "AL16UTF16",
+          "ociUrl": "https://cloud.oracle.com/db/databases/ocid1.database.oc1..dbsystem-maximal-${uniqueId}",
+          "pluggableDatabaseId": "pdb-${uniqueId}",
+          "pluggableDatabaseName": "mockpdb",
+          "properties": {
+            "dbBackupConfig": {
+              "autoBackupEnabled": true,
+              "autoFullBackupDay": "MONDAY",
+              "autoFullBackupWindow": "SLOT_ONE",
+              "autoIncrementalBackupWindow": "SLOT_TWO",
+              "backupDeletionPolicy": "DELETE_AFTER_RETENTION_PERIOD",
+              "backupDestinationDetails": [
+                {
+                  "type": "OBJECT_STORE"
+                }
+              ],
+              "retentionPeriodDays": 30
+            },
+            "dbVersion": "19.0.0.0",
+            "state": "AVAILABLE"
+          },
+          "tdeWalletPassword": "MockPassword123#",
+          "tdeWalletPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}"
+        },
+        "dbVersion": "19.0.0.0",
+        "displayName": "Home1",
+        "isUnifiedAuditingEnabled": true
+      },
+      "dbSystemOptions": {
+        "storageManagement": "ASM"
+      },
+      "domain": "oracle.com",
+      "hostname": "dbsys-dbsystem-maximal-${uniqueId}.oracle.com",
+      "hostnamePrefix": "dbsys",
+      "initialDataStorageSizeGb": 256,
+      "licenseModel": "BRING_YOUR_OWN_LICENSE",
+      "lifecycleState": "AVAILABLE",
+      "memorySizeGb": 32,
+      "nodeCount": 1,
+      "ocid": "ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+      "privateIp": "10.0.0.15",
+      "recoStorageSizeGb": 128,
+      "shape": "VM.Standard.x86.4",
+      "sshPublicKeys": [
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+      ],
+      "timeZone": {
+        "id": "UTC",
+        "version": "2023a"
+      }
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FdbSystems%2Fdbsystem-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal DB System ${uniqueId}",
+  "entitlementId": "entitlement-dbsystem-maximal-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r2",
+  "labels": {
+    "env": "staging",
+    "tier": "enterprise"
+  },
+  "name": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+  "ociUrl": "https://cloud.oracle.com/db/dbsystems/ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+  "properties": {
+    "computeCount": 2,
+    "computeModel": 1,
+    "dataCollectionOptions": {
+      "isDiagnosticsEventsEnabled": true,
+      "isIncidentLogsEnabled": true
+    },
+    "dataStorageSizeGb": 256,
+    "databaseEdition": 2,
+    "dbHome": {
+      "database": {
+        "adminPassword": "MockPassword123#",
+        "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}",
+        "characterSet": "AL32UTF8",
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "databaseId": "db-${uniqueId}",
+        "dbHomeName": "Home1",
+        "dbName": "mockdb",
+        "dbUniqueName": "mockdb_uniq",
+        "gcpOracleZone": "us-east4-b-r2",
+        "name": "projects/${projectId}/locations/us-east4/databases/mockdb",
+        "ncharacterSet": "AL16UTF16",
+        "ociUrl": "https://cloud.oracle.com/db/databases/ocid1.database.oc1..dbsystem-maximal-${uniqueId}",
+        "pluggableDatabaseId": "pdb-${uniqueId}",
+        "pluggableDatabaseName": "mockpdb",
+        "properties": {
+          "dbBackupConfig": {
+            "autoBackupEnabled": true,
+            "autoFullBackupDay": 1,
+            "autoFullBackupWindow": 1,
+            "autoIncrementalBackupWindow": 2,
+            "backupDeletionPolicy": 2,
+            "backupDestinationDetails": [
+              {
+                "type": 3
+              }
+            ],
+            "retentionPeriodDays": 30
+          },
+          "dbVersion": "19.0.0.0",
+          "state": 2
+        },
+        "tdeWalletPassword": "MockPassword123#",
+        "tdeWalletPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}"
+      },
+      "dbVersion": "19.0.0.0",
+      "displayName": "Home1",
+      "isUnifiedAuditingEnabled": true
+    },
+    "dbSystemOptions": {
+      "storageManagement": 1
+    },
+    "domain": "oracle.com",
+    "hostname": "dbsys-dbsystem-maximal-${uniqueId}.oracle.com",
+    "hostnamePrefix": "dbsys",
+    "initialDataStorageSizeGb": 256,
+    "licenseModel": 2,
+    "lifecycleState": 2,
+    "memorySizeGb": 32,
+    "nodeCount": 1,
+    "ocid": "ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+    "privateIp": "10.0.0.15",
+    "recoStorageSizeGb": 128,
+    "shape": "VM.Standard.x86.4",
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+    ],
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    }
+  }
+}
+
+---
+
+PATCH https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: db_system.name=projects%2F${projectId}%2Flocations%2Fus-east4%2FdbSystems%2Fdbsystem-maximal-${uniqueId}
+
+{
+  "displayName": "Maximal DB System ${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r2",
+  "labels": {
+    "env": "prod",
+    "tier": "enterprise-updated"
+  },
+  "name": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+  "properties": {
+    "computeCount": 2,
+    "computeModel": 1,
+    "dataCollectionOptions": {
+      "isDiagnosticsEventsEnabled": true,
+      "isIncidentLogsEnabled": true
+    },
+    "dataStorageSizeGb": 256,
+    "databaseEdition": 2,
+    "dbHome": {
+      "database": {
+        "adminPassword": "MockPassword123#",
+        "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}",
+        "characterSet": "AL32UTF8",
+        "databaseId": "db-${uniqueId}",
+        "dbHomeName": "Home1",
+        "dbName": "mockdb",
+        "dbUniqueName": "mockdb_uniq",
+        "name": "projects/${projectId}/locations/us-east4/databases/mockdb",
+        "ncharacterSet": "AL16UTF16",
+        "pluggableDatabaseId": "pdb-${uniqueId}",
+        "pluggableDatabaseName": "mockpdb",
+        "properties": {
+          "dbBackupConfig": {
+            "autoBackupEnabled": true,
+            "autoFullBackupDay": 1,
+            "autoFullBackupWindow": 1,
+            "autoIncrementalBackupWindow": 2,
+            "backupDeletionPolicy": 2,
+            "backupDestinationDetails": [
+              {
+                "type": 3
+              }
+            ],
+            "retentionPeriodDays": 30
+          },
+          "dbVersion": "19.0.0.0"
+        },
+        "tdeWalletPassword": "MockPassword123#",
+        "tdeWalletPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}"
+      },
+      "dbVersion": "19.0.0.0",
+      "displayName": "Home1",
+      "isUnifiedAuditingEnabled": true
+    },
+    "dbSystemOptions": {
+      "storageManagement": 1
+    },
+    "domain": "oracle.com",
+    "hostnamePrefix": "dbsys",
+    "initialDataStorageSizeGb": 256,
+    "licenseModel": 2,
+    "memorySizeGb": 32,
+    "nodeCount": 1,
+    "privateIp": "10.0.0.15",
+    "recoStorageSizeGb": 128,
+    "shape": "VM.Standard.x86.4",
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+    ],
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.DbSystem",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Maximal DB System ${uniqueId}",
+    "entitlementId": "entitlement-dbsystem-maximal-${uniqueId}",
+    "gcpOracleZone": "us-east4-b-r2",
+    "labels": {
+      "env": "prod",
+      "tier": "enterprise-updated"
+    },
+    "name": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "ociUrl": "https://cloud.oracle.com/db/dbsystems/ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+    "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "properties": {
+      "computeCount": 2,
+      "computeModel": "ECPU",
+      "dataCollectionOptions": {
+        "isDiagnosticsEventsEnabled": true,
+        "isIncidentLogsEnabled": true
+      },
+      "dataStorageSizeGb": 256,
+      "databaseEdition": "ENTERPRISE_EDITION",
+      "dbHome": {
+        "database": {
+          "adminPassword": "MockPassword123#",
+          "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}",
+          "characterSet": "AL32UTF8",
+          "createTime": "2024-04-01T12:34:56.123456Z",
+          "databaseId": "db-${uniqueId}",
+          "dbHomeName": "Home1",
+          "dbName": "mockdb",
+          "dbUniqueName": "mockdb_uniq",
+          "gcpOracleZone": "us-east4-b-r2",
+          "name": "projects/${projectId}/locations/us-east4/databases/mockdb",
+          "ncharacterSet": "AL16UTF16",
+          "ociUrl": "https://cloud.oracle.com/db/databases/ocid1.database.oc1..dbsystem-maximal-${uniqueId}",
+          "pluggableDatabaseId": "pdb-${uniqueId}",
+          "pluggableDatabaseName": "mockpdb",
+          "properties": {
+            "dbBackupConfig": {
+              "autoBackupEnabled": true,
+              "autoFullBackupDay": "MONDAY",
+              "autoFullBackupWindow": "SLOT_ONE",
+              "autoIncrementalBackupWindow": "SLOT_TWO",
+              "backupDeletionPolicy": "DELETE_AFTER_RETENTION_PERIOD",
+              "backupDestinationDetails": [
+                {
+                  "type": "OBJECT_STORE"
+                }
+              ],
+              "retentionPeriodDays": 30
+            },
+            "dbVersion": "19.0.0.0",
+            "state": "AVAILABLE"
+          },
+          "tdeWalletPassword": "MockPassword123#",
+          "tdeWalletPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}"
+        },
+        "dbVersion": "19.0.0.0",
+        "displayName": "Home1",
+        "isUnifiedAuditingEnabled": true
+      },
+      "dbSystemOptions": {
+        "storageManagement": "ASM"
+      },
+      "domain": "oracle.com",
+      "hostname": "dbsys-dbsystem-maximal-${uniqueId}.oracle.com",
+      "hostnamePrefix": "dbsys",
+      "initialDataStorageSizeGb": 256,
+      "licenseModel": "BRING_YOUR_OWN_LICENSE",
+      "lifecycleState": "AVAILABLE",
+      "memorySizeGb": 32,
+      "nodeCount": 1,
+      "ocid": "ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+      "privateIp": "10.0.0.15",
+      "recoStorageSizeGb": 128,
+      "shape": "VM.Standard.x86.4",
+      "sshPublicKeys": [
+        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+      ],
+      "timeZone": {
+        "id": "UTC",
+        "version": "2023a"
+      }
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FdbSystems%2Fdbsystem-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Maximal DB System ${uniqueId}",
+  "entitlementId": "entitlement-dbsystem-maximal-${uniqueId}",
+  "gcpOracleZone": "us-east4-b-r2",
+  "labels": {
+    "env": "prod",
+    "tier": "enterprise-updated"
+  },
+  "name": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+  "ociUrl": "https://cloud.oracle.com/db/dbsystems/ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+  "odbNetwork": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+  "properties": {
+    "computeCount": 2,
+    "computeModel": 1,
+    "dataCollectionOptions": {
+      "isDiagnosticsEventsEnabled": true,
+      "isIncidentLogsEnabled": true
+    },
+    "dataStorageSizeGb": 256,
+    "databaseEdition": 2,
+    "dbHome": {
+      "database": {
+        "adminPassword": "MockPassword123#",
+        "adminPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}",
+        "characterSet": "AL32UTF8",
+        "createTime": "2024-04-01T12:34:56.123456Z",
+        "databaseId": "db-${uniqueId}",
+        "dbHomeName": "Home1",
+        "dbName": "mockdb",
+        "dbUniqueName": "mockdb_uniq",
+        "gcpOracleZone": "us-east4-b-r2",
+        "name": "projects/${projectId}/locations/us-east4/databases/mockdb",
+        "ncharacterSet": "AL16UTF16",
+        "ociUrl": "https://cloud.oracle.com/db/databases/ocid1.database.oc1..dbsystem-maximal-${uniqueId}",
+        "pluggableDatabaseId": "pdb-${uniqueId}",
+        "pluggableDatabaseName": "mockpdb",
+        "properties": {
+          "dbBackupConfig": {
+            "autoBackupEnabled": true,
+            "autoFullBackupDay": 1,
+            "autoFullBackupWindow": 1,
+            "autoIncrementalBackupWindow": 2,
+            "backupDeletionPolicy": 2,
+            "backupDestinationDetails": [
+              {
+                "type": 3
+              }
+            ],
+            "retentionPeriodDays": 30
+          },
+          "dbVersion": "19.0.0.0",
+          "state": 2
+        },
+        "tdeWalletPassword": "MockPassword123#",
+        "tdeWalletPasswordSecretVersion": "projects/${projectId}/secrets/secret-${uniqueId}/versions/secret-version-${uniqueId}"
+      },
+      "dbVersion": "19.0.0.0",
+      "displayName": "Home1",
+      "isUnifiedAuditingEnabled": true
+    },
+    "dbSystemOptions": {
+      "storageManagement": 1
+    },
+    "domain": "oracle.com",
+    "hostname": "dbsys-dbsystem-maximal-${uniqueId}.oracle.com",
+    "hostnamePrefix": "dbsys",
+    "initialDataStorageSizeGb": 256,
+    "licenseModel": 2,
+    "lifecycleState": 2,
+    "memorySizeGb": 32,
+    "nodeCount": 1,
+    "ocid": "ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}",
+    "privateIp": "10.0.0.15",
+    "recoStorageSizeGb": 128,
+    "shape": "VM.Standard.x86.4",
+    "sshPublicKeys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+    ],
+    "timeZone": {
+      "id": "UTC",
+      "version": "2023a"
+    }
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FdbSystems%2Fdbsystem-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secret-${uniqueId}/versions/1?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsecret-${uniqueId}%2Fversions%2F1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/secret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 1
+}
+
+---
+
+POST https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secret-${uniqueId}/versions/1:destroy?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsecret-${uniqueId}%2Fversions%2F1
+
+{
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectId}/secrets/secret-${uniqueId}/versions/1"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "destroyTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "name": "projects/${projectNumber}/secrets/secret-${uniqueId}/versions/1",
+  "replicationStatus": {
+    "automatic": {}
+  },
+  "state": 3
+}
+
+---
+
+GET https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsecret-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "etag": "abcdef0123A=",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "name": "projects/${projectNumber}/secrets/secret-${uniqueId}",
+  "replication": {
+    "automatic": {}
+  }
+}
+
+---
+
+DELETE https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/secret-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Fsecrets%2Fsecret-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}%2FodbSubnets%2Fodbsubnet-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "cidrRange": "10.0.0.0/24",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+  "purpose": 1,
+  "state": 2
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}%2FodbSubnets%2Fodbsubnet-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}/odbSubnets/odbsubnet-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entitlementId": "entitlement-odbnetwork-maximal-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+  "network": "projects/${projectId}/global/networks/network-${uniqueId}",
+  "state": 2
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FodbNetworks%2Fodbnetwork-maximal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/odbNetworks/odbnetwork-maximal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}

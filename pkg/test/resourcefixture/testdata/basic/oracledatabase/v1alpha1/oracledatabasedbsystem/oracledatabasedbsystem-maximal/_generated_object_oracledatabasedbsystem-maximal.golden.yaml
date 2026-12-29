@@ -1,0 +1,101 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseDBSystem
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: dbsystem-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  displayName: Maximal DB System ${uniqueId}
+  gcpOracleZone: us-east4-b-r2
+  labels:
+    env: prod
+    tier: enterprise-updated
+  location: us-east4
+  odbNetworkRef:
+    name: odbnetwork-maximal-${uniqueId}
+  odbSubnetRef:
+    name: odbsubnet-maximal-${uniqueId}
+  projectRef:
+    external: ${projectId}
+  properties:
+    computeCount: 2
+    computeModel: ECPU
+    dataCollectionOptions:
+      isDiagnosticsEventsEnabled: true
+      isIncidentLogsEnabled: true
+    dataStorageSizeGB: 256
+    databaseEdition: ENTERPRISE_EDITION
+    dbHome:
+      database:
+        adminPassword: MockPassword123#
+        adminPasswordSecretVersionRef:
+          name: secret-version-${uniqueId}
+        characterSet: AL32UTF8
+        databaseID: db-${uniqueId}
+        dbHomeName: Home1
+        dbName: mockdb
+        dbUniqueName: mockdb_uniq
+        ncharacterSet: AL16UTF16
+        pluggableDatabaseID: pdb-${uniqueId}
+        pluggableDatabaseName: mockpdb
+        properties:
+          dbBackupConfig:
+            autoBackupEnabled: true
+            autoFullBackupDay: MONDAY
+            autoFullBackupWindow: SLOT_ONE
+            autoIncrementalBackupWindow: SLOT_TWO
+            backupDeletionPolicy: DELETE_AFTER_RETENTION_PERIOD
+            backupDestinationDetails:
+            - type: OBJECT_STORE
+            retentionPeriodDays: 30
+          dbVersion: 19.0.0.0
+        tdeWalletPassword: MockPassword123#
+        tdeWalletPasswordSecretVersionRef:
+          name: secret-version-${uniqueId}
+      dbVersion: 19.0.0.0
+      displayName: Home1
+      isUnifiedAuditingEnabled: true
+    dbSystemOptions:
+      storageManagement: ASM
+    domain: oracle.com
+    hostnamePrefix: dbsys
+    initialDataStorageSizeGB: 256
+    licenseModel: BRING_YOUR_OWN_LICENSE
+    nodeCount: 1
+    privateIP: 10.0.0.15
+    recoStorageSizeGB: 128
+    shape: VM.Standard.x86.4
+    sshPublicKeys:
+    - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock
+    timeZone:
+      id: UTC
+      version: 2023a
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4/dbSystems/dbsystem-maximal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    entitlementID: entitlement-dbsystem-maximal-${uniqueId}
+    ociURL: https://cloud.oracle.com/db/dbsystems/ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}
+    properties:
+      dbHome:
+        database:
+          createTime: "1970-01-01T00:00:00Z"
+          gcpOracleZone: us-east4-b-r2
+          ociURL: https://cloud.oracle.com/db/databases/ocid1.database.oc1..dbsystem-maximal-${uniqueId}
+          properties:
+            state: AVAILABLE
+      hostname: dbsys-dbsystem-maximal-${uniqueId}.oracle.com
+      lifecycleState: AVAILABLE
+      ocid: ocid1.dbsystem.oc1..dbsystem-maximal-${uniqueId}

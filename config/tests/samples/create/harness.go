@@ -2089,6 +2089,7 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseExascaleDBStorageVault"}:
 			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseExadbVMCluster"}:
+			case schema.GroupKind{Group: "oracledatabase.cnrm.cloud.google.com", Kind: "OracleDatabaseDBSystem"}:
 
 			case schema.GroupKind{Group: "cloudsupport.cnrm.cloud.google.com", Kind: "CloudSupportSupportEventSubscription"}:
 

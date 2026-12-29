@@ -1,0 +1,70 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseDBSystem
+metadata:
+  name: dbsystem-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: "Maximal DB System ${uniqueId}"
+  gcpOracleZone: us-east4-b-r2
+  odbNetworkRef:
+    name: odbnetwork-maximal-${uniqueId}
+  odbSubnetRef:
+    name: odbsubnet-maximal-${uniqueId}
+  labels:
+    tier: enterprise
+    env: staging
+  properties:
+    shape: "VM.Standard.x86.4"
+    computeCount: 2
+    initialDataStorageSizeGB: 256
+    dataStorageSizeGB: 256
+    recoStorageSizeGB: 128
+    computeModel: "ECPU"
+    databaseEdition: "ENTERPRISE_EDITION"
+    licenseModel: "BRING_YOUR_OWN_LICENSE"
+    nodeCount: 1
+    domain: "oracle.com"
+    hostnamePrefix: "dbsys"
+    privateIP: "10.0.0.15"
+    sshPublicKeys:
+      - "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD3b mock@mock"
+    timeZone:
+      id: "UTC"
+      version: "2023a"
+    dataCollectionOptions:
+      isDiagnosticsEventsEnabled: true
+      isIncidentLogsEnabled: true
+    dbSystemOptions:
+      storageManagement: "ASM"
+    dbHome:
+      displayName: "Home1"
+      dbVersion: "19.0.0.0"
+      isUnifiedAuditingEnabled: true
+      database:
+        databaseID: "db-${uniqueId}"
+        dbHomeName: "Home1"
+        dbName: "mockdb"
+        dbUniqueName: "mockdb_uniq"
+        characterSet: "AL32UTF8"
+        ncharacterSet: "AL16UTF16"
+        pluggableDatabaseID: "pdb-${uniqueId}"
+        pluggableDatabaseName: "mockpdb"
+        adminPassword: "MockPassword123#"
+        adminPasswordSecretVersionRef:
+          name: secret-version-${uniqueId}
+        tdeWalletPassword: "MockPassword123#"
+        tdeWalletPasswordSecretVersionRef:
+          name: secret-version-${uniqueId}
+        properties:
+          dbVersion: "19.0.0.0"
+          dbBackupConfig:
+            autoBackupEnabled: true
+            retentionPeriodDays: 30
+            autoFullBackupDay: "MONDAY"
+            autoFullBackupWindow: "SLOT_ONE"
+            autoIncrementalBackupWindow: "SLOT_TWO"
+            backupDeletionPolicy: "DELETE_AFTER_RETENTION_PERIOD"
+            backupDestinationDetails:
+              - type: "OBJECT_STORE"

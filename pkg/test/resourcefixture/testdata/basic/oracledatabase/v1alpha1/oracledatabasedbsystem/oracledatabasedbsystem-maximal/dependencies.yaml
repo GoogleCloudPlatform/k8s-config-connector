@@ -1,0 +1,57 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseODBNetwork
+metadata:
+  name: odbnetwork-maximal-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  networkRef:
+    external: projects/${projectId}/global/networks/network-${uniqueId}
+---
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseODBSubnet
+metadata:
+  name: odbsubnet-maximal-${uniqueId}
+spec:
+  parentRef:
+    name: odbnetwork-maximal-${uniqueId}
+  cidrRange: 10.0.0.0/24
+  purpose: CLIENT_SUBNET
+---
+apiVersion: secretmanager.cnrm.cloud.google.com/v1beta1
+kind: SecretManagerSecret
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: secret-${uniqueId}
+spec:
+  replication:
+    automatic: true
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: secret-data-${uniqueId}
+data:
+  secretData: TW9ja1Bhc3N3b3JkMTIzIw==
+---
+apiVersion: secretmanager.cnrm.cloud.google.com/v1beta1
+kind: SecretManagerSecretVersion
+metadata:
+  annotations:
+    cnrm.cloud.google.com/reconcile-interval-in-seconds: "0"
+    cnrm.cloud.google.com/project-id: ${projectId}
+    alpha.cnrm.cloud.google.com/reconciler: direct
+  name: secret-version-${uniqueId}
+spec:
+  enabled: true
+  secretRef:
+    name: secret-${uniqueId}
+  secretData:
+    valueFrom:
+      secretKeyRef:
+        name: secret-data-${uniqueId}
+        key: secretData
