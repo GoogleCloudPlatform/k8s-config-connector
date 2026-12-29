@@ -76,7 +76,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"RedisClusterEndpoint":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"VertexAIMetadataStore":             true,
 	"Workstation":                       true,
 	"WorkstationCluster":                true,
 	"WorkstationConfig":                 true,
@@ -102,7 +101,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"ServiceNetworkingPeeredDNSDomain":                         true,
 	"StorageFolder":                                            true,
 	"TasksQueue":                                               true,
-	"VertexAIFeaturestore":                                     true,
 	"WorkflowsExecution":                                       true,
 	"WorkflowsWorkflow":                                        true,
 
@@ -133,7 +131,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"NetworkSecuritySecurityProfile":        true,
 	"NetworkSecuritySecurityProfileGroup":   true,
 	"SecurityCenterBigQueryExport":          true,
-	"VertexAIExampleStore":                  true,
 	"VertexAIFeatureOnlineStore":            true,
 
 	// Additional legacy direct controllers with missing externalRef in Update/Create

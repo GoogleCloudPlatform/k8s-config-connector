@@ -181,10 +181,17 @@ func (a *MetadataStoreAdapter) Create(ctx context.Context, createOp *directbase.
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *MetadataStoreAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	// This resource does not support update functions.
-	return nil
+	mapCtx := &direct.MapContext{}
+	status := &krm.VertexAIMetadataStoreStatus{}
+	status.ObservedState = VertexAIMetadataStoreObservedState_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 // Export maps the GCP object to a Config Connector resource `spec`.
