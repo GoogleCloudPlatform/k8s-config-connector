@@ -173,27 +173,28 @@ func (a *TopicAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOp
 		return err
 	}
 
-	if len(paths) == 0 {
+	updated := a.actual
+
+	if len(paths) > 0 {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
+
+		req := &pb.UpdateTopicRequest{
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+			Topic:      desiredPb,
+		}
+		latest, err := a.gcpClient.UpdateTopic(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Topic %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated Topic", "name", a.id.String())
+		updated = latest
+	} else {
 		log.V(2).Info("no field needs update", "name", a.id.String())
-		status := &krm.ManagedKafkaTopicStatus{}
-		return updateOp.UpdateStatus(ctx, status, nil)
 	}
-
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateTopicRequest{
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-		Topic:      desiredPb,
-	}
-	updated, err := a.gcpClient.UpdateTopic(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Topic %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated Topic", "name", a.id.String())
 
 	status := &krm.ManagedKafkaTopicStatus{}
 	status.ExternalRef = direct.LazyPtr(updated.Name)
