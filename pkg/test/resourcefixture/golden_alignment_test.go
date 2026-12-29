@@ -71,6 +71,9 @@ var mockGCPSkipFixtures = map[string]bool{
 	"bigtable/v1alpha1/bigtablelogicalview": true,
 	// BigtableAuthorizedView baseline _http.log was recorded prior to fixing mock deletion_protection update; cannot re-record without real GCP credentials
 	"bigtable/v1alpha1/bigtableauthorizedview": true,
+	// TODO: re-record DialogflowKnowledgeBase baseline _http.log against real GCP without initial GET 404 once real GCP credentials are available
+	"dialogflow/v1alpha1/dialogflowknowledgebase/dialogflowknowledgebase-maximal": true,
+	"dialogflow/v1alpha1/dialogflowknowledgebase/dialogflowknowledgebase-minimal": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{

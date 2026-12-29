@@ -125,7 +125,6 @@ var acquireExceptions = map[string]string{
 	"DataflowFlexTemplateJob":            "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataflowJob":                        "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataprocJob":                        "cannot be acquired without status.jobId; controller fails with 409 already exists",
-	"DialogflowKnowledgeBase":            "server-generated ID cannot be acquired with fixture spec.resourceID",
 	"DiscoveryEngineDataStoreTargetSite": "server-generated ID cannot be specified for acquisition",
 	"FirestoreBackupSchedule":            "server-generated ID cannot be specified; CRD lacks spec.resourceID",
 	"IAMServiceAccountKey":               "cannot be acquired; private key only returned on creation and import is not supported",
