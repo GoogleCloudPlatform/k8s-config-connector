@@ -1,0 +1,31 @@
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseGoldengateConnection
+metadata:
+  name: oracledatabasegoldengateconnection-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  labels:
+    env: test
+  properties:
+    connectionType: GENERIC
+    displayName: Sample GoldenGate Connection
+---
+apiVersion: oracledatabase.cnrm.cloud.google.com/v1alpha1
+kind: OracleDatabaseGoldengateDeployment
+metadata:
+  name: oracledatabasegoldengatedeployment-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  location: us-east4
+  displayName: Sample GoldenGate Deployment
+  odbSubnetRef:
+    external: projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet
+  properties:
+    deploymentType: OGG
+    oggData:
+      deployment: deployment1
+      adminUsername: oggadmin
+      adminPassword: password1234!

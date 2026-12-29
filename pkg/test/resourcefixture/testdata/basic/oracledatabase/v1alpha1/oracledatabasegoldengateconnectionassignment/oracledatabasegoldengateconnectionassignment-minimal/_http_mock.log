@@ -1,0 +1,762 @@
+# Phase: CREATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnections%2Foracledatabasegoldengateconnection-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "goldengateConnection \"projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}\" not found",
+        "reason": "notFound"
+      }
+    ],
+    "message": "goldengateConnection \"projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}\" not found",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnections?%24alt=json%3Benum-encoding%3Dint&goldengateConnectionId=oracledatabasegoldengateconnection-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "labels": {
+    "env": "test"
+  },
+  "properties": {
+    "connectionType": 23,
+    "displayName": "Sample GoldenGate Connection"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.GoldengateConnection",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "entitlementId": "entitlement-oracledatabasegoldengateconnection-${uniqueId}",
+    "labels": {
+      "env": "test"
+    },
+    "name": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "ociUrl": "https://cloud.oracle.com/goldengate/connections/ocid1.goldengateconnection.oc1..oracledatabasegoldengateconnection-${uniqueId}",
+    "properties": {
+      "connectionType": "GENERIC",
+      "displayName": "Sample GoldenGate Connection",
+      "lifecycleState": "ACTIVE",
+      "ocid": "ocid1.goldengateconnection.oc1..oracledatabasegoldengateconnection-${uniqueId}",
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateDeployments%2Foracledatabasegoldengatedeployment-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateDeployments?%24alt=json%3Benum-encoding%3Dint&goldengateDeploymentId=oracledatabasegoldengatedeployment-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "displayName": "Sample GoldenGate Deployment",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet",
+  "properties": {
+    "deploymentType": "OGG",
+    "oggData": {
+      "adminPassword": "password1234!",
+      "adminUsername": "oggadmin",
+      "deployment": "deployment1"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.GoldengateDeployment",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "displayName": "Sample GoldenGate Deployment",
+    "entitlementId": "entitlement-oracledatabasegoldengatedeployment-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "ociUrl": "https://cloud.oracle.com/goldengate/deployments/ocid1.goldengatedeployment.oc1..oracledatabasegoldengatedeployment-${uniqueId}",
+    "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet",
+    "properties": {
+      "deploymentType": "OGG",
+      "deploymentUrl": "https://oracledatabasegoldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com",
+      "fqdn": "oracledatabasegoldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com",
+      "healthy": true,
+      "lifecycleState": "ACTIVE",
+      "ocid": "ocid1.goldengatedeployment.oc1..oracledatabasegoldengatedeployment-${uniqueId}",
+      "oggData": {
+        "adminPassword": "password1234!",
+        "adminUsername": "oggadmin",
+        "certificate": "mock-certificate",
+        "credentialStore": "GOLDENGATE",
+        "deployment": "deployment1"
+      },
+      "updateTime": "2024-04-01T12:34:56.123456Z"
+    }
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnectionAssignments%2Fgoldengateconnassignment-minimal-${uniqueId}
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId} does not exist",
+        "reason": "notFound"
+      }
+    ],
+    "message": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId} does not exist",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnectionAssignments?%24alt=json%3Benum-encoding%3Dint&goldengateConnectionAssignmentId=goldengateconnassignment-minimal-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: parent=projects%2F${projectId}%2Flocations%2Fus-east4
+
+{
+  "properties": {
+    "goldengateConnection": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "goldengateDeployment": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.GoldengateConnectionAssignment",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "entitlementId": "entitlement-goldengateconnassignment-minimal-${uniqueId}",
+    "name": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "properties": {
+      "alias": "alias_goldengateconnassignment_minimal_${uniqueId}",
+      "goldengateConnection": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+      "goldengateDeployment": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+      "ocid": "ocid1.goldengateconnectionassignment.oc1..goldengateconnassignment-minimal-${uniqueId}",
+      "state": "ACTIVE"
+    }
+  }
+}
+
+---
+
+# Phase: UPDATE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnectionAssignments%2Fgoldengateconnassignment-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entitlementId": "entitlement-goldengateconnassignment-minimal-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+  "properties": {
+    "alias": "alias_goldengateconnassignment_minimal_${uniqueId}",
+    "goldengateConnection": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "goldengateDeployment": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "ocid": "ocid1.goldengateconnectionassignment.oc1..goldengateconnassignment-minimal-${uniqueId}",
+    "state": 2
+  }
+}
+
+---
+
+PATCH https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint&updateMask=labels
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: goldengate_connection_assignment.name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnectionAssignments%2Fgoldengateconnassignment-minimal-${uniqueId}
+
+{
+  "labels": {
+    "test-label": "updated"
+  },
+  "name": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+  "properties": {
+    "goldengateConnection": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "goldengateDeployment": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}"
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "verb": "update"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.GoldengateConnectionAssignment",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "entitlementId": "entitlement-goldengateconnassignment-minimal-${uniqueId}",
+    "labels": {
+      "test-label": "updated"
+    },
+    "name": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "properties": {
+      "alias": "alias_goldengateconnassignment_minimal_${uniqueId}",
+      "goldengateConnection": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+      "goldengateDeployment": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+      "ocid": "ocid1.goldengateconnectionassignment.oc1..goldengateconnassignment-minimal-${uniqueId}",
+      "state": "ACTIVE"
+    }
+  }
+}
+
+---
+
+# Phase: DELETE
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnectionAssignments%2Fgoldengateconnassignment-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entitlementId": "entitlement-goldengateconnassignment-minimal-${uniqueId}",
+  "labels": {
+    "test-label": "updated"
+  },
+  "name": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+  "properties": {
+    "alias": "alias_goldengateconnassignment_minimal_${uniqueId}",
+    "goldengateConnection": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "goldengateDeployment": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "ocid": "ocid1.goldengateconnectionassignment.oc1..goldengateconnassignment-minimal-${uniqueId}",
+    "state": 2
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnectionAssignments%2Fgoldengateconnassignment-minimal-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnectionAssignments/goldengateconnassignment-minimal-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateDeployments%2Foracledatabasegoldengatedeployment-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "displayName": "Sample GoldenGate Deployment",
+  "entitlementId": "entitlement-oracledatabasegoldengatedeployment-${uniqueId}",
+  "name": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+  "ociUrl": "https://cloud.oracle.com/goldengate/deployments/ocid1.goldengatedeployment.oc1..oracledatabasegoldengatedeployment-${uniqueId}",
+  "odbSubnet": "projects/${projectId}/locations/us-east4/odbNetworks/test-net/odbSubnets/test-subnet",
+  "properties": {
+    "deploymentType": "OGG",
+    "deploymentUrl": "https://oracledatabasegoldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com",
+    "fqdn": "oracledatabasegoldengatedeployment-${uniqueId}.goldengate.us-east4.oraclecloud.com",
+    "healthy": true,
+    "lifecycleState": 3,
+    "ocid": "ocid1.goldengatedeployment.oc1..oracledatabasegoldengatedeployment-${uniqueId}",
+    "oggData": {
+      "adminPassword": "password1234!",
+      "adminUsername": "oggadmin",
+      "certificate": "mock-certificate",
+      "credentialStore": 1,
+      "deployment": "deployment1"
+    },
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateDeployments%2Foracledatabasegoldengatedeployment-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateDeployments/oracledatabasegoldengatedeployment-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnections%2Foracledatabasegoldengateconnection-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "entitlementId": "entitlement-oracledatabasegoldengateconnection-${uniqueId}",
+  "labels": {
+    "env": "test"
+  },
+  "name": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+  "ociUrl": "https://cloud.oracle.com/goldengate/connections/ocid1.goldengateconnection.oc1..oracledatabasegoldengateconnection-${uniqueId}",
+  "properties": {
+    "connectionType": 23,
+    "displayName": "Sample GoldenGate Connection",
+    "lifecycleState": 2,
+    "ocid": "ocid1.goldengateconnection.oc1..oracledatabasegoldengateconnection-${uniqueId}",
+    "updateTime": "2024-04-01T12:34:56.123456Z"
+  }
+}
+
+---
+
+DELETE https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2FgoldengateConnections%2Foracledatabasegoldengateconnection-${uniqueId}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}"
+}
+
+---
+
+GET https://oracledatabase.googleapis.com/v1/projects/${projectId}/locations/us-east4/operations/${operationID}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: name=projects%2F${projectId}%2Flocations%2Fus-east4%2Foperations%2F${operationID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.oracledatabase.v1.OperationMetadata",
+    "apiVersion": "v1",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-east4/goldengateConnections/oracledatabasegoldengateconnection-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-east4/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
