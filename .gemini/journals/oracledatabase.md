@@ -202,3 +202,10 @@
 - **E2E Golden Testing**: Recorded mock-only golden files for minimal and maximal fixtures under `pkg/test/resourcefixture/testdata/basic/oracledatabase/v1alpha1/oracledatabasecloudvmcluster/`. In maximal fixtures, used external refs for `odbSubnetRef` and `backupOdbSubnetRef` to test full field coverage without dependency on unreleased child subnet controller. Zero real-GCP HTTP logs or audit probe logs were generated.
 - **CRD & Release**: Stamped `cnrm.cloud.google.com/experimental=true` label on `OracleDatabaseCloudVMCluster` CRD, regenerated CRDs via `./dev/tasks/generate-crds`, verified parent field conventions (`*parent.ProjectAndLocationRef`), and removed `OracleDatabaseCloudVMCluster` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 
+### [2026-12-29] Greenfield Prepopulation for OracleDatabaseGoldengateConnectionAssignment
+- **Context**: Prepopulating Greenfield direct KRM types, IdentityV2, and `judgement_queue.yaml` for `OracleDatabaseGoldengateConnectionAssignment` (proto `google.cloud.oracledatabase.v1.GoldengateConnectionAssignment` under issue #20080).
+- **Generation & Scripts**: Added `OracleDatabaseGoldengateConnectionAssignment:GoldengateConnectionAssignment` to `generate-types` and `generate-identity` in `apis/oracledatabase/generate.sh`. Pinned proto SHA `9c0bfc06db6841da058b88c7054153ac22fc2465` already contained `GoldengateConnectionAssignment` and Go client library already included proto structures.
+- **Release Bundle**: Added `OracleDatabaseGoldengateConnectionAssignment` in strict alphabetical order to `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+- **Judgement Queue**: Generated open entries in `apis/oracledatabase/judgement_queue.yaml` with `reason: untriaged-bulk-generation` and field references (`location`, `goldengateConnection`, `goldengateDeployment`) for Step 1b triage.
+- **Tests & Exceptions**: Recorded missing field exceptions in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`. All unit tests and `apichecks` pass cleanly.
+

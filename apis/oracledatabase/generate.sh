@@ -52,6 +52,7 @@ ${CONTROLLERBUILDER} generate-types \
   --resource OracleDatabaseDatabaseConnection:DatabaseConnection \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
   --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
+  --resource OracleDatabaseGoldengateConnectionAssignment:GoldengateConnectionAssignment \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone \
   --resource OracleDatabaseODBNetwork:OdbNetwork \
@@ -66,6 +67,7 @@ ${CONTROLLERBUILDER} generate-identity \
   --resource OracleDatabaseDatabaseConnection:DatabaseConnection \
   --resource OracleDatabaseExascaleDBStorageVault:ExascaleDbStorageVault \
   --resource OracleDatabaseGoldengateConnection:GoldengateConnection \
+  --resource OracleDatabaseGoldengateConnectionAssignment:GoldengateConnectionAssignment \
   --resource OracleDatabaseGoldengateDeployment:GoldengateDeployment \
   --resource OracleDatabaseODBDNSZone:OdbDnsZone \
   --resource OracleDatabaseODBNetwork:OdbNetwork \
