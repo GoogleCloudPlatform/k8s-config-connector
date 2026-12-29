@@ -23,12 +23,12 @@ package datastream
 import (
 	"context"
 	"fmt"
-	"reflect"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/datastream/v1alpha1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
@@ -170,36 +170,27 @@ func (a *PrivateConnectionAdapter) Update(ctx context.Context, updateOp *directb
 		return err
 	}
 
-	mapCtx := &direct.MapContext{}
-	desired := a.desired.DeepCopy()
-	resource := DatastreamPrivateConnectionSpec_ToProto(mapCtx, &desired.Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		DatastreamPrivateConnectionSpec_FromProto,
+		DatastreamPrivateConnectionSpec_ToProto,
+		nil,
+	)
+	if err != nil {
+		return err
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-
-	paths := []string{}
-	if desired.Spec.DisplayName != nil && !reflect.DeepEqual(resource.DisplayName, a.actual.DisplayName) {
-		report.AddField("display_name", a.actual.DisplayName, resource.DisplayName)
-		paths = append(paths, "display_name")
-	}
-	if desired.Spec.Labels != nil && !reflect.DeepEqual(resource.Labels, a.actual.Labels) {
-		report.AddField("labels", a.actual.Labels, resource.Labels)
-		paths = append(paths, "labels")
-	}
-	if desired.Spec.VPCPeeringConfig != nil && !reflect.DeepEqual(resource.VpcPeeringConfig, a.actual.VpcPeeringConfig) {
-		report.AddField("vpc_peering_config", a.actual.VpcPeeringConfig, resource.VpcPeeringConfig)
-		paths = append(paths, "vpc_peering_config")
-	}
-
-	if len(paths) != 0 {
-		structuredreporting.ReportDiff(ctx, report)
-		return fmt.Errorf("updating PrivateConnection is not supported, fields: %v", paths)
+	if !diffRes.Empty() {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
+		return fmt.Errorf("updating PrivateConnection is not supported, fields: %v", diffRes.FieldMask.Paths)
 	}
 
 	// still need to update status (in the event of acquiring an existing resource)
 	status := &krm.DatastreamPrivateConnectionStatus{}
+	mapCtx := &direct.MapContext{}
 	status.ObservedState = DatastreamPrivateConnectionObservedState_FromProto(mapCtx, a.actual)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
