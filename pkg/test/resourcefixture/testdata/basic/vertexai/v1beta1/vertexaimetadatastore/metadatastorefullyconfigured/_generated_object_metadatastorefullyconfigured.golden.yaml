@@ -29,5 +29,7 @@ status:
   externalRef: projects/${projectId}/locations/us-central1/metadataStores/metadatastore${uniqueId}
   observedGeneration: 1
   observedState:
+    createTime: "1970-01-01T00:00:00Z"
     name: projects/${projectNumber}/locations/us-central1/metadataStores/metadatastore${uniqueId}
     state: {}
+    updateTime: "1970-01-01T00:00:00Z"

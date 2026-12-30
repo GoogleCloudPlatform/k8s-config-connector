@@ -105,6 +105,11 @@ branch) in full, then inspect the PR's code, `static_config.go`,
   in `Update` before submitting an update.
 - **LRO wait:** operations returning a Long Running Operation call
   `op.Wait(ctx)` before proceeding.
+- **Mandatory status population on Create and Update:** populates full status
+  (`ObservedState`, and `ExternalRef` if supported) on both `Create` and all
+  `Update` paths (including no-diff / no-op branches, e.g. when `!diffs.HasDiff()`
+  or `len(paths) == 0`). Returning `return nil` without setting status on no-diff
+  paths breaks resource acquisition and takeover (`TestAcquire`).
 - **Adapter & client structure:** `Adapter` stores `desired *krm.<Kind>` (not
   the proto/API struct, and no premature mapping in `AdapterForObject`). Uses
   the official GAPIC REST client constructor (`New*RESTClient`) instead of gRPC

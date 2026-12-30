@@ -213,43 +213,45 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		}
 	}
 
+	var updated *pb.FeatureOnlineStore
 	if len(paths) == 0 {
-		return nil
-	}
+		log.V(2).Info("no field needs update", "name", a.id.String())
+		updated = a.actual
+	} else {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
+		updateMask := &fieldmaskpb.FieldMask{
+			Paths: sets.List(paths),
+		}
 
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: sets.List(paths),
-	}
+		req := &pb.UpdateFeatureOnlineStoreRequest{
+			FeatureOnlineStore: featureOnlineStorepb,
+			UpdateMask:         updateMask,
+		}
 
-	req := &pb.UpdateFeatureOnlineStoreRequest{
-		FeatureOnlineStore: featureOnlineStorepb,
-		UpdateMask:         updateMask,
-	}
+		op, err := a.gcpClient.UpdateFeatureOnlineStore(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating VertexAIFeatureOnlineStore %q: %w", a.id.String(), err)
+		}
 
-	op, err := a.gcpClient.UpdateFeatureOnlineStore(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating VertexAIFeatureOnlineStore %q: %w", a.id.String(), err)
-	}
+		_, err = op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("waiting for update VertexAIFeatureOnlineStore %q: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated VertexAIFeatureOnlineStore", "name", a.id.String())
 
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("waiting for update VertexAIFeatureOnlineStore %q: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated VertexAIFeatureOnlineStore", "name", a.id.String())
-
-	// Build status from a GET because UpdateFeatureOnlineStore LRO returns only the resource name.
-	getReq := &pb.GetFeatureOnlineStoreRequest{
-		Name: a.id.String(),
-	}
-	updated, err = a.gcpClient.GetFeatureOnlineStore(ctx, getReq)
-	if err != nil {
-		return fmt.Errorf("getting VertexAIFeatureOnlineStore %q after update: %w", a.id.String(), err)
+		// Build status from a GET because UpdateFeatureOnlineStore LRO returns only the resource name.
+		getReq := &pb.GetFeatureOnlineStoreRequest{
+			Name: a.id.String(),
+		}
+		updated, err = a.gcpClient.GetFeatureOnlineStore(ctx, getReq)
+		if err != nil {
+			return fmt.Errorf("getting VertexAIFeatureOnlineStore %q after update: %w", a.id.String(), err)
+		}
 	}
 
 	status := &krm.VertexAIFeatureOnlineStoreStatus{}

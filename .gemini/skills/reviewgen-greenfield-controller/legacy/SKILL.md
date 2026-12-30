@@ -16,7 +16,7 @@ Use this review guide **only** for in-flight PRs whose controller (`pkg/controll
 *   Verify that `structuredreporting.ReportDiff(ctx, report)` is used in the `Update` method to report the exact diff to the user before submitting the update request to the GCP API.
 
 ## 3. Mandatory Status Updates
-*   **Strict Rule:** The controller MUST always update the KRM status at the end of `Create` and `Update` operations, even if there are no fields that need updating in the GCP resource (updating `ObservedState`, `ExternalRef`, etc.).
+*   **Strict Rule:** The controller MUST always update the KRM status at the end of `Create` and `Update` operations, even if there are no fields that need updating in the GCP resource (updating `ObservedState`, `ExternalRef`, etc.). Never return early with `return nil` on no-diff paths without updating status, as this breaks acquisition (`TestAcquire`).
 
 ## 4. Wait for LROs
 *   **Strict Rule:** For operations that return a Long Running Operation (LRO) from the GCP client, the controller MUST wait for the LRO to finish before proceeding (e.g., calling `op.Wait(ctx)` after `Create` or `Update`).
@@ -32,10 +32,10 @@ Use this review guide **only** for in-flight PRs whose controller (`pkg/controll
 *   **Do Not Change Default Controller**: Verify that the PR does NOT switch the default controller to `direct` in `pkg/controller/resourceconfig/static_config.go` if the resource already has an existing Terraform or DCL controller.
 *   The controller must implement the `directbase.Model` and `directbase.Adapter` interfaces and call `common.NormalizeReferences` in `AdapterForObject`.
 
-## 7. Mandatory `status.externalRef` on Create and Update
-*   **Strict Invariant**: If the CRD defines `status.externalRef`, the controller MUST set `status.ExternalRef` on every success path:
-    *   In `Create()`, set `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) before updating status.
-    *   In `Update()`, set `status.ExternalRef` on both mutating update paths AND on no-diff / no-op branches (`len(paths) == 0` or `!diffs.HasDiff()`). Never return `return nil` without updating status on no-diff paths.
+## 7. Mandatory Status and ExternalRef Population on Create and Update
+*   **Strict Invariant**: The controller MUST populate status (`status.ObservedState`, and `status.ExternalRef` if defined on the CRD) on every success path:
+    *   In `Create()`, set `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) and map `status.ObservedState` before updating status.
+    *   In `Update()`, update status on both mutating update paths AND on no-diff / no-op branches (`len(paths) == 0` or `!diffs.HasDiff()`). Never return `return nil` without updating status on no-diff paths, as this leaves status empty and breaks resource acquisition (`TestAcquire`).
 
 # Review Comment Template
 When proposing changes or stating LGTM, format the review description as follows:
@@ -48,7 +48,7 @@ When proposing changes or stating LGTM, format the review description as follows
 * **Proto Diffs & Update Mask**: [Pass/Fail] - (List any issues with diff calculation)
 * **Structured Reporting**: [Pass/Fail] - (List if structured reporting is missing)
 * **LRO Wait**: [Pass/Fail] - (List if LRO waits are missing)
-* **ExternalRef Population**: [Pass/Fail] - (Confirm status.ExternalRef is set on every Create and Update success path, including no-diff paths)
+* **Status and ExternalRef Population**: [Pass/Fail] - (Confirm full status, including status.ObservedState and status.ExternalRef, is populated on every Create and Update success path, including no-diff paths; never return early with return nil on no-diff paths)
 * **Test Coverage**: [Pass/Fail] - (List missing minimal/maximal test cases)
 
 #### Detailed Findings / Actions Required:

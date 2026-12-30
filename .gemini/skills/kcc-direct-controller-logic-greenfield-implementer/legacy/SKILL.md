@@ -38,7 +38,10 @@ Use this legacy guide **only** when iterating on an in-flight PR that already ha
         3. **Raw Protobuf gRPC (`pb.NewFooClient(conn)`)**: Only fall back if no GAPIC Go client library exists.
     - **Diff Comparison & Structured Diff**: Prefer `common.CompareGreenfieldSpec(ctx, a.desired, actual, krm.<Kind>Spec_FromProto)` or `tags.DiffForTopLevelFields`. Never use `reflect.DeepEqual` on protobuf messages, and never compare raw `a.actual` (or its sub-messages) directly against `desiredPb` with `proto.Equal` if `a.actual` contains output-only or unmapped (`// MISSING:` in `*_ToProto`) fields; mask `actual` via `*_FromProto` -> `*_ToProto` or strip output-only fields on a `proto.Clone` first (see the `kcc-direct-proto-comparison` skill).
     - **Reconciling Empty or Incomplete LRO Responses**: Always perform a GET operation (`Get<Resource>`) immediately after a Create or Update LRO completes to fetch the fully-populated resource before calling `updateStatus`.
-    - **Structured Reporting & updateStatus**: In `Update`, report diffs via `structuredreporting.ReportDiff(ctx, report)` and always call `updateStatus` at the end of both `Create` and `Update`.
+    - **Structured Reporting & updateStatus (Mandatory Status on All Paths, Including No-Diff Updates)**: In `Update`, report diffs via `structuredreporting.ReportDiff(ctx, report)` when diffs exist. The controller MUST update status (`status.ObservedState`, `status.ExternalRef`, etc.) on both `Create` and all `Update` paths:
+      * Mutating update paths: update status from the updated/fetched GCP resource.
+      * No-diff / no-op paths (`!diffs.HasDiff()` or `len(paths) == 0`): call `a.updateStatus(ctx, updateOp, a.actual)` (or map status from `a.actual` before calling `updateOp.UpdateStatus`).
+      * Never return early with `return nil` on no-diff paths without updating status! Acquired or pre-existing resources reconcile through `Update()` without spec changes and depend on this to populate status; returning `return nil` leaves status empty and breaks `TestAcquire`.
     - **Delete Idempotency Check**: In `Delete`, check `direct.IsNotFound(err)` and return `false, nil` (or `true, nil` if already deleted) appropriately.
 
 3.  **Mappers**:

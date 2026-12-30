@@ -178,22 +178,24 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	if err != nil {
 		return err
 	}
+	var updated *pb.BigQueryExport
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.fullyQualifiedName())
-		return nil
-	}
+		updated = a.actual
+	} else {
+		report.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, report)
 
-	report.Object = updateOp.GetUnstructured()
-	structuredreporting.ReportDiff(ctx, report)
+		req := &pb.UpdateBigQueryExportRequest{
+			BigQueryExport: resource,
+			UpdateMask:     &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+		}
 
-	req := &pb.UpdateBigQueryExportRequest{
-		BigQueryExport: resource,
-		UpdateMask:     &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-	}
-
-	updated, err := a.gcpClient.UpdateBigQueryExport(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating SecurityCenterBigQueryExport %s: %w", a.fullyQualifiedName(), err)
+		var err error
+		updated, err = a.gcpClient.UpdateBigQueryExport(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating SecurityCenterBigQueryExport %s: %w", a.fullyQualifiedName(), err)
+		}
 	}
 
 	status := &krm.SecurityCenterBigQueryExportStatus{}

@@ -165,7 +165,13 @@ func (a *ServiceBindingAdapter) Update(ctx context.Context, updateOp *directbase
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating ServiceBinding", "name", a.id)
 
+	mapCtx := &direct.MapContext{}
 	status := &krm.NetworkServicesServiceBindingStatus{}
+	status.ObservedState = NetworkServicesServiceBindingObservedState_v1alpha1_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

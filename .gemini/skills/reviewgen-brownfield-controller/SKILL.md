@@ -32,10 +32,10 @@ Please respect the following review criteria and invariants when reviewing PRs f
 *   **Do Not Change Default Controller**: Verify that the PR does NOT switch the default controller to `direct` in `pkg/controller/resourceconfig/static_config.go` (or via the `cnrm.cloud.google.com/default-controller=direct` label comment in KRM type definitions). The legacy controller must remain the `DefaultController` for now, and the direct controller should only be added to `SupportedControllers` to allow side-by-side testing.
 *   The controller must implement the `directbase.Model` and `directbase.Adapter` interfaces.
 
-## 7. Mandatory `status.externalRef` on Create and Update
-*   **Strict Invariant**: If the CRD defines `status.externalRef`, the controller MUST set `status.ExternalRef` on every success path:
-    *   In `Create()`, set `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) before updating status.
-    *   In `Update()`, set `status.ExternalRef` on both mutating update paths AND on no-diff / no-op branches (`len(paths) == 0` or `!diffs.HasDiff()`). Returning `return nil` without setting status on no-diff paths breaks acquisition/takeover where the resource already exists in GCP.
+## 7. Mandatory Status Population (ObservedState and ExternalRef) on Create and Update (Including No-Diff Paths)
+*   **Strict Invariant**: The controller MUST populate the full resource status (including `status.ObservedState`, `status.ExternalRef` if defined on the CRD, and all fields mapped from live GCP state) on every success path:
+    *   In `Create()`, set `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) and map `status.ObservedState` before updating status.
+    *   In `Update()`, update status on both mutating update paths AND on no-diff / no-op branches (`len(paths) == 0` or `!diffs.HasDiff()`). Returning `return nil` without setting status on no-diff paths breaks acquisition/takeover (`TestAcquire`) where the resource already exists in GCP, leaving status completely empty in Kubernetes.
 
 # Review Comment Template
 When proposing changes or stating LGTM, format the review description as follows:
@@ -50,7 +50,7 @@ When proposing changes or stating LGTM, format the review description as follows
 * **Proto Diffs & Update Mask**: [Pass/Fail] - (List any issues with diff calculation)
 * **Structured Reporting**: [Pass/Fail] - (List if structured reporting is missing)
 * **LRO Wait**: [Pass/Fail] - (List if LRO waits are missing)
-* **ExternalRef Population**: [Pass/Fail] - (Confirm status.ExternalRef is set on every Create and Update success path, including no-diff paths)
+* **Status and ExternalRef Population**: [Pass/Fail] - (Confirm full status, including status.ObservedState and status.ExternalRef, is populated on every Create and Update success path, including no-diff paths; never return early with return nil on no-diff paths)
 
 #### Detailed Findings / Actions Required:
 1. [Specify file, line number, and exact issue]
