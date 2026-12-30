@@ -124,6 +124,9 @@ func (m *dataFlowJobModel) AdapterForObject(ctx context.Context, op *directbase.
 	projectID := projectRef.ProjectID
 
 	jobID := direct.ValueOf(obj.Status.JobId)
+	if jobID == "" && resourceID != obj.GetName() {
+		jobID = resourceID
+	}
 
 	if err := common.NormalizeReferences(ctx, kube, obj, nil); err != nil {
 		return nil, fmt.Errorf("normalizing references: %w", err)
@@ -375,6 +378,17 @@ func (a *dataflowJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 			if err := a.updateStatus(ctx, updateOp, a.actual); err != nil {
 				return err
 			}
+		}
+		return nil
+	}
+
+	// If this resource is being acquired (status.jobId is not yet populated on u or observedGeneration is 0),
+	// do not trigger a job update/replacement. Instead, just populate the status with the existing job.
+	statusJobID, _, _ := unstructured.NestedString(u.Object, "status", "jobId")
+	if statusJobID == "" || observedGeneration == 0 {
+		log.V(0).Info("acquiring existing dataflow job, populating status without launching template", "jobID", a.jobID)
+		if a.actual != nil {
+			return a.updateStatus(ctx, updateOp, a.actual)
 		}
 		return nil
 	}

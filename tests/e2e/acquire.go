@@ -142,7 +142,6 @@ var acquireExceptions = map[string]string{
 	"ComputeInstance":                      "direct controller computes diff on metadata and scheduling during acquire (#17309)",
 	"DataCatalogTag":                       "status.observedState.templateDisplayName populated on create but not on acquire",
 	"DataflowFlexTemplateJob":              "cannot be acquired without status.jobId; controller launches a new job from template",
-	"DataflowJob":                          "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataplexEncryptionConfig":             "asynchronous KMS encryption updates status.observedState.failureDetails",
 	"DataprocJob":                          "cannot be acquired without status.jobId; controller fails with 409 already exists",
 	"DialogflowConversationProfile":        "status.observedState.createTime populated after acquire",
@@ -446,7 +445,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		externalRef := snapshotExternalRef
 		// Direct controllers should always expose and use status.externalRef.
 		// Only legacy/Terraform controllers lack status.externalRef and need
-		// fallbacks to status.name, status.selfLink, status.id, or status.policyId.
+		// fallbacks to status.name, status.selfLink, status.id, status.policyId, or status.jobId.
 		if externalRef == "" {
 			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "name")
 		}
@@ -458,6 +457,12 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		}
 		if externalRef == "" {
 			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "policyId")
+		}
+		if externalRef == "" {
+			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobId")
+		}
+		if externalRef == "" {
+			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobID")
 		}
 		if externalRef != "" {
 			tokens := strings.Split(externalRef, "/")
@@ -478,7 +483,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 			_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
 		} else {
 			// Direct controllers should always use externalRef.
-			// Only legacy/Terraform controllers need fallbacks to status.selfLink, status.id, or status.policyId.
+			// Only legacy/Terraform controllers need fallbacks to status.selfLink, status.id, status.policyId, or status.jobId.
 			selfLink, _, _ := unstructured.NestedString(snapshot.Object, "status", "selfLink")
 			if selfLink != "" {
 				tokens := strings.Split(selfLink, "/")
@@ -493,6 +498,15 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 					if policyId != "" {
 						tokens := strings.Split(policyId, "/")
 						_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
+					} else {
+						jobId, _, _ := unstructured.NestedString(snapshot.Object, "status", "jobId")
+						if jobId == "" {
+							jobId, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobID")
+						}
+						if jobId != "" {
+							tokens := strings.Split(jobId, "/")
+							_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
+						}
 					}
 				}
 			}
