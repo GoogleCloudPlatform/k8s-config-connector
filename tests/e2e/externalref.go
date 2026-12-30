@@ -78,7 +78,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"DataCatalogEntryGroup":             true,
 	"DataCatalogTag":                    true,
 	"DataCatalogTagTemplate":            true,
-	"DataprocBatch":                     true,
 	"DiscoveryEngineDataStore":          true,
 	"DocumentAIProcessor":               true,
 	"NetAppBackupPolicy":                true,
