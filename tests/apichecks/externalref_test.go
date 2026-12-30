@@ -63,7 +63,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"workflowsworkflow_controller.go":                                        true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
-	"secretmanagersecret_controller.go":                   true,
 	"apihubapi_controller.go":                             true,
 	"apihubdeployment_controller.go":                      true,
 	"ccinsightsview_controller.go":                        true,
