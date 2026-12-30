@@ -458,11 +458,11 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 		if externalRef == "" {
 			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "policyId")
 		}
-		if externalRef == "" {
+		if externalRef == "" && acquireObj.GetKind() == "DataflowJob" {
 			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobId")
-		}
-		if externalRef == "" {
-			externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobID")
+			if externalRef == "" {
+				externalRef, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobID")
+			}
 		}
 		if externalRef != "" {
 			tokens := strings.Split(externalRef, "/")
@@ -498,7 +498,7 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 					if policyId != "" {
 						tokens := strings.Split(policyId, "/")
 						_ = unstructured.SetNestedField(acquireObj.Object, tokens[len(tokens)-1], "spec", "resourceID")
-					} else {
+					} else if acquireObj.GetKind() == "DataflowJob" {
 						jobId, _, _ := unstructured.NestedString(snapshot.Object, "status", "jobId")
 						if jobId == "" {
 							jobId, _, _ = unstructured.NestedString(snapshot.Object, "status", "jobID")

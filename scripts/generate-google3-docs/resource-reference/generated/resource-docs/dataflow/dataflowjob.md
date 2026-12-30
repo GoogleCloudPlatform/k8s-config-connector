@@ -288,7 +288,7 @@ zone: string
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default.</p>
+            <p>Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.</p>
         </td>
     </tr>
     <tr>

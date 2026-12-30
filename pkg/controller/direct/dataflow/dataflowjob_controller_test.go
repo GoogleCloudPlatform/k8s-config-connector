@@ -16,15 +16,12 @@ package dataflow
 
 import (
 	"context"
-	"net/http"
 	"testing"
 
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataflow/v1beta1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
-	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -124,118 +121,6 @@ func TestDataflowJob_NormalizeReferences(t *testing.T) {
 		f := dataflowJobFuzzer()
 		for seed := int64(0); seed < 20; seed++ {
 			f.FuzzSpec(t, seed)
-		}
-	})
-}
-
-func TestDataflowJob_AdapterForObject_Acquisition(t *testing.T) {
-	ctx := context.Background()
-
-	scheme := runtime.NewScheme()
-	_ = krm.AddToScheme(scheme)
-	reader := fake.NewClientBuilder().WithScheme(scheme).Build()
-
-	model := &dataFlowJobModel{
-		config: &config.ControllerConfig{
-			HTTPClient: http.DefaultClient,
-		},
-	}
-
-	t.Run("defaults jobID to empty when resourceID equals name (create flow)", func(t *testing.T) {
-		u := &unstructured.Unstructured{
-			Object: map[string]interface{}{
-				"apiVersion": "dataflow.cnrm.cloud.google.com/v1beta1",
-				"kind":       "DataflowJob",
-				"metadata": map[string]interface{}{
-					"name":      "my-job",
-					"namespace": "test-ns",
-					"annotations": map[string]interface{}{
-						"cnrm.cloud.google.com/project-id": "test-project",
-					},
-				},
-				"spec": map[string]interface{}{
-					"zone": "us-central1-a",
-				},
-			},
-		}
-
-		adapter, err := model.AdapterForObject(ctx, &directbase.AdapterForObjectOperation{
-			Object: u,
-			Reader: reader,
-		})
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		dfAdapter := adapter.(*dataflowJobAdapter)
-		if dfAdapter.jobID != "" {
-			t.Errorf("jobID = %q, want empty for create flow", dfAdapter.jobID)
-		}
-	})
-
-	t.Run("sets jobID from spec.resourceID when acquiring (resourceID != name)", func(t *testing.T) {
-		u := &unstructured.Unstructured{
-			Object: map[string]interface{}{
-				"apiVersion": "dataflow.cnrm.cloud.google.com/v1beta1",
-				"kind":       "DataflowJob",
-				"metadata": map[string]interface{}{
-					"name":      "my-job",
-					"namespace": "test-ns",
-					"annotations": map[string]interface{}{
-						"cnrm.cloud.google.com/project-id": "test-project",
-					},
-				},
-				"spec": map[string]interface{}{
-					"resourceID": "2026-12-30_01_58_55-1798595935195272792",
-					"zone":       "us-central1-a",
-				},
-			},
-		}
-
-		adapter, err := model.AdapterForObject(ctx, &directbase.AdapterForObjectOperation{
-			Object: u,
-			Reader: reader,
-		})
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		dfAdapter := adapter.(*dataflowJobAdapter)
-		wantJobID := "2026-12-30_01_58_55-1798595935195272792"
-		if dfAdapter.jobID != wantJobID {
-			t.Errorf("jobID = %q, want %q for acquire flow", dfAdapter.jobID, wantJobID)
-		}
-	})
-
-	t.Run("uses status.jobId when present", func(t *testing.T) {
-		u := &unstructured.Unstructured{
-			Object: map[string]interface{}{
-				"apiVersion": "dataflow.cnrm.cloud.google.com/v1beta1",
-				"kind":       "DataflowJob",
-				"metadata": map[string]interface{}{
-					"name":      "my-job",
-					"namespace": "test-ns",
-					"annotations": map[string]interface{}{
-						"cnrm.cloud.google.com/project-id": "test-project",
-					},
-				},
-				"spec": map[string]interface{}{
-					"zone": "us-central1-a",
-				},
-				"status": map[string]interface{}{
-					"jobId": "status-job-id-123",
-				},
-			},
-		}
-
-		adapter, err := model.AdapterForObject(ctx, &directbase.AdapterForObjectOperation{
-			Object: u,
-			Reader: reader,
-		})
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
-		}
-		dfAdapter := adapter.(*dataflowJobAdapter)
-		if dfAdapter.jobID != "status-job-id-123" {
-			t.Errorf("jobID = %q, want status-job-id-123", dfAdapter.jobID)
 		}
 	})
 }

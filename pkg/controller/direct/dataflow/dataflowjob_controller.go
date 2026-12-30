@@ -153,19 +153,14 @@ func (m *dataFlowJobModel) AdapterForURL(ctx context.Context, url string) (direc
 
 // Find implements the Adapter interface.
 func (a *dataflowJobAdapter) Find(ctx context.Context) (bool, error) {
-	if a.resourceID == "" {
+	if a.jobID == "" {
 		return false, nil
 	}
 
-	jobID := a.jobID
-	if jobID == "" {
-		return false, nil
-	}
-
-	jobFQN := fmt.Sprintf("projects/%s/locations/%s/jobs/%s", a.projectID, a.location, jobID)
+	jobFQN := fmt.Sprintf("projects/%s/locations/%s/jobs/%s", a.projectID, a.location, a.jobID)
 
 	req := &pb.GetJobRequest{
-		JobId:     jobID,
+		JobId:     a.jobID,
 		ProjectId: a.projectID,
 		Location:  a.location,
 		View:      pb.JobView_JOB_VIEW_SUMMARY,

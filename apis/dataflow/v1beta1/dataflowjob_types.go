@@ -64,7 +64,7 @@ type DataflowJobSpec struct {
 	// +optional
 	Region *string `json:"region,omitempty"`
 
-	/* Immutable. Optional. The name of the resource. Used for creation and acquisition. When unset, the value of `metadata.name` is used as the default. */
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	// +optional
 	ResourceID *string `json:"resourceID,omitempty"`
 

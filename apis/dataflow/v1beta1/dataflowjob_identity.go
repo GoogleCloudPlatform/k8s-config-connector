@@ -26,8 +26,9 @@ import (
 )
 
 var (
-	_ identity.IdentityV2 = &DataflowJobIdentity{}
-	_ identity.Resource   = &DataflowJob{}
+	_ identity.IdentityV2              = &DataflowJobIdentity{}
+	_ identity.ServerGeneratedIdentity = &DataflowJobIdentity{}
+	_ identity.Resource                = &DataflowJob{}
 )
 
 var DataflowJobIdentityFormat = gcpurls.Template[DataflowJobIdentity]("dataflow.googleapis.com", "projects/{project}/locations/{location}/jobs/{job}")
@@ -37,6 +38,10 @@ type DataflowJobIdentity struct {
 	Project  string
 	Location string
 	Job      string
+}
+
+func (i *DataflowJobIdentity) HasIdentitySpecified() bool {
+	return i.Job != ""
 }
 
 func (i *DataflowJobIdentity) String() string {
@@ -62,13 +67,6 @@ func (i *DataflowJobIdentity) Host() string {
 
 func getIdentityFromDataflowJobSpec(ctx context.Context, reader client.Reader, obj *DataflowJob) (*DataflowJobIdentity, error) {
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
-	if resourceID == "" {
-		resourceID = obj.GetName()
-	}
-
-	if resourceID == "" {
-		return nil, fmt.Errorf("cannot resolve resource ID")
-	}
 
 	projectID, err := refs.ResolveProjectID(ctx, reader, obj)
 	if err != nil {
@@ -92,6 +90,15 @@ func (obj *DataflowJob) GetIdentity(ctx context.Context, reader client.Reader) (
 	specIdentity, err := getIdentityFromDataflowJobSpec(ctx, reader, obj)
 	if err != nil {
 		return nil, err
+	}
+
+	statusJobID := common.ValueOf(obj.Status.JobId)
+	if statusJobID != "" {
+		if specIdentity.Job == "" {
+			specIdentity.Job = statusJobID
+		} else if specIdentity.Job != statusJobID {
+			return nil, fmt.Errorf("cannot change DataflowJob identity (old=%q, new=%q)", statusJobID, specIdentity.Job)
+		}
 	}
 
 	return specIdentity, nil
