@@ -184,6 +184,12 @@ func (a *jobAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOper
 	}
 
 	status := &krm.BatchJobStatus{}
+	mapCtx := &direct.MapContext{}
+	status.ObservedState = BatchJobObservedState_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

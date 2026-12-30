@@ -36,7 +36,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"redisclusterendpoint_controller.go":                       true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"batchjob_controller.go":                                                 true,
 	"biglakedatabase_controller.go":                                          true,
 	"datacatalogentry_controller.go":                                         true,
 	"datacatalogentrygroup_controller.go":                                    true,
