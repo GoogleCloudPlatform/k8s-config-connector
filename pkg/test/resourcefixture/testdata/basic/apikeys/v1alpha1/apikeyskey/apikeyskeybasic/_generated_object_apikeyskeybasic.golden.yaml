@@ -29,4 +29,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/global/keys/apikeyskey${uniqueId}
   observedGeneration: 2

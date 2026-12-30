@@ -18,6 +18,7 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"strings"
 
 	api "cloud.google.com/go/apikeys/apiv2"
 	pb "cloud.google.com/go/apikeys/apiv2/apikeyspb"
@@ -72,7 +73,7 @@ var keyMapping = NewMapping(&pb.Key{}, &krm.APIKeysKey{},
 	MapNested(&pb.ServerKeyRestrictions{}, &krm.ServerKeyRestrictions{}, "allowedIps").
 	MustBuild()
 
-type adapter struct {
+type Adapter struct {
 	id *krm.APIKeysKeyIdentity
 
 	desired *krm.APIKeysKey
@@ -81,8 +82,8 @@ type adapter struct {
 	gcp *api.Client
 }
 
-// adapter implements the Adapter interface.
-var _ directbase.Adapter = &adapter{}
+// Adapter implements the Adapter interface.
+var _ directbase.Adapter = &Adapter{}
 
 func (m *model) client(ctx context.Context, project string) (*api.Client, error) {
 	opts, err := m.config.RESTClientOptions(config.WithDefaultQuotaProject(project))
@@ -119,7 +120,7 @@ func (m *model) AdapterForObject(ctx context.Context, op *directbase.AdapterForO
 		return nil, err
 	}
 
-	return &adapter{
+	return &Adapter{
 		id:      keyIdentity,
 		desired: obj,
 		gcp:     gcp,
@@ -131,7 +132,7 @@ func (m *model) AdapterForURL(ctx context.Context, url string) (directbase.Adapt
 }
 
 // Find implements the Adapter interface.
-func (a *adapter) Find(ctx context.Context) (bool, error) {
+func (a *Adapter) Find(ctx context.Context) (bool, error) {
 	if a.id.Key == "" {
 		return false, nil
 	}
@@ -158,7 +159,7 @@ func (a *adapter) Find(ctx context.Context) (bool, error) {
 }
 
 // Delete implements the Adapter interface.
-func (a *adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
+func (a *Adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
 	// TODO: Delete via status selfLink?
 	req := &pb.DeleteKeyRequest{
 		Name: a.fullyQualifiedName(),
@@ -179,7 +180,7 @@ func (a *adapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperati
 }
 
 // Create implements the Adapter interface.
-func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
+func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
 	u := createOp.GetUnstructured()
 
 	log := klog.FromContext(ctx)
@@ -197,14 +198,19 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	// TODO: Is the resourceID returned if it is dynamically created?  Maybe we should create the UUID?
 	created, err := op.Wait(ctx)
 	if err != nil {
-		return fmt.Errorf("waiting for key creation: %w", err)
+		if !strings.Contains(err.Error(), "unsupported result type <nil>: <nil>") {
+			return fmt.Errorf("waiting for key creation: %w", err)
+		}
+	} else {
+		log.V(2).Info("created key", "key", created)
 	}
-	log.V(2).Info("created key", "key", created)
-	// TODO: Return created object
-	return nil
+
+	status := &krm.APIKeysKeyStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-func (a *adapter) buildCreateRequest() (*pb.CreateKeyRequest, error) {
+func (a *Adapter) buildCreateRequest() (*pb.CreateKeyRequest, error) {
 	// You can configure only the `display_name`, `restrictions`, and
 	// `annotations` fields.
 	desired := &pb.Key{}
@@ -220,10 +226,7 @@ func (a *adapter) buildCreateRequest() (*pb.CreateKeyRequest, error) {
 }
 
 // Update implements the Adapter interface.
-func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
-	// u := Op.GetUnstructured()
-
-	// TODO: Skip updates if no changes
+func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	// TODO: Where/how do we want to enforce immutability?
 	updateMask := &fieldmaskpb.FieldMask{}
 
@@ -240,37 +243,42 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	// 	updateMask.Paths = append(updateMask.Paths, "annotations")
 	// }
 
-	if len(updateMask.Paths) == 0 {
-		return nil
+	if len(updateMask.Paths) > 0 {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for _, path := range updateMask.Paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
+
+		key := &pb.Key{}
+		if err := keyMapping.Map(a.desired, key); err != nil {
+			return err
+		}
+
+		req := &pb.UpdateKeyRequest{
+			Key:        key,
+			UpdateMask: updateMask,
+		}
+
+		req.Key.Name = a.fullyQualifiedName()
+
+		op, err := a.gcp.UpdateKey(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating key: %w", err)
+		}
+		if _, err := op.Wait(ctx); err != nil {
+			if !strings.Contains(err.Error(), "unsupported result type <nil>: <nil>") {
+				return fmt.Errorf("waiting for key update: %w", err)
+			}
+		}
 	}
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for _, path := range updateMask.Paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	key := &pb.Key{}
-	if err := keyMapping.Map(a.desired, key); err != nil {
-		return err
-	}
-
-	req := &pb.UpdateKeyRequest{
-		Key:        key,
-		UpdateMask: updateMask,
-	}
-
-	req.Key.Name = a.fullyQualifiedName()
-
-	_, err := a.gcp.UpdateKey(ctx, req)
-	if err != nil {
-		return err
-	}
-	// TODO: update status in u
-	return nil
+	status := &krm.APIKeysKeyStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
-func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
+func (a *Adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
 	if a.actual == nil {
 		return nil, fmt.Errorf("apikeyskey %q not found", a.fullyQualifiedName())
 	}
@@ -294,6 +302,6 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 	return u, nil
 }
 
-func (a *adapter) fullyQualifiedName() string {
+func (a *Adapter) fullyQualifiedName() string {
 	return fmt.Sprintf("projects/%s/locations/%s/keys/%s", a.id.Project, a.id.Location, a.id.Key)
 }
