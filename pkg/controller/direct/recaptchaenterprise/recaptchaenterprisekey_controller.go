@@ -181,26 +181,28 @@ func (a *RecaptchaEnterpriseKeyAdapter) Update(ctx context.Context, updateOp *di
 		return err
 	}
 
+	var updated *pb.Key
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
+		updated = a.actual
+	} else {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
+		req := &pb.UpdateKeyRequest{
+			Key:        desiredPb,
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+		}
+		var err error
+		updated, err = a.gcpClient.UpdateKey(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating RecaptchaEnterpriseKey %s: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated RecaptchaEnterpriseKey", "name", a.id)
 	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateKeyRequest{
-		Key:        desiredPb,
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-	}
-	updated, err := a.gcpClient.UpdateKey(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating RecaptchaEnterpriseKey %s: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated RecaptchaEnterpriseKey", "name", a.id)
 
 	status := RecaptchaEnterpriseKeyStatus_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {

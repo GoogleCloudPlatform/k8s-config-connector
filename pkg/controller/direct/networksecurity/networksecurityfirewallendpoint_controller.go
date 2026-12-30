@@ -192,7 +192,7 @@ func (a *firewallEndpointAdapter) Update(ctx context.Context, updateOp *directba
 
 	if !diffs.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
 	log.V(2).Info("fields need update", "name", a.id, "updateMask", updateMask)

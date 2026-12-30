@@ -171,32 +171,34 @@ func (a *DatabaseAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 		return err
 	}
 
+	var updated *bigquerybiglakepb.Database
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
+		updated = a.actual
+	} else {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
+		updateMask := &fieldmaskpb.FieldMask{
+			Paths: sets.List(paths),
+		}
+		a.desired.Name = a.id.String()
 
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: sets.List(paths),
-	}
-	a.desired.Name = a.id.String()
+		req := &bigquerybiglakepb.UpdateDatabaseRequest{
+			UpdateMask: updateMask,
+			Database:   a.desired,
+		}
+		var err error
+		updated, err = a.gcpClient.UpdateDatabase(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Database %s: %w", a.id, err)
+		}
 
-	req := &bigquerybiglakepb.UpdateDatabaseRequest{
-		UpdateMask: updateMask,
-		Database:   a.desired,
+		log.V(2).Info("successfully updated Database", "name", a.id)
 	}
-	updated, err := a.gcpClient.UpdateDatabase(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Database %s: %w", a.id, err)
-	}
-
-	log.V(2).Info("successfully updated Database", "name", a.id)
 
 	mapCtx := &direct.MapContext{}
 
@@ -205,6 +207,7 @@ func (a *DatabaseAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

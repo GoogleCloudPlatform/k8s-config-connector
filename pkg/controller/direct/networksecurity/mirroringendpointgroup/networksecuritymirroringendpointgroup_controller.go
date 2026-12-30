@@ -197,37 +197,37 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 		paths = append(paths, "description")
 	}
 
+	actual := a.actual
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+	} else {
+		structuredreporting.ReportDiff(ctx, report)
+
+		a.desired.Name = a.id.String()
+		updateMask := &fieldmaskpb.FieldMask{Paths: paths}
+
+		req := &pb.UpdateMirroringEndpointGroupRequest{
+			UpdateMask:             updateMask,
+			MirroringEndpointGroup: a.desired,
+		}
+
+		op, err := a.gcpClient.UpdateMirroringEndpointGroup(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating networksecurity mirroring endpoint group %s: %w", a.id.String(), err)
+		}
+
+		err = a.waitForOperation(ctx, op)
+		if err != nil {
+			return fmt.Errorf("networksecurity mirroring endpoint group %s waiting for update: %w", a.id.String(), err)
+		}
+
+		actual, err = a.gcpClient.GetMirroringEndpointGroup(ctx, &pb.GetMirroringEndpointGroupRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting networksecurity mirroring endpoint group after update: %w", err)
+		}
+
+		log.V(2).Info("successfully updated networksecurity mirroring endpoint group", "name", a.id.String())
 	}
-
-	structuredreporting.ReportDiff(ctx, report)
-
-	a.desired.Name = a.id.String()
-	updateMask := &fieldmaskpb.FieldMask{Paths: paths}
-
-	req := &pb.UpdateMirroringEndpointGroupRequest{
-		UpdateMask:             updateMask,
-		MirroringEndpointGroup: a.desired,
-	}
-
-	op, err := a.gcpClient.UpdateMirroringEndpointGroup(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating networksecurity mirroring endpoint group %s: %w", a.id.String(), err)
-	}
-
-	err = a.waitForOperation(ctx, op)
-	if err != nil {
-		return fmt.Errorf("networksecurity mirroring endpoint group %s waiting for update: %w", a.id.String(), err)
-	}
-
-	actual, err := a.gcpClient.GetMirroringEndpointGroup(ctx, &pb.GetMirroringEndpointGroupRequest{Name: a.id.String()})
-	if err != nil {
-		return fmt.Errorf("getting networksecurity mirroring endpoint group after update: %w", err)
-	}
-
-	log.V(2).Info("successfully updated networksecurity mirroring endpoint group", "name", a.id.String())
 
 	mapCtx := &direct.MapContext{}
 	status := &krm.NetworkSecurityMirroringEndpointGroupStatus{}

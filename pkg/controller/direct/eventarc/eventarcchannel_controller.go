@@ -197,7 +197,7 @@ func (a *channelAdapter) Update(ctx context.Context, updateOp *directbase.Update
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
 		// even though there is no update, we still want to update KRM status
-		return nil
+		updated = a.actual
 	} else {
 		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
 		for path := range paths {

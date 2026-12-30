@@ -170,22 +170,31 @@ func (a *batchAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOp
 	log := klog.FromContext(ctx)
 	log.V(2).Info("updating dataproc batch", "name", a.id)
 
-	desiredpb := DataprocBatchSpec_v1alpha1_ToProto(&direct.MapContext{}, &a.desired.Spec)
-	paths, err := common.CompareProtoMessage(desiredpb, a.actual, common.BasicDiff)
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desired.Spec,
+		a.actual,
+		DataprocBatchSpec_v1alpha1_FromProto,
+		DataprocBatchSpec_v1alpha1_ToProto,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
-	if len(paths) != 0 {
-		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-		for path := range paths {
-			report.AddField(path, nil, nil)
-		}
-		structuredreporting.ReportDiff(ctx, report)
+	if !diffRes.Empty() {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 		log.V(2).Info("This resource does not support update", "name", a.id.String())
 		return nil
 	}
 
 	status := &krm.DataprocBatchStatus{}
+	mapCtx := &direct.MapContext{}
+	status.ObservedState = DataprocBatchObservedState_v1alpha1_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

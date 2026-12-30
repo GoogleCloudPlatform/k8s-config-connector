@@ -179,40 +179,43 @@ func (a *BackupPolicyAdapter) Update(ctx context.Context, updateOp *directbase.U
 		return err
 	}
 
+	var updated *netapppb.BackupPolicy
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
+		updated = a.actual
+	} else {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for _, path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for _, path := range paths {
-		report.AddField(path, nil, nil)
-	}
-	structuredreporting.ReportDiff(ctx, report)
+		updateMask := &fieldmaskpb.FieldMask{
+			Paths: paths,
+		}
 
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: paths,
+		req := &netapppb.UpdateBackupPolicyRequest{
+			UpdateMask:   updateMask,
+			BackupPolicy: desiredPb,
+		}
+		op, err := a.gcpClient.UpdateBackupPolicy(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating BackupPolicy %s: %w", a.id, err)
+		}
+		var errWait error
+		updated, errWait = op.Wait(ctx)
+		if errWait != nil {
+			return fmt.Errorf("BackupPolicy %s waiting update: %w", a.id, errWait)
+		}
+		log.V(2).Info("successfully updated BackupPolicy", "name", a.id)
 	}
-
-	req := &netapppb.UpdateBackupPolicyRequest{
-		UpdateMask:   updateMask,
-		BackupPolicy: desiredPb,
-	}
-	op, err := a.gcpClient.UpdateBackupPolicy(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating BackupPolicy %s: %w", a.id, err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("BackupPolicy %s waiting update: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated BackupPolicy", "name", a.id)
 
 	status := &krm.NetAppBackupPolicyStatus{}
 	status.ObservedState = NetAppBackupPolicyObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
