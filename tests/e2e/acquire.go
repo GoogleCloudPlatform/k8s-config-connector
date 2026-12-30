@@ -144,7 +144,6 @@ var acquireExceptions = map[string]string{
 	"DataflowFlexTemplateJob":              "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataflowJob":                          "cannot be acquired without status.jobId; controller launches a new job from template",
 	"DataplexEncryptionConfig":             "asynchronous KMS encryption updates status.observedState.failureDetails",
-	"DataprocJob":                          "cannot be acquired without status.jobId; controller fails with 409 already exists",
 	"DialogflowConversationProfile":        "status.observedState.createTime populated after acquire",
 	"DiscoveryEngineSitemap":               "status.observedState.createTime populated on create but not on acquire",
 	"DiscoveryEngineWidgetConfig":          "status.observedState.collectionComponents populated after acquire",

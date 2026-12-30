@@ -38,6 +38,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/directbase"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
 )
 
@@ -96,10 +97,9 @@ func (m *dataprocJobModel) AdapterForObject(ctx context.Context, op *directbase.
 	}
 
 	return &dataprocJobAdapter{
-		gcpClient:   gcpClient,
-		id:          jobID,
-		desired:     obj,
-		generatedId: direct.LazyPtr(jobID.ID()),
+		gcpClient: gcpClient,
+		id:        jobID,
+		desired:   obj,
 	}, nil
 }
 
@@ -111,11 +111,10 @@ func (m *dataprocJobModel) AdapterForURL(ctx context.Context, url string) (direc
 var _ directbase.Adapter = &dataprocJobAdapter{}
 
 type dataprocJobAdapter struct {
-	gcpClient   *dataproc.JobControllerClient
-	id          *krm.JobIdentity // Contains ProjectID, Region, and potentially JobID (after creation or from URL)
-	desired     *krm.DataprocJob // Desired state
-	actual      *pb.Job          // Actual state fetched from GCP
-	generatedId *string
+	gcpClient *dataproc.JobControllerClient
+	id        *krm.JobIdentity // Contains ProjectID, Region, and JobID
+	desired   *krm.DataprocJob // Desired state
+	actual    *pb.Job          // Actual state fetched from GCP
 }
 
 func (a *dataprocJobAdapter) Find(ctx context.Context) (bool, error) {
@@ -132,7 +131,7 @@ func (a *dataprocJobAdapter) Find(ctx context.Context) (bool, error) {
 	req := &pb.GetJobRequest{
 		ProjectId: a.id.Parent().ProjectID,
 		Region:    a.id.Parent().Location,
-		JobId:     direct.ValueOf(a.generatedId),
+		JobId:     a.id.ID(),
 	}
 
 	klog.V(2).Infof("getting dataproc job %q", a.id)
@@ -214,10 +213,7 @@ func (a *dataprocJobAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	}
 
 	desired.Reference.JobId = a.id.ID()
-	if desired.Labels == nil {
-		desired.Labels = make(map[string]string)
-	}
-	desired.Labels["managed-by-cnrm"] = "true"
+	desired.Labels = label.GCPLabels(a.desired)
 
 	// Ensure placement is non-nil if it wasn't set, as it's often needed implicitly
 	// even if empty (e.g., for cluster selectors). The mapping function should handle this.
@@ -245,7 +241,6 @@ func (a *dataprocJobAdapter) Create(ctx context.Context, createOp *directbase.Cr
 
 	// ExternalRef needs the service-generated ID
 	status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.id.Parent().ProjectID, a.id.Parent().Location, a.id.ID()))
-	a.generatedId = direct.LazyPtr(submittedJob.JobUuid)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -279,7 +274,7 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		YarnApplications:       desiredProto.YarnApplications,
 		DriverSchedulingConfig: desiredProto.DriverSchedulingConfig,
 		Done:                   desiredProto.Done,
-		Labels:                 desiredProto.Labels,
+		Labels:                 label.GCPLabels(a.desired),
 	}
 	// Populate the job type specific field
 	if a.desired.Spec.HadoopJob != nil {
@@ -340,9 +335,9 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	}
 
 	// If only labels changed, proceed with label update
-	if !MapsEqual(a.desired.Labels, a.actual.Labels) {
+	if !MapsEqual(desiredLabels, a.actual.Labels) {
 		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-		report.AddField("labels", a.actual.Labels, a.desired.Labels)
+		report.AddField("labels", a.actual.Labels, desiredLabels)
 		structuredreporting.ReportDiff(ctx, report)
 
 		klog.V(2).Infof("updating labels for dataproc job %q", a.id)
@@ -351,7 +346,7 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 			Region:    a.id.Parent().Location,
 			JobId:     a.id.ID(),
 			Job: &pb.Job{
-				Labels: a.desired.Labels,
+				Labels: desiredLabels,
 			},
 			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"labels"}},
 		}
@@ -374,7 +369,13 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	}
 
 	klog.V(2).Infof("no update needed for dataproc job %q", a.id)
-	return nil // No changes detected
+	status := &krm.DataprocJobStatus{}
+	status.ObservedState = DataprocJobObservedState_v1alpha1_FromProto(mapCtx, a.actual)
+	status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.id.Parent().ProjectID, a.id.Parent().Location, a.id.ID()))
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
 // clearOutputOnlyJobFields removes fields from a Job proto that are output-only
@@ -485,7 +486,7 @@ func (a *dataprocJobAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 	req := &pb.DeleteJobRequest{
 		ProjectId: a.id.Parent().ProjectID,
 		Region:    a.id.Parent().Location,
-		JobId:     direct.ValueOf(a.generatedId),
+		JobId:     a.id.ID(),
 	}
 
 	err := a.gcpClient.DeleteJob(ctx, req)
