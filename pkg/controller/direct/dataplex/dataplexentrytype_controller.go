@@ -236,6 +236,7 @@ func (a *entryTypeAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.PtrTo(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

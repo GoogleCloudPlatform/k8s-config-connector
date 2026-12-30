@@ -272,6 +272,7 @@ func (a *taskAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.PtrTo(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
