@@ -265,11 +265,13 @@ func (a *serviceConnectionPolicyAdapter) Create(ctx context.Context, createOp *d
 	}
 
 	mapCtx := &direct.MapContext{}
-	observedState := NetworkConnectivityServiceConnectionPolicyObservedState_FromProto(mapCtx, createdPB)
+	status := &krm.NetworkConnectivityServiceConnectionPolicyStatus{}
+	status.ObservedState = NetworkConnectivityServiceConnectionPolicyObservedState_FromProto(mapCtx, createdPB)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	return setObservedState(u, observedState)
+	status.ExternalRef = direct.LazyPtr(a.fullyQualifiedName())
+	return setStatus(u, status)
 }
 
 // Update implements the Adapter interface.
@@ -312,11 +314,30 @@ func (a *serviceConnectionPolicyAdapter) Update(ctx context.Context, updateOp *d
 	}
 
 	mapCtx := &direct.MapContext{}
-	observedState := NetworkConnectivityServiceConnectionPolicyObservedState_FromProto(mapCtx, a.actual)
+	status := &krm.NetworkConnectivityServiceConnectionPolicyStatus{}
+	status.ObservedState = NetworkConnectivityServiceConnectionPolicyObservedState_FromProto(mapCtx, a.actual)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	return setObservedState(u, observedState)
+	status.ExternalRef = direct.LazyPtr(a.fullyQualifiedName())
+	return setStatus(u, status)
+}
+
+func setStatus(u *unstructured.Unstructured, typedStatus any) error {
+	status, err := runtime.DefaultUnstructuredConverter.ToUnstructured(typedStatus)
+	if err != nil {
+		return fmt.Errorf("error converting status to unstructured: %w", err)
+	}
+
+	old, _, _ := unstructured.NestedMap(u.Object, "status")
+	if old != nil {
+		status["conditions"] = old["conditions"]
+		status["observedGeneration"] = old["observedGeneration"]
+	}
+
+	u.Object["status"] = status
+
+	return nil
 }
 
 func (a *serviceConnectionPolicyAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {
