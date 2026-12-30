@@ -23,7 +23,7 @@ Real-GCP recording (`_http.log`, `_audit_probe.log`) is **intentionally waived**
 - **Client**: GAPIC REST client (`New<Service>RESTClient` + `RESTClientOptions()`), falling back to gRPC only when REST is unavailable in the Go SDK.
 - **References & Identity**: `common.NormalizeGreenfieldReferences` called first in `AdapterForObject`; `IdentityV2` or `ServerGeneratedIdentity` used cleanly (never `cnrm.cloud.google.com/project-id` annotation, `refs.ResolveProjectID`, or `refs.GetLocation`).
 - **Update diffing**: `common.CompareSpecifiedSpec` (or `CompareSpecifiedSpecAndLabels`) with `diffRes` (`*common.SpecDiffResult`), `diffRes.Empty()`, `diffRes.Diff.Object = updateOp.GetUnstructured()`, and `structuredreporting.ReportDiff(ctx, diffRes.Diff)`.
-- **LRO & Status**: `op.Wait(ctx)` on all LROs; `setStatus` writes `status.ExternalRef` on every `Create` and `Update` path (including no-op updates when `diffRes.Empty()`).
+- **LRO & Status**: `op.Wait(ctx)` on all LROs; `setStatus` writes full status (`status.ObservedState`, `status.ExternalRef`) on every `Create` and `Update` path (including no-op / no-diff updates when `diffRes.Empty()`). Never return early with `return nil` without updating status.
 - **Fuzzer**: `<kind_lower>_fuzzer.generated.go` registered via `init()` and passes `TestFocusedMappers`.
 
 ## 3. MockGCP Fidelity & Mock-Only Fixtures
