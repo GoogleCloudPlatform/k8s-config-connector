@@ -124,7 +124,6 @@ var acquireExceptions = map[string]string{
 	"AIPlatformNasJob":                     "asynchronous job; status.observedState populated after execution completes",
 	"AIPlatformRAGCorpus":                  "status.observedState populated after acquire",
 	"APIGatewayAPIConfig":                  "status.name uses project ID on create vs project number on acquire",
-	"AlloyDBUser":                          "POST users endpoint used for user update/creation in Terraform controller",
 	"BigLakeHiveCatalog":                   "status.observedState.replicas populated on acquire",
 	"BigLakeIcebergCatalog":                "status.observedState options and replicas populated on acquire",
 	"BigQueryAnalyticsHubSubscription":     "status.observedState.linkedDatasetMap populated after acquire",
