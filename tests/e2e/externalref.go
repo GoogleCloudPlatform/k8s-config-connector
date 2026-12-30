@@ -74,7 +74,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"BatchJob":                          true,
-	"BigLakeDatabase":                   true,
 	"DataCatalogEntry":                  true,
 	"DataCatalogEntryGroup":             true,
 	"DataCatalogTag":                    true,
