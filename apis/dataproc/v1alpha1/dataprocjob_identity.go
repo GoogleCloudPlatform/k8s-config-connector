@@ -86,17 +86,7 @@ func NewJobIdentity(ctx context.Context, reader client.Reader, obj *DataprocJob)
 			return nil, fmt.Errorf("cannot reset `spec.resourceID` to %s, since it has already assigned to %s",
 				resourceID, actualResourceID)
 		}
-		return &JobIdentity{
-			parent: &JobParent{
-				ProjectID: projectID,
-				Location:  location,
-			},
-			id: actualResourceID,
-		}, nil
-	}
-
-	if resourceID == "" {
-		return nil, nil
+		resourceID = actualResourceID
 	}
 
 	return &JobIdentity{
