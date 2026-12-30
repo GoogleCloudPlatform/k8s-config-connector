@@ -4,7 +4,7 @@
 - **Resource Name:** `regionalendpoint-${uniqueId}`
 - **Source Log:** `_http.log` (29 total HTTP entries, 23 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:68714ff157d90a5c`
+- **Integrity Hash:** `sha256:c9dc915c5834d66f`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

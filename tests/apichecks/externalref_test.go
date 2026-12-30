@@ -32,8 +32,6 @@ import (
 var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
 	"apikeyskey_controller.go":                                 true,
-	"networkconnectivityregionalendpoint_controller.go":        true,
-	"networkconnectivityserviceconnectionpolicy_controller.go": true,
 	"networksecurityfirewallendpointassociation_controller.go": true,
 	"redisclusterendpoint_controller.go":                       true,
 
