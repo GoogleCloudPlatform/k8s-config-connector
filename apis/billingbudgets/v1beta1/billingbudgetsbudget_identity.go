@@ -67,7 +67,7 @@ func (i *BillingBudgetsBudgetIdentity) Host() string {
 func getIdentityFromBillingBudgetsBudgetSpec(ctx context.Context, reader client.Reader, budget *BillingBudgetsBudget) (*BillingBudgetsBudgetIdentity, error) {
 	var resourceID string
 	if budget.Spec.ResourceID != nil {
-		resourceID = *budget.Spec.ResourceID
+		resourceID = strings.TrimRight(*budget.Spec.ResourceID, "/")
 		tokens := strings.Split(resourceID, "/")
 		resourceID = tokens[len(tokens)-1]
 	}
