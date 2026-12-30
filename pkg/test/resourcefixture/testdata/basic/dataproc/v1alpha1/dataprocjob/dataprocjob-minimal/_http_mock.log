@@ -1,29 +1,4 @@
 # Phase: CREATE
-GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
-Content-Type: application/json
-User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: project_id=${projectId}&region=us-central1&job_id=dataprocjob-minimal-${uniqueId}
-
-404 Not Found
-Content-Type: application/json; charset=UTF-8
-Server: ESF
-Vary: Origin
-Vary: X-Origin
-Vary: Referer
-X-Content-Type-Options: nosniff
-X-Frame-Options: SAMEORIGIN
-X-Xss-Protection: 0
-
-{
-  "error": {
-    "code": 404,
-    "message": "job \"projects/${projectId}/regions/us-central1/jobs/dataprocjob-minimal-${uniqueId}\" not found",
-    "status": "NOT_FOUND"
-  }
-}
-
----
-
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}?alt=json
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1 (mockgcp)
@@ -65,9 +40,6 @@ X-Goog-Request-Params: project_id=${projectId}&region=us-central1
     },
     "placement": {
       "clusterName": "dataproccluster-${uniqueId}"
-    },
-    "reference": {
-      "jobId": "dataprocjob-minimal-${uniqueId}"
     }
   },
   "projectId": "${projectId}",
@@ -85,8 +57,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "driverControlFilesUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/dataprocjob-minimal-${uniqueId}/",
-  "driverOutputResourceUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/dataprocjob-minimal-${uniqueId}/driveroutput",
+  "driverControlFilesUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/00000000-0000-0000-0000-000000000001/",
+  "driverOutputResourceUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/00000000-0000-0000-0000-000000000001/driveroutput",
   "hiveJob": {
     "continueOnFailure": true,
     "queryFileUri": "gs://config-connector-sample/hivejob_sample.sql"
@@ -99,7 +71,7 @@ X-Xss-Protection: 0
     "clusterName": "dataproccluster-${uniqueId}"
   },
   "reference": {
-    "jobId": "dataprocjob-minimal-${uniqueId}",
+    "jobId": "00000000-0000-0000-0000-000000000001",
     "projectId": "${projectId}"
   },
   "status": {
@@ -531,7 +503,7 @@ X-Xss-Protection: 0
 GET https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: project_id=${projectId}&region=us-central1&job_id=dataprocjob-minimal-${uniqueId}
+X-Goog-Request-Params: project_id=${projectId}&region=us-central1&job_id=00000000-0000-0000-0000-000000000001
 
 200 OK
 Content-Type: application/json; charset=UTF-8
@@ -544,8 +516,8 @@ X-Frame-Options: SAMEORIGIN
 X-Xss-Protection: 0
 
 {
-  "driverControlFilesUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/dataprocjob-minimal-${uniqueId}/",
-  "driverOutputResourceUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/dataprocjob-minimal-${uniqueId}/driveroutput",
+  "driverControlFilesUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/00000000-0000-0000-0000-000000000001/",
+  "driverOutputResourceUri": "gs://dataproc-staging-us-central1-${projectNumber}-abcdef/google-cloud-dataproc-metainfo/dataproccluster-${uniqueId}/jobs/00000000-0000-0000-0000-000000000001/driveroutput",
   "hiveJob": {
     "continueOnFailure": true,
     "queryFileUri": "gs://config-connector-sample/hivejob_sample.sql"
@@ -558,7 +530,7 @@ X-Xss-Protection: 0
     "clusterName": "dataproccluster-${uniqueId}"
   },
   "reference": {
-    "jobId": "dataprocjob-minimal-${uniqueId}",
+    "jobId": "00000000-0000-0000-0000-000000000001",
     "projectId": "${projectId}"
   },
   "status": {
@@ -587,7 +559,7 @@ X-Xss-Protection: 0
 DELETE https://dataproc.googleapis.com/v1/projects/${projectId}/regions/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
-X-Goog-Request-Params: project_id=${projectId}&region=us-central1&job_id=dataprocjob-minimal-${uniqueId}
+X-Goog-Request-Params: project_id=${projectId}&region=us-central1&job_id=00000000-0000-0000-0000-000000000001
 
 200 OK
 Content-Type: application/json; charset=UTF-8

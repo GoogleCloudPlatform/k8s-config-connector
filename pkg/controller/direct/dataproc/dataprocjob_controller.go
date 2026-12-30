@@ -91,6 +91,16 @@ func (m *dataprocJobModel) AdapterForObject(ctx context.Context, op *directbase.
 		return nil, fmt.Errorf("failed to create new Job identity, error: %w", err)
 	}
 
+	projectRef, err := refs.ResolveProject(ctx, reader, obj.GetNamespace(), obj.Spec.ProjectRef)
+	if err != nil {
+		return nil, err
+	}
+	projectID := projectRef.ProjectID
+	if projectID == "" {
+		return nil, fmt.Errorf("cannot resolve project")
+	}
+	location := obj.Spec.Location
+
 	gcpClient, err := m.client(ctx)
 	if err != nil {
 		return nil, err
@@ -98,7 +108,9 @@ func (m *dataprocJobModel) AdapterForObject(ctx context.Context, op *directbase.
 
 	return &dataprocJobAdapter{
 		gcpClient: gcpClient,
-		id:        jobID,
+		projectID: projectID,
+		location:  location,
+		jobID:     jobID,
 		desired:   obj,
 	}, nil
 }
@@ -112,38 +124,34 @@ var _ directbase.Adapter = &dataprocJobAdapter{}
 
 type dataprocJobAdapter struct {
 	gcpClient *dataproc.JobControllerClient
-	id        *krm.JobIdentity // Contains ProjectID, Region, and JobID
+	projectID string
+	location  string
+	jobID     *krm.JobIdentity // Contains ProjectID, Region, and JobID (nil before creation if service-generated)
 	desired   *krm.DataprocJob // Desired state
 	actual    *pb.Job          // Actual state fetched from GCP
 }
 
 func (a *dataprocJobAdapter) Find(ctx context.Context) (bool, error) {
-	if a.id.ID() == "" {
-		// If JobID is not known (e.g., before creation), we can't GET the job.
-		// However, we might try to find it using a list call with a filter if
-		// the user provided a stable ID via placement.jobId or resourceID annotation.
-		// For now, assume we can only find by service-generated ID.
-		// TODO(kcc): Implement List+Filter based on user-provided ID if available.
-		klog.V(2).Infof("cannot find dataproc job without a job ID (project %s, region %s)", a.id.Parent().ProjectID, a.id.Parent().Location)
+	if a.jobID == nil {
 		return false, nil
 	}
 
 	req := &pb.GetJobRequest{
-		ProjectId: a.id.Parent().ProjectID,
-		Region:    a.id.Parent().Location,
-		JobId:     a.id.ID(),
+		ProjectId: a.projectID,
+		Region:    a.location,
+		JobId:     a.jobID.ID(),
 	}
 
-	klog.V(2).Infof("getting dataproc job %q", a.id)
+	klog.V(2).Infof("getting dataproc job %q", a.jobID)
 	actual, err := a.gcpClient.GetJob(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			klog.V(2).Infof("dataproc job %q not found", a.id)
+			klog.V(2).Infof("dataproc job %q not found", a.jobID)
 			return false, nil
 		}
-		return false, fmt.Errorf("getting dataproc job %q: %w", a.id, err)
+		return false, fmt.Errorf("getting dataproc job %q: %w", a.jobID, err)
 	}
-	klog.V(2).Infof("found dataproc job %q", a.id)
+	klog.V(2).Infof("found dataproc job %q", a.jobID)
 
 	a.actual = actual
 
@@ -160,7 +168,7 @@ func (a *dataprocJobAdapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *dataprocJobAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	klog.V(2).Infof("creating dataproc job in project %s region %s", a.id.Parent().ProjectID, a.id.Parent().Location)
+	klog.V(2).Infof("creating dataproc job in project %s region %s", a.projectID, a.location)
 
 	mapCtx := &direct.MapContext{}
 	desiredProto := DataprocJobSpec_v1alpha1_ToProto(mapCtx, &a.desired.Spec)
@@ -203,32 +211,30 @@ func (a *dataprocJobAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	// Set the user-specified ID if provided in the spec.
 	if desired.GetPlacement() != nil && desired.GetPlacement().GetClusterUuid() != "" {
 		// Placement.JobUuid is deprecated. Prefer setting reference.job_id
-	} else {
-		// If no specific job ID is in the spec, use the KRM resource name/resourceID
-		// as the reference ID for submission. This makes jobs findable later if the
-		// service-generated UUID is lost.
+	} else if a.jobID != nil {
 		if desired.Reference == nil {
 			desired.Reference = &pb.JobReference{}
 		}
+		desired.Reference.JobId = a.jobID.ID()
 	}
 
-	desired.Reference.JobId = a.id.ID()
 	desired.Labels = label.GCPLabels(a.desired)
 
 	// Ensure placement is non-nil if it wasn't set, as it's often needed implicitly
 	// even if empty (e.g., for cluster selectors). The mapping function should handle this.
 
 	req := &pb.SubmitJobRequest{
-		ProjectId: a.id.Parent().ProjectID,
-		Region:    a.id.Parent().Location,
+		ProjectId: a.projectID,
+		Region:    a.location,
 		Job:       desired,
 	}
 
 	submittedJob, err := a.gcpClient.SubmitJob(ctx, req)
 	if err != nil {
-		return fmt.Errorf("submitting dataproc job in %s/%s: %w", a.id.Parent().ProjectID, a.id.Parent().Location, err)
+		return fmt.Errorf("submitting dataproc job in %s/%s: %w", a.projectID, a.location, err)
 	}
-	klog.V(2).Infof("successfully submitted dataproc job %s/%s, service generated ID: %s", a.id.Parent().ProjectID, a.id.Parent().Location, submittedJob.GetReference().GetJobId())
+	jobID := submittedJob.GetReference().GetJobId()
+	klog.V(2).Infof("successfully submitted dataproc job %s/%s, service generated ID: %s", a.projectID, a.location, jobID)
 
 	a.actual = submittedJob // Store the immediate result as 'actual' state
 
@@ -240,7 +246,7 @@ func (a *dataprocJobAdapter) Create(ctx context.Context, createOp *directbase.Cr
 	}
 
 	// ExternalRef needs the service-generated ID
-	status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.id.Parent().ProjectID, a.id.Parent().Location, a.id.ID()))
+	status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.projectID, a.location, jobID))
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -252,13 +258,19 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	// Dataproc jobs are generally immutable after submission, except for labels.
 	// Ref: https://cloud.google.com/dataproc/docs/reference/rest/v1/projects.regions.jobs/patch
 	// We prevent updates to avoid unexpected behavior or errors.
-	klog.Warningf("dataproc job %q: updates are not supported", a.id)
+	jobID := ""
+	if a.jobID != nil {
+		jobID = a.jobID.ID()
+	} else if a.actual != nil && a.actual.GetReference() != nil {
+		jobID = a.actual.GetReference().GetJobId()
+	}
+	klog.Warningf("dataproc job %q: updates are not supported", jobID)
 
 	// Check if only labels changed
 	onlyLabelsChanged := true
 	if a.actual == nil {
 		// Should not happen in Update path, but defensively return error
-		return fmt.Errorf("actual state is nil during update for job %q", a.id)
+		return fmt.Errorf("actual state is nil during update for job %q", jobID)
 	}
 
 	mapCtx := &direct.MapContext{}
@@ -327,7 +339,7 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		status := &krm.DataprocJobStatus{}
 		mapCtx := &direct.MapContext{}
 		status.ObservedState = DataprocJobObservedState_v1alpha1_FromProto(mapCtx, a.actual)
-		status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.id.Parent().ProjectID, a.id.Parent().Location, a.id.ID()))
+		status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.projectID, a.location, jobID))
 		if mapCtx.Err() != nil {
 			return mapCtx.Err()
 		}
@@ -340,11 +352,11 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		report.AddField("labels", a.actual.Labels, desiredLabels)
 		structuredreporting.ReportDiff(ctx, report)
 
-		klog.V(2).Infof("updating labels for dataproc job %q", a.id)
+		klog.V(2).Infof("updating labels for dataproc job %q", jobID)
 		req := &pb.UpdateJobRequest{
-			ProjectId: a.id.Parent().ProjectID,
-			Region:    a.id.Parent().Location,
-			JobId:     a.id.ID(),
+			ProjectId: a.projectID,
+			Region:    a.location,
+			JobId:     jobID,
 			Job: &pb.Job{
 				Labels: desiredLabels,
 			},
@@ -352,26 +364,26 @@ func (a *dataprocJobAdapter) Update(ctx context.Context, updateOp *directbase.Up
 		}
 		updatedJob, err := a.gcpClient.UpdateJob(ctx, req)
 		if err != nil {
-			return fmt.Errorf("updating labels for dataproc job %q: %w", a.id, err)
+			return fmt.Errorf("updating labels for dataproc job %q: %w", jobID, err)
 		}
-		klog.V(2).Infof("successfully updated labels for dataproc job %q", a.id)
+		klog.V(2).Infof("successfully updated labels for dataproc job %q", jobID)
 		a.actual = updatedJob // Update actual state
 
 		// Map the updated job state to the KRM status
 		mapCtx := &direct.MapContext{}
 		status := &krm.DataprocJobStatus{}
 		status.ObservedState = DataprocJobObservedState_v1alpha1_FromProto(mapCtx, updatedJob)
-		status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.id.Parent().ProjectID, a.id.Parent().Location, a.id.ID()))
+		status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.projectID, a.location, jobID))
 		if mapCtx.Err() != nil {
 			return mapCtx.Err()
 		}
 		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
-	klog.V(2).Infof("no update needed for dataproc job %q", a.id)
+	klog.V(2).Infof("no update needed for dataproc job %q", jobID)
 	status := &krm.DataprocJobStatus{}
 	status.ObservedState = DataprocJobObservedState_v1alpha1_FromProto(mapCtx, a.actual)
-	status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.id.Parent().ProjectID, a.id.Parent().Location, a.id.ID()))
+	status.ExternalRef = direct.PtrTo(fmt.Sprintf("projects/%s/regions/%s/jobs/%s", a.projectID, a.location, jobID))
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -412,8 +424,8 @@ func (a *dataprocJobAdapter) Export(ctx context.Context) (*unstructured.Unstruct
 	obj := &krm.DataprocJob{
 		Spec: *spec,
 	}
-	obj.Spec.ProjectRef = &refs.ProjectRef{External: a.id.Parent().ProjectID}
-	obj.Spec.Location = a.id.Parent().Location
+	obj.Spec.ProjectRef = &refs.ProjectRef{External: a.projectID}
+	obj.Spec.Location = a.location
 
 	// Set the correct job type wrapper in the spec
 	switch jobType := a.actual.TypeJob.(type) {
@@ -453,13 +465,15 @@ func (a *dataprocJobAdapter) Export(ctx context.Context) (*unstructured.Unstruct
 	// Use the original reference job ID (if provided) or the service-generated ID as the name.
 	// Fallback to a generated name if needed, though unlikely.
 	name := a.actual.GetReference().GetJobId()
+	if name == "" && a.jobID != nil {
+		name = a.jobID.ID()
+	}
 	if name == "" {
-		// This should not happen for a fetched job
-		name = "dataproc-job-" + a.id.ID()
+		name = "dataproc-job"
 	}
 	u.SetName(name)
 
-	klog.V(2).Infof("exported dataproc job %q as KRM object", a.id)
+	klog.V(2).Infof("exported dataproc job %q as KRM object", name)
 	return u, nil
 }
 
@@ -467,9 +481,15 @@ func (a *dataprocJobAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 	// Dataproc jobs can be cancelled, which stops them. Deleting removes the record.
 	// We will perform DeleteJob. If the job is terminal, Delete might be idempotent or unnecessary.
 	// If the job is active, cancellation might be preferred, but KCC delete means remove the resource.
-	if a.id.ID() == "" {
+	jobID := ""
+	if a.jobID != nil {
+		jobID = a.jobID.ID()
+	} else if a.actual != nil && a.actual.GetReference() != nil {
+		jobID = a.actual.GetReference().GetJobId()
+	}
+	if jobID == "" {
 		// Cannot delete if we don't have the ID. This might mean the job was never created successfully.
-		klog.Warningf("cannot delete dataproc job in %s/%s, job ID unknown", a.id.Parent().ProjectID, a.id.Parent().Location)
+		klog.Warningf("cannot delete dataproc job in %s/%s, job ID unknown", a.projectID, a.location)
 		return true, nil // Assume already gone
 	}
 
@@ -478,28 +498,28 @@ func (a *dataprocJobAdapter) Delete(ctx context.Context, deleteOp *directbase.De
 	if a.actual != nil && a.actual.Status != nil {
 		state := a.actual.Status.State
 		if state == pb.JobStatus_DONE || state == pb.JobStatus_CANCELLED || state == pb.JobStatus_ERROR {
-			klog.V(2).Infof("dataproc job %q is already in terminal state %s, proceeding with deletion", a.id, state)
+			klog.V(2).Infof("dataproc job %q is already in terminal state %s, proceeding with deletion", jobID, state)
 		}
 	}
 
-	klog.V(2).Infof("deleting dataproc job %q", a.id)
+	klog.V(2).Infof("deleting dataproc job %q", jobID)
 	req := &pb.DeleteJobRequest{
-		ProjectId: a.id.Parent().ProjectID,
-		Region:    a.id.Parent().Location,
-		JobId:     a.id.ID(),
+		ProjectId: a.projectID,
+		Region:    a.location,
+		JobId:     jobID,
 	}
 
 	err := a.gcpClient.DeleteJob(ctx, req)
 	if err != nil {
 		if direct.IsNotFound(err) {
-			klog.V(2).Infof("dataproc job %q already deleted", a.id)
+			klog.V(2).Infof("dataproc job %q already deleted", jobID)
 			return true, nil // Already deleted
 		}
 		// Check for specific errors, e.g., if cancellation is needed first?
 		// The API doc doesn't specify preconditions like needing to cancel first.
-		return false, fmt.Errorf("deleting dataproc job %q: %w", a.id, err)
+		return false, fmt.Errorf("deleting dataproc job %q: %w", jobID, err)
 	}
 
-	klog.V(2).Infof("successfully deleted dataproc job %q", a.id)
+	klog.V(2).Infof("successfully deleted dataproc job %q", jobID)
 	return true, nil
 }

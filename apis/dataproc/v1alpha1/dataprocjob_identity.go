@@ -67,12 +67,6 @@ func NewJobIdentity(ctx context.Context, reader client.Reader, obj *DataprocJob)
 
 	// Get desired ID
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
-	if resourceID == "" {
-		resourceID = obj.GetName()
-	}
-	if resourceID == "" {
-		return nil, fmt.Errorf("cannot resolve resource ID")
-	}
 
 	// Use approved External
 	externalRef := common.ValueOf(obj.Status.ExternalRef)
@@ -88,11 +82,23 @@ func NewJobIdentity(ctx context.Context, reader client.Reader, obj *DataprocJob)
 		if actualParent.Location != location {
 			return nil, fmt.Errorf("spec.location changed, expect %s, got %s", actualParent.Location, location)
 		}
-		if actualResourceID != resourceID {
-			return nil, fmt.Errorf("cannot reset `metadata.name` or `spec.resourceID` to %s, since it has already assigned to %s",
+		if resourceID != "" && actualResourceID != resourceID {
+			return nil, fmt.Errorf("cannot reset `spec.resourceID` to %s, since it has already assigned to %s",
 				resourceID, actualResourceID)
 		}
+		return &JobIdentity{
+			parent: &JobParent{
+				ProjectID: projectID,
+				Location:  location,
+			},
+			id: actualResourceID,
+		}, nil
 	}
+
+	if resourceID == "" {
+		return nil, nil
+	}
+
 	return &JobIdentity{
 		parent: &JobParent{
 			ProjectID: projectID,
