@@ -18,7 +18,6 @@ import (
 	"context"
 	"fmt"
 	"reflect"
-	"strings"
 
 	api "cloud.google.com/go/apikeys/apiv2"
 	pb "cloud.google.com/go/apikeys/apiv2/apikeyspb"
@@ -198,12 +197,9 @@ func (a *Adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 	// TODO: Is the resourceID returned if it is dynamically created?  Maybe we should create the UUID?
 	created, err := op.Wait(ctx)
 	if err != nil {
-		if !strings.Contains(err.Error(), "unsupported result type <nil>: <nil>") {
-			return fmt.Errorf("waiting for key creation: %w", err)
-		}
-	} else {
-		log.V(2).Info("created key", "key", created)
+		return fmt.Errorf("waiting for key creation: %w", err)
 	}
+	log.V(2).Info("created key", "key", created)
 
 	status := &krm.APIKeysKeyStatus{}
 	status.ExternalRef = direct.LazyPtr(a.id.String())
@@ -267,9 +263,7 @@ func (a *Adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 			return fmt.Errorf("updating key: %w", err)
 		}
 		if _, err := op.Wait(ctx); err != nil {
-			if !strings.Contains(err.Error(), "unsupported result type <nil>: <nil>") {
-				return fmt.Errorf("waiting for key update: %w", err)
-			}
+			return fmt.Errorf("waiting for key update: %w", err)
 		}
 	}
 
