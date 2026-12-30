@@ -113,7 +113,7 @@ func TestAccessContextManagerGCPUserAccessBinding_GetIdentity(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "server-generated identity resolved from status.name",
+			name: "server-generated identity resolved from status.externalRef",
 			obj: &AccessContextManagerGCPUserAccessBinding{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-binding",
@@ -125,7 +125,7 @@ func TestAccessContextManagerGCPUserAccessBinding_GetIdentity(t *testing.T) {
 					},
 				},
 				Status: AccessContextManagerGCPUserAccessBindingStatus{
-					Name: ptr.To("organizations/123456789/gcpUserAccessBindings/server-assigned-id"),
+					ExternalRef: ptr.To("organizations/123456789/gcpUserAccessBindings/server-assigned-id"),
 				},
 			},
 			want: &AccessContextManagerGCPUserAccessBindingIdentity{
@@ -135,7 +135,7 @@ func TestAccessContextManagerGCPUserAccessBinding_GetIdentity(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "status.name cross-check drift error",
+			name: "status.externalRef cross-check drift error",
 			obj: &AccessContextManagerGCPUserAccessBinding{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test-binding",
@@ -148,7 +148,7 @@ func TestAccessContextManagerGCPUserAccessBinding_GetIdentity(t *testing.T) {
 					ResourceID: ptr.To("binding-1"),
 				},
 				Status: AccessContextManagerGCPUserAccessBindingStatus{
-					Name: ptr.To("organizations/123456789/gcpUserAccessBindings/different-id"),
+					ExternalRef: ptr.To("organizations/123456789/gcpUserAccessBindings/different-id"),
 				},
 			},
 			wantErr: true,

@@ -319,5 +319,6 @@ func (a *accessContextManagerGCPUserAccessBindingAdapter) Delete(ctx context.Con
 func (a *accessContextManagerGCPUserAccessBindingAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.GcpUserAccessBinding) error {
 	status := &krm.AccessContextManagerGCPUserAccessBindingStatus{}
 	status.Name = direct.LazyPtr(latest.GetName())
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
