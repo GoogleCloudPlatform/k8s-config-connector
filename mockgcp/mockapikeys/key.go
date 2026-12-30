@@ -92,7 +92,9 @@ func (s *APIKeysV2) CreateKey(ctx context.Context, req *pb.CreateKeyRequest) (*l
 		return nil, err
 	}
 
-	return s.operations.NewLRO(ctx)
+	return s.operations.StartLRO(ctx, "", nil, func() (proto.Message, error) {
+		return obj, nil
+	})
 }
 
 func (s *APIKeysV2) UpdateKey(ctx context.Context, req *pb.UpdateKeyRequest) (*longrunning.Operation, error) {
@@ -159,7 +161,9 @@ func (s *APIKeysV2) UpdateKey(ctx context.Context, req *pb.UpdateKeyRequest) (*l
 		return nil, err
 	}
 
-	return s.operations.NewLRO(ctx)
+	return s.operations.StartLRO(ctx, "", nil, func() (proto.Message, error) {
+		return obj, nil
+	})
 }
 
 func (s *APIKeysV2) DeleteKey(ctx context.Context, req *pb.DeleteKeyRequest) (*longrunning.Operation, error) {

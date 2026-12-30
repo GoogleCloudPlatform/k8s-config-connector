@@ -199,22 +199,24 @@ func (a *dataStoreAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 		updateMask.Paths = append(updateMask.Paths, "display_name")
 	}
 
+	var updated *pb.DataStore
 	if len(updateMask.Paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
+		updated = a.actual
+	} else {
+		structuredreporting.ReportDiff(ctx, report)
 
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateDataStoreRequest{
-		UpdateMask: updateMask,
-		DataStore:  desired,
+		req := &pb.UpdateDataStoreRequest{
+			UpdateMask: updateMask,
+			DataStore:  desired,
+		}
+		var err error
+		updated, err = a.gcpClient.UpdateDataStore(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating discoveryengine datastore %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated discoveryengine datastore", "name", a.id)
 	}
-	updated, err := a.gcpClient.UpdateDataStore(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating discoveryengine datastore %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated discoveryengine datastore", "name", a.id)
 
 	status := &krm.DiscoveryEngineDataStoreStatus{}
 	mapCtx := &direct.MapContext{}
@@ -222,6 +224,7 @@ func (a *dataStoreAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.PtrTo(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

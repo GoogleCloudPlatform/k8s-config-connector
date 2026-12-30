@@ -50,7 +50,7 @@ spec:
 	}
 	t.Logf("u: %+v", u)
 
-	a := &adapter{
+	a := &Adapter{
 		desired: u,
 		id: &v1alpha1.APIKeysKeyIdentity{
 			Project:  "example-project",

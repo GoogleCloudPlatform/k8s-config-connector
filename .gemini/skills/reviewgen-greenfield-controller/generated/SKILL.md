@@ -34,7 +34,7 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 5.  **LRO Waiting, Post-LRO `Get<Resource>`, & Mandatory `setStatus` with `ExternalRef`**:
     *   Verify `Create`, `Update`, and `Delete` wait on any returned LRO (`op.Wait(ctx)`).
     *   Verify `setStatus(u, resolved)` is called at the end of `Create` and on **all** `Update` paths (both when `diffRes.Empty()` / no fields modified and after an update RPC completes, or unconditionally on immutable resources without an `Update*` RPC).
-    *   Verify `setStatus` writes `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) on every path, ensuring `status.externalRef` is never missing.
+    *   Verify `setStatus` writes `status.ObservedState` and `status.ExternalRef = direct.LazyPtr(a.id.String())` (or the server-assigned ID) on every path, ensuring status is never empty on no-diff updates or resource acquisition (`TestAcquire`). Never return `return nil` without calling `setStatus` on no-diff paths.
 
 ## 3. Round-Trip Fuzzer (`<kind_lower>_fuzzer.generated.go`)
 *   Verify `pkg/controller/direct/<service>/<kind_lower>_fuzzer.generated.go` is present, registers the fuzzer in `init()`, and passes `FOCUS=<Kind> go test ./pkg/fuzztesting/fuzztests -run TestFocusedMappers` and `dev/ci/presubmits/fuzz-roundtrippers`.
@@ -58,7 +58,7 @@ Use this review guide when reviewing a **Greenfield Step 2** PR for `<Kind>`. En
 * **Post-Judgement, One-Shot Generation, & `static_config.go`**: [Pass/Fail] - (Confirm `judgement_queue.yaml` is resolved, `generate.sh` does **not** invoke `generate-controller` / `generate-fuzzer` for `<Kind>`, files have `+generated:controller` / `+generated:fuzzer`, `static_config.go` is updated, and `<Kind>` is still in `BLOCKED_KINDS`)
 * **Client Creation & Reference Normalization**: [Pass/Fail] - (Confirm GAPIC REST client and `common.NormalizeGreenfieldReferences` in `AdapterForObject`)
 * **CompareSpecifiedSpec & Structured Reporting**: [Pass/Fail] - (Confirm `common.CompareSpecifiedSpec` / `CompareSpecifiedSpecAndLabels`, `diffRes` handling, and `structuredreporting.ReportDiff` are used in `Update`)
-* **LRO Wait & Mandatory Status Updates**: [Pass/Fail] - (Confirm `op.Wait(ctx)` and `setStatus` on both no-op and mutating paths)
+* **LRO Wait & Mandatory Status Updates**: [Pass/Fail] - (Confirm `op.Wait(ctx)` and `setStatus` populating `status.ObservedState` and `status.ExternalRef` on both no-op/no-diff and mutating paths; never return early with `return nil` on no-diff paths)
 * **Fuzzer & Real-GCP Test Coverage**: [Pass/Fail] - (Confirm `<kind>_fuzzer.generated.go`, minimal/maximal fixtures with real-GCP `_http.log` & `_audit_probe.log` (none edited by hand), parent fields set as the spec models them and unchanged in `update.yaml`, and ratcheting enabled)
 
 #### Detailed Findings / Actions Required:

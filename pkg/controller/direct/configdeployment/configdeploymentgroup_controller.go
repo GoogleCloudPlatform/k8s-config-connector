@@ -228,27 +228,30 @@ func (a *ConfigDeploymentGroupAdapter) Update(ctx context.Context, updateOp *dir
 		paths = append(paths, "deployment_units")
 	}
 
+	var updated *pb.DeploymentGroup
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
-	structuredreporting.ReportDiff(ctx, report)
+		updated = a.actual
+	} else {
+		structuredreporting.ReportDiff(ctx, report)
 
-	req := &pb.UpdateDeploymentGroupRequest{
-		DeploymentGroup: desiredPb,
-		UpdateMask:      &fieldmaskpb.FieldMask{Paths: paths},
-	}
-	desiredPb.Name = a.id.String()
+		req := &pb.UpdateDeploymentGroupRequest{
+			DeploymentGroup: desiredPb,
+			UpdateMask:      &fieldmaskpb.FieldMask{Paths: paths},
+		}
+		desiredPb.Name = a.id.String()
 
-	op, err := a.gcpClient.UpdateDeploymentGroup(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating DeploymentGroup %s: %w", a.id, err)
+		op, err := a.gcpClient.UpdateDeploymentGroup(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating DeploymentGroup %s: %w", a.id, err)
+		}
+		var errWait error
+		updated, errWait = op.Wait(ctx)
+		if errWait != nil {
+			return fmt.Errorf("DeploymentGroup %s waiting update: %w", a.id, errWait)
+		}
+		log.V(2).Info("successfully updated DeploymentGroup", "name", a.id)
 	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("DeploymentGroup %s waiting update: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated DeploymentGroup", "name", a.id)
 
 	status := &krm.ConfigDeploymentGroupStatus{}
 	status.ObservedState = ConfigDeploymentGroupObservedState_FromProto(mapCtx, updated)

@@ -41,7 +41,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/registry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/label"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/structuredreporting"
-	"google.golang.org/protobuf/proto"
 )
 
 func init() {
@@ -103,9 +102,10 @@ func (m *jobModel) AdapterForObject(ctx context.Context, op *directbase.AdapterF
 	}
 
 	return &jobAdapter{
-		gcpClient: gcpClient,
-		id:        id.(*v1alpha1.JobIdentity),
-		desired:   desired,
+		gcpClient:  gcpClient,
+		id:         id.(*v1alpha1.JobIdentity),
+		desired:    desired,
+		desiredKRM: obj,
 	}, nil
 }
 
@@ -115,10 +115,11 @@ func (m *jobModel) AdapterForURL(ctx context.Context, url string) (directbase.Ad
 }
 
 type jobAdapter struct {
-	gcpClient *batch.Client
-	id        *v1alpha1.JobIdentity
-	desired   *batchpb.Job
-	actual    *batchpb.Job
+	gcpClient  *batch.Client
+	id         *v1alpha1.JobIdentity
+	desired    *batchpb.Job
+	desiredKRM *krm.BatchJob
+	actual     *batchpb.Job
 }
 
 var _ directbase.Adapter = &jobAdapter{}
@@ -167,17 +168,20 @@ func (a *jobAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOper
 	log := klog.FromContext(ctx)
 	log.Info("updating batch job", "name", a.id)
 
-	desiredpb := proto.CloneOf(a.desired)
-	paths, err := common.CompareProtoMessage(desiredpb, a.actual, common.BasicDiff)
+	diffRes, err := common.CompareSpecifiedSpec(
+		ctx,
+		&a.desiredKRM.Spec,
+		a.actual,
+		BatchJobSpec_FromProto,
+		BatchJobSpec_ToProto,
+		nil,
+	)
 	if err != nil {
 		return err
 	}
-	if len(paths) != 0 {
-		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-		for path := range paths {
-			report.AddField(path, nil, nil)
-		}
-		structuredreporting.ReportDiff(ctx, report)
+	if !diffRes.Empty() {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
 		log.V(2).Info("This resource does not support update", "name", a.id.String())
 		return nil

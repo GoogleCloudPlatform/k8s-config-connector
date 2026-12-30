@@ -165,7 +165,7 @@ func (a *Adapter) Update(ctx context.Context, op *directbase.UpdateOperation) er
 
 	if !report.HasDiff() {
 		log.V(2).Info("no diff found for CloudSecurityComplianceCloudControl", "name", a.id.String())
-		return nil
+		return a.updateStatus(ctx, op, a.actual)
 	}
 
 	report.Object = op.GetUnstructured()

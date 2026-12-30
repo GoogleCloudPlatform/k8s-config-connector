@@ -167,17 +167,7 @@ func (a *adapter) Create(ctx context.Context, createOp *directbase.CreateOperati
 
 	log.V(2).Info("successfully created networksecurity mirroring endpoint group", "name", a.id.String())
 
-	mapCtx := &direct.MapContext{}
-	status := &krm.NetworkSecurityMirroringEndpointGroupStatus{}
-	status.ObservedState = NetworkSecurityMirroringEndpointGroupObservedState_FromProto(mapCtx, actual)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
-
-	externalRef := a.id.String()
-	status.ExternalRef = &externalRef
-
-	return createOp.UpdateStatus(ctx, status, nil)
+	return a.updateStatus(ctx, createOp, actual)
 }
 
 func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -199,7 +189,7 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
 	structuredreporting.ReportDiff(ctx, report)
@@ -229,9 +219,13 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 
 	log.V(2).Info("successfully updated networksecurity mirroring endpoint group", "name", a.id.String())
 
+	return a.updateStatus(ctx, updateOp, actual)
+}
+
+func (a *adapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.MirroringEndpointGroup) error {
 	mapCtx := &direct.MapContext{}
 	status := &krm.NetworkSecurityMirroringEndpointGroupStatus{}
-	status.ObservedState = NetworkSecurityMirroringEndpointGroupObservedState_FromProto(mapCtx, actual)
+	status.ObservedState = NetworkSecurityMirroringEndpointGroupObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -239,7 +233,7 @@ func (a *adapter) Update(ctx context.Context, updateOp *directbase.UpdateOperati
 	externalRef := a.id.String()
 	status.ExternalRef = &externalRef
 
-	return updateOp.UpdateStatus(ctx, status, nil)
+	return op.UpdateStatus(ctx, status, nil)
 }
 
 func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {

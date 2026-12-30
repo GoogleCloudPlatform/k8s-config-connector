@@ -70,12 +70,9 @@ func crdHasStatusExternalRef(gvk schema.GroupVersionKind) bool {
 // When those issues are resolved, kinds should be removed from this map.
 var knownMissingExternalRefKinds = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"NetworkSecurityFirewallEndpointAssociation": true,
-	"RedisClusterEndpoint":                       true,
+	"RedisClusterEndpoint": true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"APIKeysKey":                        true,
-	"BigLakeDatabase":                   true,
 	"DataCatalogEntry":                  true,
 	"DataCatalogEntryGroup":             true,
 	"DataCatalogTag":                    true,
@@ -99,28 +96,21 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"WorkflowsWorkflow":                                        true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
-	"APIHubAPI":                             true,
-	"APIHubDeployment":                      true,
-	"CCInsightsView":                        true,
-	"CloudSecurityComplianceCloudControl":   true,
-	"CloudSecurityComplianceFramework":      true,
-	"ConfigDeploymentGroup":                 true,
-	"DeviceStreamingSession":                true,
-	"DiscoveryEngineLicenseConfig":          true,
-	"DiscoveryEngineSampleQuerySet":         true,
-	"EventarcChannel":                       true,
-	"EventarcGoogleAPISource":               true,
-	"IAMDenyPolicy":                         true,
-	"MigrationCenterGroup":                  true,
-	"NetworkSecurityAuthzPolicy":            true,
-	"NetworkSecurityDNSThreatDetector":      true,
-	"NetworkSecurityFirewallEndpoint":       true,
-	"NetworkSecurityInterceptEndpointGroup": true,
-	"NetworkSecurityMirroringEndpointGroup": true,
-	"NetworkSecuritySecurityProfile":        true,
-	"NetworkSecuritySecurityProfileGroup":   true,
-	"SecurityCenterBigQueryExport":          true,
-	"VertexAIFeatureOnlineStore":            true,
+	"APIHubAPI":                           true,
+	"APIHubDeployment":                    true,
+	"CCInsightsView":                      true,
+	"CloudSecurityComplianceCloudControl": true,
+	"CloudSecurityComplianceFramework":    true,
+	"ConfigDeploymentGroup":               true,
+	"DeviceStreamingSession":              true,
+	"DiscoveryEngineLicenseConfig":        true,
+	"DiscoveryEngineSampleQuerySet":       true,
+	"EventarcChannel":                     true,
+	"EventarcGoogleAPISource":             true,
+	"IAMDenyPolicy":                       true,
+	"MigrationCenterGroup":                true,
+	"SecurityCenterBigQueryExport":        true,
+	"VertexAIFeatureOnlineStore":          true,
 
 	// Additional legacy direct controllers with missing externalRef in Update/Create
 	"GKEHubScopeRBACRoleBinding": true,
