@@ -213,12 +213,26 @@ else
     "${MV_RUN_DIR}/cloud/create-policy.json" '.basicAlgorithm.cooldownPeriod' "120s"
 fi
 
+WANT_CLUSTER_TYPE="$(jq -r '.spec.clusterType // empty' "${SNAP}")"
+if [[ -n "${WANT_CLUSTER_TYPE}" ]]; then
+  mv_expect_jq create "cloud clusterType matches spec" \
+    "${MV_RUN_DIR}/cloud/create-policy.json" \
+    'if .clusterType == 1 or .clusterType == "1" then "STANDARD" elif .clusterType == 2 or .clusterType == "2" then "ZERO_SCALE" else (.clusterType // empty) end' \
+    "${WANT_CLUSTER_TYPE}"
+fi
+
 # Out-of-band: gcloud describe
 mv_cli create gcloud-describe -- gcloud dataproc autoscaling-policies describe \
   "${POLICY_ID}" --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
 mv_strip_cli_json "${MV_RUN_DIR}/cloud/create-gcloud-describe.txt" "${MV_RUN_DIR}/cloud/create-gcloud-describe.json"
 mv_expect_jq create "gcloud describe policy id matches" \
   "${MV_RUN_DIR}/cloud/create-gcloud-describe.json" '.id' "${POLICY_ID}"
+if [[ -n "${WANT_CLUSTER_TYPE}" ]]; then
+  mv_expect_jq create "gcloud describe clusterType matches spec" \
+    "${MV_RUN_DIR}/cloud/create-gcloud-describe.json" \
+    'if .clusterType == 1 or .clusterType == "1" then "STANDARD" elif .clusterType == 2 or .clusterType == "2" then "ZERO_SCALE" else (.clusterType // empty) end' \
+    "${WANT_CLUSTER_TYPE}"
+fi
 
 # Out-of-band: Functional checks
 mv_cli create gcloud-get-iam-policy -- gcloud dataproc autoscaling-policies get-iam-policy \
@@ -283,12 +297,26 @@ if [[ -n "${UPDATE}" ]]; then
   mv_expect_jq update "cloud cooldownPeriod preserved across update" \
     "${MV_RUN_DIR}/cloud/update-policy.json" '.basicAlgorithm.cooldownPeriod' "120s"
 
+  UPD_CLUSTER_TYPE="$(jq -r '.spec.clusterType // empty' "${SNAP_UPD}")"
+  if [[ -n "${UPD_CLUSTER_TYPE}" ]]; then
+    mv_expect_jq update "cloud clusterType preserved across update" \
+      "${MV_RUN_DIR}/cloud/update-policy.json" \
+      'if .clusterType == 1 or .clusterType == "1" then "STANDARD" elif .clusterType == 2 or .clusterType == "2" then "ZERO_SCALE" else (.clusterType // empty) end' \
+      "${UPD_CLUSTER_TYPE}"
+  fi
+
   # Out-of-band: gcloud describe
   mv_cli update gcloud-describe -- gcloud dataproc autoscaling-policies describe \
     "${POLICY_ID}" --region="${LOCATION}" --project="${GCP_PROJECT_ID}" --format=json || true
   mv_strip_cli_json "${MV_RUN_DIR}/cloud/update-gcloud-describe.txt" "${MV_RUN_DIR}/cloud/update-gcloud-describe.json"
   mv_expect_jq update "gcloud describe reflects updated secondaryWorkerConfig.maxInstances" \
     "${MV_RUN_DIR}/cloud/update-gcloud-describe.json" '(.secondaryWorkerConfig.maxInstances // empty) | tostring' "${UPD_SEC_MAX}"
+  if [[ -n "${UPD_CLUSTER_TYPE}" ]]; then
+    mv_expect_jq update "gcloud describe reflects clusterType preserved" \
+      "${MV_RUN_DIR}/cloud/update-gcloud-describe.json" \
+      'if .clusterType == 1 or .clusterType == "1" then "STANDARD" elif .clusterType == 2 or .clusterType == "2" then "ZERO_SCALE" else (.clusterType // empty) end' \
+      "${UPD_CLUSTER_TYPE}"
+  fi
 fi
 
 # --- Phase: steady -----------------------------------------------------------
