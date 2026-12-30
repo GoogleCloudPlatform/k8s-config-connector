@@ -61,7 +61,15 @@ func (s *jobControllerServer) SubmitJob(ctx context.Context, req *pb.SubmitJobRe
 		req.RequestId = uuid.New().String()
 	}
 
-	name, err := s.buildJobName(req.ProjectId, req.Region, "")
+	jobID := ""
+	if req.GetJob() != nil && req.GetJob().GetReference() != nil {
+		jobID = req.GetJob().GetReference().GetJobId()
+	}
+	if jobID == "" {
+		jobID = uuid.New().String()
+	}
+
+	name, err := s.buildJobName(req.ProjectId, req.Region, jobID)
 	if err != nil {
 		return nil, err
 	}
@@ -71,14 +79,11 @@ func (s *jobControllerServer) SubmitJob(ctx context.Context, req *pb.SubmitJobRe
 	now := time.Now()
 
 	obj := proto.CloneOf(req.GetJob())
-	if obj.Reference != nil {
-		obj.Reference.ProjectId = name.Project.ID
-	} else {
-		obj.Reference = &pb.JobReference{
-			JobId:     name.JobID,
-			ProjectId: name.Project.ID,
-		}
+	if obj.Reference == nil {
+		obj.Reference = &pb.JobReference{}
 	}
+	obj.Reference.ProjectId = name.Project.ID
+	obj.Reference.JobId = name.JobID
 	obj.Status = &pb.JobStatus{
 		State:          pb.JobStatus_PENDING,
 		StateStartTime: timestamppb.New(now),
@@ -154,6 +159,32 @@ func (s *jobControllerServer) CancelJob(ctx context.Context, req *pb.CancelJobRe
 	updated, err := mutateObject(ctx, s.storage, fqn, func(obj *pb.Job) error {
 		obj.Status.State = pb.JobStatus_CANCELLED
 		obj.Status.StateStartTime = timestamppb.New(now)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return updated, nil
+}
+
+func (s *jobControllerServer) UpdateJob(ctx context.Context, req *pb.UpdateJobRequest) (*pb.Job, error) {
+	name, err := s.buildJobName(req.ProjectId, req.Region, req.JobId)
+	if err != nil {
+		return nil, err
+	}
+
+	fqn := name.String()
+
+	updated, err := mutateObject(ctx, s.storage, fqn, func(obj *pb.Job) error {
+		if req.UpdateMask != nil {
+			for _, path := range req.UpdateMask.Paths {
+				switch path {
+				case "labels":
+					obj.Labels = req.GetJob().GetLabels()
+				}
+			}
+		}
 		return nil
 	})
 	if err != nil {

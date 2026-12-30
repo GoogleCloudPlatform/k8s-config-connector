@@ -74,6 +74,8 @@ var mockGCPSkipFixtures = map[string]bool{
 	// TODO: re-record DialogflowKnowledgeBase baseline _http.log against real GCP without initial GET 404 once real GCP credentials are available
 	"dialogflow/v1alpha1/dialogflowknowledgebase/dialogflowknowledgebase-maximal": true,
 	"dialogflow/v1alpha1/dialogflowknowledgebase/dialogflowknowledgebase-minimal": true,
+	// TODO: re-record DataprocJob baseline _http.log against real GCP to capture DeleteJob once real GCP credentials are available
+	"dataproc/v1alpha1/dataprocjob/dataprocjob-minimal": true,
 }
 
 var realGCPSkipFixtures = map[string]bool{
