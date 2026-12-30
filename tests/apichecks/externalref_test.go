@@ -27,11 +27,9 @@ import (
 )
 
 // knownMissingExternalRefControllers contains direct controllers that have existing open
-// issues for missing status.externalRef (#18833, #18834, #18835).
+// issues for missing status.externalRef (#18834, #18835).
 // When those issues are resolved, controllers should be removed from this map.
 var knownMissingExternalRefControllers = map[string]bool{
-	// Issue #18833: Create() skips setting externalRef or returns before setting it
-
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"batchjob_controller.go":                                                 true,
 	"biglakedatabase_controller.go":                                          true,
