@@ -28,4 +28,8 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/global/licenseConfigs/notebook-lm
   observedGeneration: 1
+  observedState:
+    earlyTerminationDate: {}
+    state: ACTIVE

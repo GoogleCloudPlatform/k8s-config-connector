@@ -179,8 +179,7 @@ func (a *firewallEndpointAssociationAdapter) Create(ctx context.Context, createO
 		return fmt.Errorf("getting NetworkSecurityFirewallEndpointAssociation %q: %w", a.id.String(), err)
 	}
 
-	a.obj.Status.ObservedState = NetworkSecurityFirewallEndpointAssociationObservedState_FromAPI(mapCtx, association)
-	return mapCtx.Err()
+	return a.updateStatus(ctx, createOp, association)
 }
 
 func (a *firewallEndpointAssociationAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -225,7 +224,7 @@ func (a *firewallEndpointAssociationAdapter) Update(ctx context.Context, updateO
 
 	if len(paths) == 0 {
 		log.V(2).Info("no updatable fields changed for NetworkSecurityFirewallEndpointAssociation", "name", a.id.String())
-		return nil
+		return a.updateStatus(ctx, updateOp, a.actual)
 	}
 
 	updateMask := strings.Join(paths, ",")
@@ -248,8 +247,18 @@ func (a *firewallEndpointAssociationAdapter) Update(ctx context.Context, updateO
 		return fmt.Errorf("getting NetworkSecurityFirewallEndpointAssociation %q: %w", a.id.String(), err)
 	}
 
-	a.obj.Status.ObservedState = NetworkSecurityFirewallEndpointAssociationObservedState_FromAPI(mapCtx, association)
-	return mapCtx.Err()
+	return a.updateStatus(ctx, updateOp, association)
+}
+
+func (a *firewallEndpointAssociationAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *api.FirewallEndpointAssociation) error {
+	mapCtx := &direct.MapContext{}
+	status := &krm.NetworkSecurityFirewallEndpointAssociationStatus{}
+	status.ObservedState = NetworkSecurityFirewallEndpointAssociationObservedState_FromAPI(mapCtx, latest)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
+	return op.UpdateStatus(ctx, status, nil)
 }
 
 func (a *firewallEndpointAssociationAdapter) Export(ctx context.Context) (*unstructured.Unstructured, error) {

@@ -19,6 +19,7 @@ This skill guides the implementation of the `Adapter` interface and the creation
     - Implement `Find`, `Create`, `Update`, and `Delete`.
     - Use the generated mappers and manual mappers as needed.
     - Ensure correct error handling (e.g., handling 404s in `Find`).
+    - **Mandatory Status Updates (Including No-Diff Paths)**: Always update KRM status (`status.ObservedState`, `status.ExternalRef`, etc.) at the end of `Create` and on ALL `Update` paths (both mutating updates and no-diff / no-op updates when no fields changed). Never return `return nil` early on no-diff paths without updating status from `a.actual`, as acquired resources reconcile through `Update()` without spec changes and depend on this to populate status.
 
 2.  **Create Minimal Fixture**:
     Create directory `pkg/test/resourcefixture/testdata/basic/<service_name>/<api_version>/<resource_lower>/<resource_lower>-minimal/`.

@@ -161,8 +161,7 @@ func (a *MetadataStoreAdapter) Create(ctx context.Context, createOp *directbase.
 	if err != nil {
 		return fmt.Errorf("MetadataStore %s: %w", a.id, err)
 	}
-	created, err := op.Wait(ctx)
-	if err != nil {
+	if _, err := op.Wait(ctx); err != nil {
 		return fmt.Errorf("MetadataStore %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created MetadataStore", "name", a.id)
@@ -171,9 +170,8 @@ func (a *MetadataStoreAdapter) Create(ctx context.Context, createOp *directbase.
 	if err != nil {
 		return err
 	}
-	created.State = obj.State
 	status := &krm.VertexAIMetadataStoreStatus{}
-	status.ObservedState = VertexAIMetadataStoreObservedState_FromProto(mapCtx, created)
+	status.ObservedState = VertexAIMetadataStoreObservedState_FromProto(mapCtx, obj)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}

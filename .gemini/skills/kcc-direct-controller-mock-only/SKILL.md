@@ -31,7 +31,7 @@ Use this skill ONLY for the `controller-mockgcp` step of `.agents/graphs/kcc-gre
    2. **`common.NormalizeGreenfieldReferences(ctx, reader, obj, nil)`** called first in `AdapterForObject`.
    3. **`IdentityV2` (`obj.GetIdentity`) or `ServerGeneratedIdentity`** handled cleanly in `AdapterForObject`, `Create`, and `setStatus`.
    4. **`common.CompareSpecifiedSpec(ctx, &a.desired.Spec, a.actual, krm.<Kind>Spec_FromProto, krm.<Kind>Spec_ToProto)`** (or `common.CompareSpecifiedSpecAndLabels(...)` when reconciling top-level proto `labels` via `metadata.labels`) used in `Update`. Inspect `diffRes` (`*common.SpecDiffResult`), check `diffRes.Empty()`, set `diffRes.Diff.Object = updateOp.GetUnstructured()`, call `structuredreporting.ReportDiff(ctx, diffRes.Diff)`, and pass `diffRes.FieldMask` and `diffRes.MergedDesired` (or unmerged desired) to the update request. See `.gemini/skills/kcc-direct-proto-comparison/SKILL.md`.
-   5. **LRO waiting (`op.Wait(ctx)`), post-LRO `Get`, and mandatory `setStatus`** setting `status.ExternalRef = direct.LazyPtr(...)` on every `Create` and `Update` path (including no-op updates when `diffRes.Empty()` and immutable resources).
+   5. **LRO waiting (`op.Wait(ctx)`), post-LRO `Get`, and mandatory `setStatus`** setting `status.ObservedState` and `status.ExternalRef = direct.LazyPtr(...)` on every `Create` and `Update` path (including no-op / no-diff updates when `diffRes.Empty()` and immutable resources). Never return early with `return nil` without calling `setStatus`, ensuring acquired or pre-existing resources have their status fully populated.
 
 4. **Verify Compilation & 200-Seed Round-Trip Fuzzing**:
    ```bash

@@ -240,36 +240,40 @@ func (a *WorkflowsWorkflowAdapter) Update(ctx context.Context, updateOp *directb
 		paths = append(paths, "user_env_vars")
 	}
 
+	var updated *workflowspb.Workflow
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
-	structuredreporting.ReportDiff(ctx, report)
+		updated = a.actual
+	} else {
+		structuredreporting.ReportDiff(ctx, report)
 
-	updateMask := &fieldmaskpb.FieldMask{
-		Paths: paths,
-	}
-	desiredPb.Name = a.id.String()
+		updateMask := &fieldmaskpb.FieldMask{
+			Paths: paths,
+		}
+		desiredPb.Name = a.id.String()
 
-	req := &workflowspb.UpdateWorkflowRequest{
-		UpdateMask: updateMask,
-		Workflow:   desiredPb,
+		req := &workflowspb.UpdateWorkflowRequest{
+			UpdateMask: updateMask,
+			Workflow:   desiredPb,
+		}
+		op, err := a.gcpClient.UpdateWorkflow(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Workflow %s: %w", a.id, err)
+		}
+		var errWait error
+		updated, errWait = op.Wait(ctx)
+		if errWait != nil {
+			return fmt.Errorf("Workflow %s waiting update: %w", a.id, errWait)
+		}
+		log.V(2).Info("successfully updated Workflow", "name", a.id)
 	}
-	op, err := a.gcpClient.UpdateWorkflow(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Workflow %s: %w", a.id, err)
-	}
-	updated, err := op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("Workflow %s waiting update: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated Workflow", "name", a.id)
 
 	status := &krm.WorkflowsWorkflowStatus{}
 	status.ObservedState = WorkflowsWorkflowObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

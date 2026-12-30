@@ -176,36 +176,39 @@ func (a *QueueAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOp
 		return err
 	}
 
+	mapCtx := &direct.MapContext{}
+	var updated *cloudtaskspb.Queue
 	if diffRes.Empty() {
 		log.V(2).Info("no field needs update", "name", a.id.String())
-		return nil
-	}
+		updated = a.actual
+	} else {
+		diffRes.Diff.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffRes.Diff)
 
-	diffRes.Diff.Object = updateOp.GetUnstructured()
-	structuredreporting.ReportDiff(ctx, diffRes.Diff)
-
-	mapCtx := &direct.MapContext{}
-	desiredPb := TasksQueueSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
+		desiredPb := TasksQueueSpec_ToProto(mapCtx, &a.desired.DeepCopy().Spec)
+		if mapCtx.Err() != nil {
+			return mapCtx.Err()
+		}
+		desiredPb.Name = a.id.String()
+		req := &cloudtaskspb.UpdateQueueRequest{
+			UpdateMask: diffRes.FieldMask,
+			Queue:      desiredPb,
+		}
+		// return fmt.Errorf("update queue request %+v", req)
+		var err error
+		updated, err = a.gcpClient.UpdateQueue(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Queue %+v: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated Queue", "name", a.id.String())
 	}
-	desiredPb.Name = a.id.String()
-	req := &cloudtaskspb.UpdateQueueRequest{
-		UpdateMask: diffRes.FieldMask,
-		Queue:      desiredPb,
-	}
-	// return fmt.Errorf("update queue request %+v", req)
-	updated, err := a.gcpClient.UpdateQueue(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Queue %+v: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated Queue", "name", a.id.String())
 
 	status := &krm.TasksQueueStatus{}
 	status.ObservedState = TasksQueueObservedState_FromProto(mapCtx, updated)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

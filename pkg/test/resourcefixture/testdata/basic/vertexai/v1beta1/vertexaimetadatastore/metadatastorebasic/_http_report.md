@@ -4,7 +4,7 @@
 - **Resource Name:** `metadatastore${uniqueId}`
 - **Source Log:** `_http.log` (7 total HTTP entries, 1 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:65aef58db0e60b02`
+- **Integrity Hash:** `sha256:548695f06dcfa907`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

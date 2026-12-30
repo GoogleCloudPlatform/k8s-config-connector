@@ -195,23 +195,25 @@ func (a *licenseConfigAdapter) Update(ctx context.Context, updateOp *directbase.
 		return err
 	}
 
+	var updated *discoveryenginepb.LicenseConfig
 	if !diffs.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
+		updated = a.actual
+	} else {
+		diffs.Object = updateOp.GetUnstructured()
+		structuredreporting.ReportDiff(ctx, diffs)
 
-	diffs.Object = updateOp.GetUnstructured()
-	structuredreporting.ReportDiff(ctx, diffs)
-
-	req := &discoveryenginepb.UpdateLicenseConfigRequest{
-		LicenseConfig: desired,
-		UpdateMask:    updateMask,
+		req := &discoveryenginepb.UpdateLicenseConfigRequest{
+			LicenseConfig: desired,
+			UpdateMask:    updateMask,
+		}
+		var err error
+		updated, err = a.gcpClient.UpdateLicenseConfig(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating discoveryengine license config %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated discoveryengine license config", "name", a.id)
 	}
-	updated, err := a.gcpClient.UpdateLicenseConfig(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating discoveryengine license config %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated discoveryengine license config", "name", a.id)
 
 	status := &krm.DiscoveryEngineLicenseConfigStatus{}
 	mapCtx := &direct.MapContext{}

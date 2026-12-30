@@ -59,6 +59,7 @@ INSTANCE_ID="${INSTANCE_ID:-${INSTANCE_K8S}}"
 
 SPANNER_API="https://spanner.googleapis.com/v1/projects/${GCP_PROJECT_ID}"
 INSTANCE_URL="${SPANNER_API}/instances/${INSTANCE_ID}"
+EXPECTED_EXTERNAL_REF="projects/${GCP_PROJECT_ID}/instances/${INSTANCE_ID}"
 
 # Helper to strip mv_cli command and exit_code lines to get pure JSON
 mv_strip_cli_json() {
@@ -108,7 +109,9 @@ fi
 mv_apply create "${CREATE}"
 mv_wait_ready create SpannerInstance "${INSTANCE_K8S}" 600
 SNAP="$(mv_snapshot create SpannerInstance "${INSTANCE_K8S}")"
-mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
+EXTERNAL_REF="$(jq -r '.status.externalRef // empty' "${SNAP}")"
+mv_record create "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "${EXTERNAL_REF}"
+mv_expect_eq create "status.externalRef populated" "${EXPECTED_EXTERNAL_REF}" "${EXTERNAL_REF}" "${SNAP#"${MV_RUN_DIR}"/}"
 
 mv_wait_http create instance "${INSTANCE_URL}" 200
 
@@ -234,6 +237,10 @@ if [[ -n "${UPDATE}" ]]; then
   SNAP="$(mv_snapshot update SpannerInstance "${INSTANCE_K8S}")"
   mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
 
+  EXTERNAL_REF_UPD="$(jq -r '.status.externalRef // empty' "${SNAP}")"
+  mv_record update "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "${EXTERNAL_REF_UPD}"
+  mv_expect_eq update "status.externalRef preserved on update" "${EXPECTED_EXTERNAL_REF}" "${EXTERNAL_REF_UPD}" "${SNAP#"${MV_RUN_DIR}"/}"
+
   mv_wait_http update instance "${INSTANCE_URL}" 200
 
   WANT_DISPLAY_NAME_UPDATED="$(jq -r '.spec.displayName // empty' "${SNAP}")"
@@ -338,6 +345,9 @@ SNAP="$(mv_snapshot steady SpannerInstance "${INSTANCE_K8S}")"
 mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
   '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
 
+EXTERNAL_REF_STEADY="$(jq -r '.status.externalRef // empty' "${SNAP}")"
+mv_expect_eq steady "status.externalRef preserved on steady reconcile" "${EXPECTED_EXTERNAL_REF}" "${EXTERNAL_REF_STEADY}" "${SNAP#"${MV_RUN_DIR}"/}"
+
 # --- Phase: delete -----------------------------------------------------------
 mv_delete delete SpannerInstance "${INSTANCE_K8S}" 600
 mv_wait_http delete instance-gone "${INSTANCE_URL}" 404
@@ -359,7 +369,9 @@ fi
 
 # --- Phase: dependency teardown ----------------------------------------------
 if [[ -n "${DEPS:-}" ]]; then
-  mv_delete teardown SpannerInstance "${INSTANCE_K8S}" 600
+  mv_kubectl delete -f "${DEPS}" --wait=false >/dev/null 2>&1 || true
+else
+  mv_record teardown "dependencies" INFO "" "none required"
 fi
 
 if grep -qi 'panic\|DATA RACE' "${MV_RUN_DIR}/manager.log"; then

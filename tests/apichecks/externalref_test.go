@@ -31,8 +31,7 @@ import (
 // When those issues are resolved, controllers should be removed from this map.
 var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"networksecurityfirewallendpointassociation_controller.go": true,
-	"redisclusterendpoint_controller.go":                       true,
+	"redisclusterendpoint_controller.go": true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"batchjob_controller.go":                                                 true,
@@ -60,28 +59,21 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"workflowsworkflow_controller.go":                                        true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
-	"apihubapi_controller.go":                             true,
-	"apihubdeployment_controller.go":                      true,
-	"ccinsightsview_controller.go":                        true,
-	"cloudsecuritycompliancecloudcontrol_controller.go":   true,
-	"cloudsecuritycomplianceframework_controller.go":      true,
-	"configdeploymentgroup_controller.go":                 true,
-	"devicestreamingsession_controller.go":                true,
-	"discoveryenginelicenseconfig_controller.go":          true,
-	"discoveryenginesamplequeryset_controller.go":         true,
-	"eventarcchannel_controller.go":                       true,
-	"eventarcgoogleapisource_controller.go":               true,
-	"iamdenypolicy_controller.go":                         true,
-	"migrationcentergroup_controller.go":                  true,
-	"networksecurityauthzpolicy_controller.go":            true,
-	"networksecuritydnsthreatdetector_controller.go":      true,
-	"networksecurityfirewallendpoint_controller.go":       true,
-	"networksecurityinterceptendpointgroup_controller.go": true,
-	"networksecuritymirroringendpointgroup_controller.go": true,
-	"networksecuritysecurityprofile_controller.go":        true,
-	"networksecuritysecurityprofilegroup_controller.go":   true,
-	"securitycenterbigqueryexport_controller.go":          true,
-	"vertexaifeatureonlinestore_controller.go":            true,
+	"apihubapi_controller.go":                           true,
+	"apihubdeployment_controller.go":                    true,
+	"ccinsightsview_controller.go":                      true,
+	"cloudsecuritycompliancecloudcontrol_controller.go": true,
+	"cloudsecuritycomplianceframework_controller.go":    true,
+	"configdeploymentgroup_controller.go":               true,
+	"devicestreamingsession_controller.go":              true,
+	"discoveryenginelicenseconfig_controller.go":        true,
+	"discoveryenginesamplequeryset_controller.go":       true,
+	"eventarcchannel_controller.go":                     true,
+	"eventarcgoogleapisource_controller.go":             true,
+	"iamdenypolicy_controller.go":                       true,
+	"migrationcentergroup_controller.go":                true,
+	"securitycenterbigqueryexport_controller.go":        true,
+	"vertexaifeatureonlinestore_controller.go":          true,
 
 	// Additional legacy direct controllers with missing externalRef in Update/Create
 	"gkehubscoperbacrolebinding_controller.go": true,
