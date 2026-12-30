@@ -117,11 +117,9 @@ var acquireSingletonKinds = map[string]string{
 // mapped to an explanation, following the ratcheting.go pattern.
 var acquireExceptions = map[string]string{
 	"AIPlatformAgentAnomalyDetectionScope": "status.observedState.state populated after acquire",
-	"AIPlatformBatchPredictionJob":         "asynchronous job; status.observedState populated after execution completes",
 	"AIPlatformHyperparameterTuningJob":    "asynchronous job; status.observedState.startTime populated after start",
 	"AIPlatformModel":                      "status.observedState version fields populated after acquire",
 	"AIPlatformModelMonitor":               "status.observedState populated after acquire",
-	"AIPlatformNasJob":                     "asynchronous job; status.observedState populated after execution completes",
 	"AIPlatformRAGCorpus":                  "status.observedState populated after acquire",
 	"APIGatewayAPIConfig":                  "status.name uses project ID on create vs project number on acquire",
 	"BigLakeHiveCatalog":                   "status.observedState.replicas populated on acquire",
@@ -662,9 +660,15 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	}
 
 	// Exclude fields that transition asynchronously in GCP between creation and subsequent reads.
-	if acquired.GetKind() == "DeviceStreamingSession" {
+	switch acquired.GetKind() {
+	case "DeviceStreamingSession":
 		unstructured.RemoveNestedField(snapshotStatus, "observedState", "state")
 		unstructured.RemoveNestedField(acquiredStatus, "observedState", "state")
+	case "AIPlatformBatchPredictionJob", "AIPlatformNasJob":
+		for _, f := range []string{"state", "startTime", "endTime", "error"} {
+			unstructured.RemoveNestedField(snapshotStatus, "observedState", f)
+			unstructured.RemoveNestedField(acquiredStatus, "observedState", f)
+		}
 	}
 
 	// TODO(#19701): Once #19701 is done, re-enable status.externalRef check unconditionally.
