@@ -4085,6 +4085,11 @@ func (in *DiscoveryEngineDataStoreTargetSiteSpec) DeepCopyInto(out *DiscoveryEng
 		*out = new(DiscoveryEngineDataStoreRef)
 		**out = **in
 	}
+	if in.ResourceID != nil {
+		in, out := &in.ResourceID, &out.ResourceID
+		*out = new(string)
+		**out = **in
+	}
 	if in.ProvidedURIPattern != nil {
 		in, out := &in.ProvidedURIPattern, &out.ProvidedURIPattern
 		*out = new(string)

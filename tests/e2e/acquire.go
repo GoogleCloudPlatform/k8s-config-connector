@@ -157,7 +157,6 @@ var acquireExceptions = map[string]string{
 	"DeviceStreamingSession":                "direct controller does not populate status on Update without diffs",
 	"DialogflowConversationProfile":         "status.observedState.createTime populated after acquire",
 	"DiscoveryEngineDataStore":              "direct controller does not populate status on Update without diffs",
-	"DiscoveryEngineDataStoreTargetSite":    "server-generated ID cannot be specified for acquisition",
 	"DiscoveryEngineLicenseConfig":          "direct controller does not populate status on Update without diffs",
 	"DiscoveryEngineSampleQuerySet":         "direct controller does not populate status on Update without diffs",
 	"DiscoveryEngineSitemap":                "status.observedState.createTime populated on create but not on acquire",
