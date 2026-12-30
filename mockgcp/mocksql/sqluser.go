@@ -169,9 +169,10 @@ func (s *sqlUsersService) Update(ctx context.Context, req *pb.SqlUsersUpdateRequ
 	if req.GetBody() != nil && req.GetBody().GetPasswordPolicy() != nil {
 		obj.PasswordPolicy = req.GetBody().GetPasswordPolicy()
 	}
-	if len(req.GetDatabaseRoles()) > 0 || req.GetRevokeExistingRoles() {
-		obj.DatabaseRoles = req.GetDatabaseRoles()
-	}
+	// body.database_roles is ignored on update; the roles come from the
+	// request's database_roles, added to the existing roles unless
+	// revoke_existing_roles is set (sqladmin v1beta4 users.update).
+	obj.DatabaseRoles = updatedDatabaseRoles(existing.GetDatabaseRoles(), req.GetDatabaseRoles(), req.GetRevokeExistingRoles())
 	isPostgres := false
 	if instanceName, err := s.buildInstanceName(req.GetProject(), req.GetInstance()); err == nil {
 		instance := &pb.DatabaseInstance{}
@@ -255,6 +256,28 @@ func (s *MockService) buildUserName(projectID, instanceName, userName string) (*
 		Instance: instanceName,
 		UserName: userName,
 	}, nil
+}
+
+// updatedDatabaseRoles returns the user's roles after an update: the
+// requested roles, plus the existing ones unless revokeExisting is set.
+func updatedDatabaseRoles(existing, requested []string, revokeExisting bool) []string {
+	var roles []string
+	seen := map[string]bool{}
+	add := func(role string) {
+		if !seen[role] {
+			seen[role] = true
+			roles = append(roles, role)
+		}
+	}
+	if !revokeExisting {
+		for _, role := range existing {
+			add(role)
+		}
+	}
+	for _, role := range requested {
+		add(role)
+	}
+	return roles
 }
 
 func populateUserDefaults(obj *pb.User, isPostgres bool) {
