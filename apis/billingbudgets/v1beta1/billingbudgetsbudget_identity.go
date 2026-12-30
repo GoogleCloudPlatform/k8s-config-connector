@@ -17,17 +17,18 @@ package v1beta1
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.IdentityV2 = &BillingBudgetsBudgetIdentity{}
-	_ identity.Resource   = &BillingBudgetsBudget{}
+	_ identity.IdentityV2              = &BillingBudgetsBudgetIdentity{}
+	_ identity.ServerGeneratedIdentity = &BillingBudgetsBudgetIdentity{}
+	_ identity.Resource                = &BillingBudgetsBudget{}
 )
 
 var BillingBudgetsBudgetIdentityFormat = gcpurls.Template[BillingBudgetsBudgetIdentity]("billingbudgets.googleapis.com", "billingAccounts/{billingAccount}/budgets/{budget}")
@@ -36,6 +37,10 @@ var BillingBudgetsBudgetIdentityFormat = gcpurls.Template[BillingBudgetsBudgetId
 type BillingBudgetsBudgetIdentity struct {
 	BillingAccount string
 	Budget         string
+}
+
+func (i *BillingBudgetsBudgetIdentity) HasIdentitySpecified() bool {
+	return i.Budget != ""
 }
 
 func (i *BillingBudgetsBudgetIdentity) String() string {
@@ -60,9 +65,11 @@ func (i *BillingBudgetsBudgetIdentity) Host() string {
 }
 
 func getIdentityFromBillingBudgetsBudgetSpec(ctx context.Context, reader client.Reader, budget *BillingBudgetsBudget) (*BillingBudgetsBudgetIdentity, error) {
-	resourceID, err := refsv1beta1.GetResourceID(budget)
-	if err != nil {
-		return nil, err
+	var resourceID string
+	if budget.Spec.ResourceID != nil {
+		resourceID = *budget.Spec.ResourceID
+		tokens := strings.Split(resourceID, "/")
+		resourceID = tokens[len(tokens)-1]
 	}
 
 	if budget.Spec.BillingAccountRef == nil {

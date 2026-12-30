@@ -91,12 +91,18 @@ func (m *modelBillingBudgetsBudget) AdapterForObject(ctx context.Context, op *di
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	desiredPb.Name = id.String()
+	identity := id.(*krm.BillingBudgetsBudgetIdentity)
+	if identity.HasIdentitySpecified() {
+		desiredPb.Name = identity.String()
+	} else {
+		desiredPb.Name = ""
+	}
 
 	return &BillingBudgetsBudgetAdapter{
-		id:        id.(*krm.BillingBudgetsBudgetIdentity),
-		gcpClient: gcpClient,
-		desired:   desiredPb,
+		id:         identity,
+		gcpClient:  gcpClient,
+		desired:    desiredPb,
+		desiredKRM: obj,
 	}, nil
 }
 
@@ -105,15 +111,20 @@ func (m *modelBillingBudgetsBudget) AdapterForURL(ctx context.Context, url strin
 }
 
 type BillingBudgetsBudgetAdapter struct {
-	id        *krm.BillingBudgetsBudgetIdentity
-	gcpClient *gcp.BudgetClient
-	desired   *pb.Budget
-	actual    *pb.Budget
+	id         *krm.BillingBudgetsBudgetIdentity
+	gcpClient  *gcp.BudgetClient
+	desired    *pb.Budget
+	desiredKRM *krm.BillingBudgetsBudget
+	actual     *pb.Budget
 }
 
 var _ directbase.Adapter = &BillingBudgetsBudgetAdapter{}
 
 func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
+	if !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
+
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting BillingBudgetsBudget", "name", a.id)
 
@@ -145,7 +156,20 @@ func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *dire
 	if err != nil {
 		return fmt.Errorf("creating BillingBudgetsBudget %s: %w", a.id, err)
 	}
-	log.V(2).Info("successfully created BillingBudgetsBudget", "name", a.id)
+	log.V(2).Info("successfully created BillingBudgetsBudget", "name", created.GetName())
+
+	parsedID := &krm.BillingBudgetsBudgetIdentity{}
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
+		return err
+	}
+	resourceID := parsedID.Budget
+	if a.desiredKRM.Spec.ResourceID == nil || *a.desiredKRM.Spec.ResourceID == "" {
+		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+			return err
+		}
+	}
+	a.id.Budget = resourceID
+	a.actual = created
 
 	return a.updateStatus(ctx, createOp, created)
 }
@@ -213,6 +237,10 @@ func (a *BillingBudgetsBudgetAdapter) Export(ctx context.Context) (*unstructured
 }
 
 func (a *BillingBudgetsBudgetAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
+	if !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
+
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting BillingBudgetsBudget", "name", a.id)
 
