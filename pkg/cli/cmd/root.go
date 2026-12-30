@@ -26,6 +26,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/cli/log"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/cli/powertools"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/execution"
+	kccversion "github.com/GoogleCloudPlatform/k8s-config-connector/version"
 
 	tfversion "github.com/hashicorp/terraform-provider-google-beta/version"
 	"github.com/spf13/cobra"
@@ -43,17 +44,29 @@ const (
 var version = "dev"
 
 var (
-	description = fmt.Sprintf("The Config Connector CLI, version %v", version)
+	description string
 	rootCmd     = &cobra.Command{
 		PersistentPreRunE: rootPreRunE,
 		Use:               commandName,
-		Short:             description,
-		Long:              description,
 	}
 	verbose bool
 )
 
+func resolveVersion(v string) string {
+	if v == "" || v == "dev" {
+		if embedded := kccversion.GetVersion(); embedded != "" {
+			return embedded
+		}
+	}
+	return v
+}
+
 func init() {
+	version = resolveVersion(version)
+	description = fmt.Sprintf("The Config Connector CLI, version %v", version)
+	rootCmd.Short = description
+	rootCmd.Long = description
+
 	rootCmd.PersistentFlags().BoolVarP(&verbose, VerboseParamName, "v", verboseDefault,
 		"enable verbose logging (disabled by default)")
 	rootCmd.AddCommand(exportCmd)
