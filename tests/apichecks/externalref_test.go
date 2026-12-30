@@ -31,7 +31,6 @@ import (
 // When those issues are resolved, controllers should be removed from this map.
 var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"redisclusterendpoint_controller.go": true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"batchjob_controller.go":                                                 true,

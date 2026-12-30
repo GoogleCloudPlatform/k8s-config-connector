@@ -34,6 +34,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/europe-west4/clusters/rediscluster-${uniqueId}
   observedGeneration: 2
   observedState:
     clusterEndpoints:

@@ -70,7 +70,6 @@ func crdHasStatusExternalRef(gvk schema.GroupVersionKind) bool {
 // When those issues are resolved, kinds should be removed from this map.
 var knownMissingExternalRefKinds = map[string]bool{
 	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"RedisClusterEndpoint": true,
 
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"BatchJob":                          true,
