@@ -38,7 +38,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"dataprocbatch_controller.go":                                            true,
 	"discoveryenginedatastore_controller.go":                                 true,
 	"documentaiprocessor_controller.go":                                      true,
-	"netappbackuppolicy_controller.go":                                       true,
 	"networkservicesservicebinding_controller.go":                            true,
 	"recaptchaenterprisefirewallpolicy_controller.go":                        true,
 	"securitycentermanagementeventthreatdetectioncustommodule_controller.go": true,
