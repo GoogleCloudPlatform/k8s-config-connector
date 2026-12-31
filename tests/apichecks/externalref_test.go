@@ -35,7 +35,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"datacatalogentrygroup_controller.go":                                    true,
 	"datacatalogtag_controller.go":                                           true,
 	"datacatalogtagtemplate_controller.go":                                   true,
-	"dataprocbatch_controller.go":                                            true,
 	"discoveryenginedatastore_controller.go":                                 true,
 	"documentaiprocessor_controller.go":                                      true,
 	"netappbackuppolicy_controller.go":                                       true,
