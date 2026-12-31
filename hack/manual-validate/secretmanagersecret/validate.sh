@@ -241,6 +241,10 @@ if [[ -n "${UPDATE}" ]]; then
   SNAP="$(mv_snapshot update SecretManagerSecret "${SECRET_K8S}")"
   mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
 
+  # Verify status.externalRef is preserved on update (PR #20108)
+  mv_record update "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
+  mv_expect_eq update "status.externalRef preserved on update" "${WANT_EXTERNAL}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")" "${SNAP#"${MV_RUN_DIR}"/}"
+
   mv_wait_http update secret "${SECRET_URL}" 200
 
   # Verify updated and new labels
@@ -281,6 +285,9 @@ sleep 20
 SNAP="$(mv_snapshot steady SecretManagerSecret "${SECRET_K8S}")"
 mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
   '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
+# Verify status.externalRef is preserved on steady reconcile (no-diff reconcile path, PR #20108)
+mv_record steady "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
+mv_expect_eq steady "status.externalRef preserved on steady reconcile" "${WANT_EXTERNAL}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")" "${SNAP#"${MV_RUN_DIR}"/}"
 
 # --- Phase: delete -----------------------------------------------------------
 mv_delete delete SecretManagerSecret "${SECRET_K8S}" 300
