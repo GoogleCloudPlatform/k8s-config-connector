@@ -311,6 +311,7 @@ func (a *ComputeNetworkEndpointAdapter) Export(ctx context.Context) (*unstructur
 
 func (a *ComputeNetworkEndpointAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.NetworkEndpoint) error {
 	status := &krm.ComputeNetworkEndpointStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

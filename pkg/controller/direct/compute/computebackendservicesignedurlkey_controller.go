@@ -261,6 +261,7 @@ func (a *ComputeBackendServiceSignedURLKeyAdapter) Export(ctx context.Context) (
 
 func (a *ComputeBackendServiceSignedURLKeyAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.SignedUrlKey) error {
 	status := &krm.ComputeBackendServiceSignedURLKeyStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

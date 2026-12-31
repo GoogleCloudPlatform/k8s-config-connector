@@ -28,4 +28,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/regions/us-central1/instanceGroupManagers/${instanceGroupManagerID}/instance-${uniqueId}
   observedGeneration: 2
