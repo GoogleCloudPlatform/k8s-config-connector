@@ -254,6 +254,7 @@ func (a *keyRingImportJobAdapter) updateStatus(ctx context.Context, op directbas
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

@@ -141,6 +141,10 @@ spec:
                 description: The time at which this resource is scheduled for expiration
                   and can no longer be used. This is in RFC3339 text format.
                 type: string
+              externalRef:
+                description: A unique specifier for the KMSKeyRingImportJob resource
+                  in GCP.
+                type: string
               name:
                 description: The resource name for this ImportJob in the format projects/*/locations/*/keyRings/*/importJobs/*.
                 type: string

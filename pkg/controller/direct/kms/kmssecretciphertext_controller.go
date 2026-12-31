@@ -189,7 +189,8 @@ func (a *kmsSecretCiphertextAdapter) Create(ctx context.Context, createOp *direc
 	}
 
 	status := &krm.KMSSecretCiphertextStatus{
-		Ciphertext: direct.LazyPtr(ciphertextStr),
+		Ciphertext:  direct.LazyPtr(ciphertextStr),
+		ExternalRef: direct.LazyPtr(a.id.String()),
 	}
 	return createOp.UpdateStatus(ctx, status, nil)
 }
@@ -210,7 +211,8 @@ func (a *kmsSecretCiphertextAdapter) Update(ctx context.Context, updateOp *direc
 	}
 
 	status := &krm.KMSSecretCiphertextStatus{
-		Ciphertext: direct.LazyPtr(a.id.Ciphertext),
+		Ciphertext:  direct.LazyPtr(a.id.Ciphertext),
+		ExternalRef: direct.LazyPtr(a.id.String()),
 	}
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
