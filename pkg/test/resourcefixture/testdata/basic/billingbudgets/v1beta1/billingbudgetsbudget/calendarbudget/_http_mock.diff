@@ -4,7 +4,7 @@
 < POST https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets?alt=json
 ---
 > POST https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets?%24alt=json%3Benum-encoding%3Dint
-873,1170d873
+873,934d873
 <   "budget": {
 <     "allUpdatesRule": {
 <       "disableDefaultIamRecipients": false,
@@ -67,251 +67,448 @@
 <     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
 <     "schemaVersion": "1.0"
 <   },
-<   "amount": {
-<     "specifiedAmount": {
-<       "currencyCode": "USD",
-<       "units": "9000000"
-<     }
-<   },
-<   "budgetFilter": {
-<     "calendarPeriod": "MONTH",
-<     "creditTypes": [
-<       "DISCOUNT"
-<     ],
-<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
-<     "labels": {
-<       "label-one": [
-<         "value-one"
-<       ]
-<     },
-<     "projects": [
-<       "projects/project-1-${uniqueId}"
-<     ],
-<     "services": [
-<       "services/0245-C3C9-3864"
-<     ]
-<   },
-<   "displayName": "sample-budget",
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-<   "thresholdRules": [
-<     {
-<       "spendBasis": "CURRENT_SPEND",
-<       "thresholdPercent": 0.5
-<     }
-<   ]
-< }
-< 
-< ---
-< 
-< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "allUpdatesRule": {
-<     "monitoringNotificationChannels": [
-<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
-<     ],
-<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
-<     "schemaVersion": "1.0"
-<   },
-<   "amount": {
-<     "specifiedAmount": {
-<       "currencyCode": "USD",
-<       "units": "9000000"
-<     }
-<   },
-<   "budgetFilter": {
-<     "calendarPeriod": "MONTH",
-<     "creditTypes": [
-<       "DISCOUNT"
-<     ],
-<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
-<     "labels": {
-<       "label-one": [
-<         "value-one"
-<       ]
-<     },
-<     "projects": [
-<       "projects/project-1-${uniqueId}"
-<     ],
-<     "services": [
-<       "services/0245-C3C9-3864"
-<     ]
-<   },
-<   "displayName": "sample-budget",
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-<   "thresholdRules": [
-<     {
-<       "spendBasis": "CURRENT_SPEND",
-<       "thresholdPercent": 0.5
-<     }
-<   ]
-< }
-< 
-< ---
-< 
-< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "createTime": "2024-04-01T12:34:56.123456Z",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   },
-<   "lifecycleState": "ACTIVE",
-<   "name": "project-1-${uniqueId}",
-<   "parent": {
-<     "id": "${organizationID}",
-<     "type": "organization"
-<   },
-<   "projectId": "project-1-${uniqueId}",
-<   "projectNumber": "${projectNumber}"
-< }
-< 
-< ---
-< 
-< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "allUpdatesRule": {
-<     "monitoringNotificationChannels": [
-<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
-<     ],
-<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
-<     "schemaVersion": "1.0"
-<   },
-<   "amount": {
-<     "specifiedAmount": {
-<       "currencyCode": "USD",
-<       "units": "9000000"
-<     }
-<   },
-<   "budgetFilter": {
-<     "calendarPeriod": "MONTH",
-<     "creditTypes": [
-<       "DISCOUNT"
-<     ],
-<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
-<     "labels": {
-<       "label-one": [
-<         "value-one"
-<       ]
-<     },
-<     "projects": [
-<       "projects/project-1-${uniqueId}"
-<     ],
-<     "services": [
-<       "services/0245-C3C9-3864"
-<     ]
-<   },
-<   "displayName": "sample-budget",
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-<   "thresholdRules": [
-<     {
-<       "spendBasis": "CURRENT_SPEND",
-<       "thresholdPercent": 0.5
-<     }
-<   ]
-< }
-< 
-< ---
-< 
-< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "createTime": "2024-04-01T12:34:56.123456Z",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   },
-<   "lifecycleState": "ACTIVE",
-<   "name": "project-1-${uniqueId}",
-<   "parent": {
-<     "id": "${organizationID}",
-<     "type": "organization"
-<   },
-<   "projectId": "project-1-${uniqueId}",
-<   "projectNumber": "${projectNumber}"
-< }
-< 
-< ---
-< 
-< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "allUpdatesRule": {
-<     "monitoringNotificationChannels": [
-<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
-<     ],
-<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
-<     "schemaVersion": "1.0"
-<   },
-1178c881
+942c881
 <     "calendarPeriod": "MONTH",
 ---
 >     "calendarPeriod": 1,
-1182c885
+946c885
 <     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
 ---
 >     "creditTypesTreatment": 3,
-1196,1253c899
+960,986c899
+<   "etag": "abcdef0123A=",
+<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
+<   "thresholdRules": [
+<     {
+<       "spendBasis": "CURRENT_SPEND",
+<       "thresholdPercent": 0.5
+<     }
+<   ]
+< }
+< 
+< ---
+< 
+< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "allUpdatesRule": {
+---
+>   "notificationsRule": {
+993,1019d905
+<   "amount": {
+<     "specifiedAmount": {
+<       "currencyCode": "USD",
+<       "units": "9000000"
+<     }
+<   },
+<   "budgetFilter": {
+<     "calendarPeriod": "MONTH",
+<     "creditTypes": [
+<       "DISCOUNT"
+<     ],
+<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
+<     "labels": {
+<       "label-one": [
+<         "value-one"
+<       ]
+<     },
+<     "projects": [
+<       "projects/project-1-${uniqueId}"
+<     ],
+<     "services": [
+<       "services/0245-C3C9-3864"
+<     ]
+<   },
+<   "displayName": "sample-budget",
+<   "etag": "abcdef0123A=",
+<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
+1022c908
+<       "spendBasis": "CURRENT_SPEND",
+---
+>       "spendBasis": 1,
+1028,1063d913
+< ---
+< 
+< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "createTime": "2024-04-01T12:34:56.123456Z",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   },
+<   "lifecycleState": "ACTIVE",
+<   "name": "project-1-${uniqueId}",
+<   "parent": {
+<     "id": "${organizationID}",
+<     "type": "organization"
+<   },
+<   "projectId": "project-1-${uniqueId}",
+<   "projectNumber": "${projectNumber}"
+< }
+< 
+< ---
+< 
+< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
+< Content-Type: application/json
+< 
+1075,1081d924
+<   "allUpdatesRule": {
+<     "monitoringNotificationChannels": [
+<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
+<     ],
+<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
+<     "schemaVersion": "1.0"
+<   },
+1089c932
+<     "calendarPeriod": "MONTH",
+---
+>     "calendarPeriod": 1,
+1093c936
+<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
+---
+>     "creditTypesTreatment": 3,
+1109,1164c952
+<   "thresholdRules": [
+<     {
+<       "spendBasis": "CURRENT_SPEND",
+<       "thresholdPercent": 0.5
+<     }
+<   ]
+< }
+< 
+< ---
+< 
+< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "createTime": "2024-04-01T12:34:56.123456Z",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   },
+<   "lifecycleState": "ACTIVE",
+<   "name": "project-1-${uniqueId}",
+<   "parent": {
+<     "id": "${organizationID}",
+<     "type": "organization"
+<   },
+<   "projectId": "project-1-${uniqueId}",
+<   "projectNumber": "${projectNumber}"
+< }
+< 
+< ---
+< 
+< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "allUpdatesRule": {
+---
+>   "notificationsRule": {
+1171,1197d958
+<   "amount": {
+<     "specifiedAmount": {
+<       "currencyCode": "USD",
+<       "units": "9000000"
+<     }
+<   },
+<   "budgetFilter": {
+<     "calendarPeriod": "MONTH",
+<     "creditTypes": [
+<       "DISCOUNT"
+<     ],
+<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
+<     "labels": {
+<       "label-one": [
+<         "value-one"
+<       ]
+<     },
+<     "projects": [
+<       "projects/project-1-${uniqueId}"
+<     ],
+<     "services": [
+<       "services/0245-C3C9-3864"
+<     ]
+<   },
+<   "displayName": "sample-budget",
+<   "etag": "abcdef0123A=",
+<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
+1200c961
+<       "spendBasis": "CURRENT_SPEND",
+---
+>       "spendBasis": 1,
+1208c969
+< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
+---
+> GET https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint
+1222,1348d982
+<   "createTime": "2024-04-01T12:34:56.123456Z",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   },
+<   "lifecycleState": "ACTIVE",
+<   "name": "project-1-${uniqueId}",
+<   "parent": {
+<     "id": "${organizationID}",
+<     "type": "organization"
+<   },
+<   "projectId": "project-1-${uniqueId}",
+<   "projectNumber": "${projectNumber}"
+< }
+< 
+< ---
+< 
+< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "allUpdatesRule": {
+<     "monitoringNotificationChannels": [
+<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
+<     ],
+<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
+<     "schemaVersion": "1.0"
+<   },
+<   "amount": {
+<     "specifiedAmount": {
+<       "currencyCode": "USD",
+<       "units": "9000000"
+<     }
+<   },
+<   "budgetFilter": {
+<     "calendarPeriod": "MONTH",
+<     "creditTypes": [
+<       "DISCOUNT"
+<     ],
+<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
+<     "labels": {
+<       "label-one": [
+<         "value-one"
+<       ]
+<     },
+<     "projects": [
+<       "projects/project-1-${uniqueId}"
+<     ],
+<     "services": [
+<       "services/0245-C3C9-3864"
+<     ]
+<   },
+<   "displayName": "sample-budget",
+<   "etag": "abcdef0123A=",
+<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
+<   "thresholdRules": [
+<     {
+<       "spendBasis": "CURRENT_SPEND",
+<       "thresholdPercent": 0.5
+<     }
+<   ]
+< }
+< 
+< ---
+< 
+< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "createTime": "2024-04-01T12:34:56.123456Z",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   },
+<   "lifecycleState": "ACTIVE",
+<   "name": "project-1-${uniqueId}",
+<   "parent": {
+<     "id": "${organizationID}",
+<     "type": "organization"
+<   },
+<   "projectId": "project-1-${uniqueId}",
+<   "projectNumber": "${projectNumber}"
+< }
+< 
+< ---
+< 
+< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "allUpdatesRule": {
+<     "monitoringNotificationChannels": [
+<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
+<     ],
+<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
+<     "schemaVersion": "1.0"
+<   },
+1356c990
+<     "calendarPeriod": "MONTH",
+---
+>     "calendarPeriod": 1,
+1360c994
+<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
+---
+>     "creditTypesTreatment": 3,
+1376,1520c1010
+<   "thresholdRules": [
+<     {
+<       "spendBasis": "CURRENT_SPEND",
+<       "thresholdPercent": 0.5
+<     }
+<   ]
+< }
+< 
+< ---
+< 
+< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "createTime": "2024-04-01T12:34:56.123456Z",
+<   "labels": {
+<     "cnrm-test": "true",
+<     "managed-by-cnrm": "true"
+<   },
+<   "lifecycleState": "ACTIVE",
+<   "name": "project-1-${uniqueId}",
+<   "parent": {
+<     "id": "${organizationID}",
+<     "type": "organization"
+<   },
+<   "projectId": "project-1-${uniqueId}",
+<   "projectNumber": "${projectNumber}"
+< }
+< 
+< ---
+< 
+< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
+< Content-Type: application/json
+< 
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
+<   "allUpdatesRule": {
+<     "monitoringNotificationChannels": [
+<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
+<     ],
+<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
+<     "schemaVersion": "1.0"
+<   },
+<   "amount": {
+<     "specifiedAmount": {
+<       "currencyCode": "USD",
+<       "units": "9000000"
+<     }
+<   },
+<   "budgetFilter": {
+<     "calendarPeriod": "MONTH",
+<     "creditTypes": [
+<       "DISCOUNT"
+<     ],
+<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
+<     "labels": {
+<       "label-one": [
+<         "value-one"
+<       ]
+<     },
+<     "projects": [
+<       "projects/project-1-${uniqueId}"
+<     ],
+<     "services": [
+<       "services/0245-C3C9-3864"
+<     ]
+<   },
+<   "displayName": "sample-budget",
 <   "etag": "abcdef0123A=",
 <   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
 <   "thresholdRules": [
@@ -372,7 +569,7 @@
 <   "allUpdatesRule": {
 ---
 >   "notificationsRule": {
-1260,1286d905
+1527,1553d1016
 <   "amount": {
 <     "specifiedAmount": {
 <       "currencyCode": "USD",
@@ -400,74 +597,11 @@
 <   "displayName": "sample-budget",
 <   "etag": "abcdef0123A=",
 <   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-1289c908
+1556c1019
 <       "spendBasis": "CURRENT_SPEND",
 ---
 >       "spendBasis": 1,
-1295,1299d913
-< ---
-< 
-< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
-< Content-Type: application/json
-< 
-1311,1348d924
-<   "createTime": "2024-04-01T12:34:56.123456Z",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   },
-<   "lifecycleState": "ACTIVE",
-<   "name": "project-1-${uniqueId}",
-<   "parent": {
-<     "id": "${organizationID}",
-<     "type": "organization"
-<   },
-<   "projectId": "project-1-${uniqueId}",
-<   "projectNumber": "${projectNumber}"
-< }
-< 
-< ---
-< 
-< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "allUpdatesRule": {
-<     "monitoringNotificationChannels": [
-<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
-<     ],
-<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
-<     "schemaVersion": "1.0"
-<   },
-1356c932
-<     "calendarPeriod": "MONTH",
----
->     "calendarPeriod": 1,
-1360c936
-<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
----
->     "creditTypesTreatment": 3,
-1376,1431c952
-<   "thresholdRules": [
-<     {
-<       "spendBasis": "CURRENT_SPEND",
-<       "thresholdPercent": 0.5
-<     }
-<   ]
-< }
-< 
-< ---
-< 
+1564,1595c1027,1028
 < GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
 < Content-Type: application/json
 < 
@@ -500,60 +634,10 @@
 < ---
 < 
 < GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "allUpdatesRule": {
----
->   "notificationsRule": {
-1438,1464d958
-<   "amount": {
-<     "specifiedAmount": {
-<       "currencyCode": "USD",
-<       "units": "9000000"
-<     }
-<   },
-<   "budgetFilter": {
-<     "calendarPeriod": "MONTH",
-<     "creditTypes": [
-<       "DISCOUNT"
-<     ],
-<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
-<     "labels": {
-<       "label-one": [
-<         "value-one"
-<       ]
-<     },
-<     "projects": [
-<       "projects/project-1-${uniqueId}"
-<     ],
-<     "services": [
-<       "services/0245-C3C9-3864"
-<     ]
-<   },
-<   "displayName": "sample-budget",
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-1467c961
-<       "spendBasis": "CURRENT_SPEND",
----
->       "spendBasis": 1,
-1475c969,970
-< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
 ---
 > # Phase: UPDATE
-> POST https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets?%24alt=json%3Benum-encoding%3Dint
-1478,1487d972
+> PATCH https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint&updateMask=amount%2CbudgetFilter%2CdisplayName%2CnotificationsRule%2CthresholdRules
+1598,1607d1030
 < 200 OK
 < Content-Type: application/json; charset=UTF-8
 < Server: ESF
@@ -564,38 +648,7 @@
 < X-Frame-Options: SAMEORIGIN
 < X-Xss-Protection: 0
 < 
-1489,1840d973
-<   "createTime": "2024-04-01T12:34:56.123456Z",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   },
-<   "lifecycleState": "ACTIVE",
-<   "name": "project-1-${uniqueId}",
-<   "parent": {
-<     "id": "${organizationID}",
-<     "type": "organization"
-<   },
-<   "projectId": "project-1-${uniqueId}",
-<   "projectNumber": "${projectNumber}"
-< }
-< 
-< ---
-< 
-< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
+1609,1615d1031
 <   "allUpdatesRule": {
 <     "monitoringNotificationChannels": [
 <       "projects/${projectId}/notificationChannels/${notificationChannelID}"
@@ -603,33 +656,33 @@
 <     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
 <     "schemaVersion": "1.0"
 <   },
-<   "amount": {
-<     "specifiedAmount": {
-<       "currencyCode": "USD",
+1619c1035
 <       "units": "9000000"
-<     }
-<   },
-<   "budgetFilter": {
+---
+>       "nanos": 1
+1623,1627c1039,1040
 <     "calendarPeriod": "MONTH",
 <     "creditTypes": [
 <       "DISCOUNT"
 <     ],
 <     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
-<     "labels": {
-<       "label-one": [
-<         "value-one"
-<       ]
-<     },
-<     "projects": [
+---
+>     "calendarPeriod": 3,
+>     "creditTypesTreatment": 2,
+1630a1044,1046
+>       ],
+>       "label-two": [
+>         "value-two"
+1634c1050
 <       "projects/project-1-${uniqueId}"
-<     ],
-<     "services": [
-<       "services/0245-C3C9-3864"
-<     ]
-<   },
+---
+>       "projects/project-2-${uniqueId}"
+1640,1641c1056
 <   "displayName": "sample-budget",
 <   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
+---
+>   "displayName": "updated-sample-budget",
+1643,1698c1058,1059
 <   "thresholdRules": [
 <     {
 <       "spendBasis": "CURRENT_SPEND",
@@ -686,12 +739,14 @@
 < 
 < {
 <   "allUpdatesRule": {
-<     "monitoringNotificationChannels": [
-<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
-<     ],
+---
+>   "notificationsRule": {
+>     "disableDefaultIamRecipients": true,
+1702c1063
 <     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
-<     "schemaVersion": "1.0"
-<   },
+---
+>     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-2-${uniqueId}",
+1705,1731d1065
 <   "amount": {
 <     "specifiedAmount": {
 <       "currencyCode": "USD",
@@ -719,103 +774,13 @@
 <   "displayName": "sample-budget",
 <   "etag": "abcdef0123A=",
 <   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-<   "thresholdRules": [
-<     {
+1734,1735c1068,1069
 <       "spendBasis": "CURRENT_SPEND",
 <       "thresholdPercent": 0.5
-<     }
-<   ]
-< }
-< 
-< ---
-< 
-< GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "createTime": "2024-04-01T12:34:56.123456Z",
-<   "labels": {
-<     "cnrm-test": "true",
-<     "managed-by-cnrm": "true"
-<   },
-<   "lifecycleState": "ACTIVE",
-<   "name": "project-1-${uniqueId}",
-<   "parent": {
-<     "id": "${organizationID}",
-<     "type": "organization"
-<   },
-<   "projectId": "project-1-${uniqueId}",
-<   "projectNumber": "${projectNumber}"
-< }
-< 
-< ---
-< 
-< GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-<   "allUpdatesRule": {
-<     "monitoringNotificationChannels": [
-<       "projects/${projectId}/notificationChannels/${notificationChannelID}"
-<     ],
-<     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-1-${uniqueId}",
-<     "schemaVersion": "1.0"
-<   },
-<   "amount": {
-<     "specifiedAmount": {
-<       "currencyCode": "USD",
-<       "units": "9000000"
-<     }
-<   },
-<   "budgetFilter": {
-<     "calendarPeriod": "MONTH",
-<     "creditTypes": [
-<       "DISCOUNT"
-<     ],
-<     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
-<     "labels": {
-<       "label-one": [
-<         "value-one"
-<       ]
-<     },
-<     "projects": [
-<       "projects/project-1-${uniqueId}"
-<     ],
-<     "services": [
-<       "services/0245-C3C9-3864"
-<     ]
-<   },
-<   "displayName": "sample-budget",
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-<   "thresholdRules": [
-<     {
-<       "spendBasis": "CURRENT_SPEND",
-<       "thresholdPercent": 0.5
-<     }
-<   ]
-< }
-< 
+---
+>       "spendBasis": 2,
+>       "thresholdPercent": 0.6
+1740,1821d1073
 < ---
 < 
 < GET https://cloudresourcemanager.googleapis.com/v1/projects/project-1-${uniqueId}?alt=json
@@ -898,17 +863,7 @@
 <   }
 < }
 < 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
+1833,1840d1084
 <   "allUpdatesRule": {
 <     "disableDefaultIamRecipients": true,
 <     "monitoringNotificationChannels": [
@@ -917,15 +872,13 @@
 <     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-2-${uniqueId}",
 <     "schemaVersion": "1.0"
 <   },
-1848,1849c981,982
+1848,1849c1092,1093
 <     "calendarPeriod": "YEAR",
 <     "creditTypesTreatment": "EXCLUDE_ALL_CREDITS",
 ---
 >     "calendarPeriod": 3,
 >     "creditTypesTreatment": 2,
-1866,1892c999
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
+1868,1892c1112
 <   "thresholdRules": [
 <     {
 <       "spendBasis": "FORECASTED_SPEND",
@@ -953,7 +906,7 @@
 <   "allUpdatesRule": {
 ---
 >   "notificationsRule": {
-1900,1926d1006
+1900,1926d1119
 <   "amount": {
 <     "specifiedAmount": {
 <       "currencyCode": "USD",
@@ -981,17 +934,25 @@
 <   "displayName": "updated-sample-budget",
 <   "etag": "abcdef0123A=",
 <   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-1929c1009
+1929c1122
 <       "spendBasis": "FORECASTED_SPEND",
 ---
 >       "spendBasis": 2,
-1935,1939d1014
-< ---
-< 
+1937,1968c1130,1131
 < GET https://cloudresourcemanager.googleapis.com/v1/projects/project-2-${uniqueId}?alt=json
 < Content-Type: application/json
 < 
-1951,1989d1025
+< 200 OK
+< Content-Type: application/json; charset=UTF-8
+< Server: ESF
+< Vary: Origin
+< Vary: X-Origin
+< Vary: Referer
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+< X-Xss-Protection: 0
+< 
+< {
 <   "createTime": "2024-04-01T12:34:56.123456Z",
 <   "labels": {
 <     "cnrm-test": "true",
@@ -1010,19 +971,10 @@
 < ---
 < 
 < GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
+---
+> # Phase: DELETE
+> GET https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint
+1982,1989d1144
 <   "allUpdatesRule": {
 <     "disableDefaultIamRecipients": true,
 <     "monitoringNotificationChannels": [
@@ -1031,13 +983,13 @@
 <     "pubsubTopic": "projects/${projectId}/topics/pubsubtopic-2-${uniqueId}",
 <     "schemaVersion": "1.0"
 <   },
-1997,1998c1033,1034
+1997,1998c1152,1153
 <     "calendarPeriod": "YEAR",
 <     "creditTypesTreatment": "EXCLUDE_ALL_CREDITS",
 ---
 >     "calendarPeriod": 3,
 >     "creditTypesTreatment": 2,
-2017,2072c1053
+2017,2072c1172
 <   "thresholdRules": [
 <     {
 <       "spendBasis": "FORECASTED_SPEND",
@@ -1096,7 +1048,7 @@
 <   "allUpdatesRule": {
 ---
 >   "notificationsRule": {
-2080,2106d1060
+2080,2106d1179
 <   "amount": {
 <     "specifiedAmount": {
 <       "currencyCode": "USD",
@@ -1124,11 +1076,11 @@
 <   "displayName": "updated-sample-budget",
 <   "etag": "abcdef0123A=",
 <   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}",
-2109c1063
+2109c1182
 <       "spendBasis": "FORECASTED_SPEND",
 ---
 >       "spendBasis": 2,
-2117,2187c1071
+2117,2148c1190
 < GET https://cloudresourcemanager.googleapis.com/v1/projects/project-2-${uniqueId}?alt=json
 < Content-Type: application/json
 < 
@@ -1161,19 +1113,9 @@
 < ---
 < 
 < DELETE https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {}
+---
+> DELETE https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint
+2162,2184d1203
 < 
 < ---
 < 
@@ -1197,8 +1139,3 @@
 <     "status": "NOT_FOUND"
 <   }
 < }
-< 
-< ---
-< 
----
-> # Phase: DELETE

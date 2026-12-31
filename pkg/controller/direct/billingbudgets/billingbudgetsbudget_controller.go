@@ -23,7 +23,6 @@ import (
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
-	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billingbudgets/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -92,41 +91,18 @@ func (m *modelBillingBudgetsBudget) AdapterForObject(ctx context.Context, op *di
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	var identity *krm.BillingBudgetsBudgetIdentity
-	if id != nil {
-		identity = id.(*krm.BillingBudgetsBudgetIdentity)
-		if identity.HasIdentitySpecified() {
-			desiredPb.Name = identity.String()
-		} else {
-			desiredPb.Name = ""
-		}
-	}
-
-	billingAccount := ""
-	if identity != nil {
-		billingAccount = identity.BillingAccount
-	} else if obj.Spec.BillingAccountRef != nil {
-		billingRef := &billingv1alpha1.BillingAccountRef{
-			External:  obj.Spec.BillingAccountRef.External,
-			Name:      obj.Spec.BillingAccountRef.Name,
-			Namespace: obj.Spec.BillingAccountRef.Namespace,
-		}
-		if err := billingRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
-			return nil, fmt.Errorf("resolving spec.billingAccountRef: %w", err)
-		}
-		billingIdentity := &billingv1alpha1.BillingAccountIdentity{}
-		if err := billingIdentity.FromExternal(billingRef.External); err != nil {
-			return nil, fmt.Errorf("parsing billingAccountRef.external=%q: %w", billingRef.External, err)
-		}
-		billingAccount = billingIdentity.BillingAccount
+	identity := id.(*krm.BillingBudgetsBudgetIdentity)
+	if identity.HasIdentitySpecified() {
+		desiredPb.Name = identity.String()
+	} else {
+		desiredPb.Name = ""
 	}
 
 	return &BillingBudgetsBudgetAdapter{
 		id:             identity,
-		billingAccount: billingAccount,
+		billingAccount: identity.BillingAccount,
 		gcpClient:      gcpClient,
 		desired:        desiredPb,
-		desiredKRM:     obj,
 	}, nil
 }
 
@@ -139,7 +115,6 @@ type BillingBudgetsBudgetAdapter struct {
 	billingAccount string
 	gcpClient      *gcp.BudgetClient
 	desired        *pb.Budget
-	desiredKRM     *krm.BillingBudgetsBudget
 	actual         *pb.Budget
 }
 
@@ -167,6 +142,10 @@ func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
+	if a.id.HasIdentitySpecified() {
+		return fmt.Errorf("cannot create BillingBudgetsBudget %q: server-generated identity is already specified", a.id.String())
+	}
+
 	log := klog.FromContext(ctx)
 	parent := "billingAccounts/" + a.billingAccount
 	log.V(2).Info("creating BillingBudgetsBudget", "parent", parent)
@@ -181,6 +160,15 @@ func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *dire
 	}
 	log.V(2).Info("successfully created BillingBudgetsBudget", "name", created.GetName())
 
+	parsedID := &krm.BillingBudgetsBudgetIdentity{}
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
+		return err
+	}
+	resourceID := parsedID.Budget
+	if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
+		return err
+	}
+	a.id = parsedID
 	a.actual = created
 
 	return a.updateStatus(ctx, createOp, created)

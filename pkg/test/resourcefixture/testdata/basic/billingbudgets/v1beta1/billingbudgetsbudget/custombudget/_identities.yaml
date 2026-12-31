@@ -1,4 +1,4 @@
-- caisURL: unknown
+- caisURL: //billingbudgets.googleapis.com/billingAccounts/${BILLING_ACCOUNT_ID_FOR_BILLING_RESOURCES}/budgets/billingbudgetsbudget-${uniqueId}
   group: billingbudgets.cnrm.cloud.google.com
   kind: BillingBudgetsBudget
   name: billingbudgetsbudget-${uniqueId}

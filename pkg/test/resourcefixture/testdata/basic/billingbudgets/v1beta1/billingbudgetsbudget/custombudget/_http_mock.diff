@@ -2,8 +2,8 @@
 < POST https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets?alt=json
 ---
 > # Phase: CREATE
-> POST https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountId}/budgets?%24alt=json%3Benum-encoding%3Dint
-5,44d5
+> POST https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets?%24alt=json%3Benum-encoding%3Dint
+5,28c6,26
 <   "budget": {
 <     "amount": {
 <       "specifiedAmount": {
@@ -28,48 +28,46 @@
 <           "month": 1,
 <           "year": 2140
 <         }
-<       }
-<     }
-<   }
-< }
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-55c16
+---
+>   "amount": {
+>     "specifiedAmount": {
+>       "currencyCode": "USD",
+>       "units": "9000000"
+>     }
+>   },
+>   "budgetFilter": {
+>     "creditTypes": [
+>       "DISCOUNT"
+>     ],
+>     "creditTypesTreatment": 3,
+>     "customPeriod": {
+>       "endDate": {
+>         "day": 14,
+>         "month": 3,
+>         "year": 2312
+>       },
+>       "startDate": {
+>         "day": 1,
+>         "month": 1,
+>         "year": 2140
+55c53
 <     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
 ---
 >     "creditTypesTreatment": 3,
-68,70c29
-<   },
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}"
----
->   }
-73,77d31
-< ---
-< 
+75c73
 < GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-99c53
+---
+> GET https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint
+99c97
 <     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
 ---
 >     "creditTypesTreatment": 3,
-119c73,74
+119c117,118
 < PATCH https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json&updateMask=budgetFilter.creditTypes%2CbudgetFilter.customPeriod
 ---
 > # Phase: UPDATE
-> POST https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountId}/budgets?%24alt=json%3Benum-encoding%3Dint
-123,162d77
+> PATCH https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint&updateMask=budgetFilter
+123,145c122,142
 <   "budget": {
 <     "amount": {
 <       "specifiedAmount": {
@@ -93,61 +91,54 @@
 <           "month": 2,
 <           "year": 2141
 <         }
-<       }
+---
+>   "amount": {
+>     "specifiedAmount": {
+>       "currencyCode": "USD",
+>       "units": "9000000"
+>     }
+>   },
+>   "budgetFilter": {
+>     "creditTypes": [
+>       "FREE_TIER"
+>     ],
+>     "creditTypesTreatment": 3,
+>     "customPeriod": {
+>       "endDate": {
+>         "day": 15,
+>         "month": 4,
+>         "year": 2313
+>       },
+>       "startDate": {
+>         "day": 2,
+>         "month": 2,
+>         "year": 2141
+147,149c144,146
 <     },
 <     "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}"
 <   }
-< }
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
-< {
-173c88
+---
+>     }
+>   },
+>   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}"
+173c170
 <     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
 ---
 >     "creditTypesTreatment": 3,
-186,188c101
-<   },
-<   "etag": "abcdef0123A=",
-<   "name": "billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}"
----
->   }
-191,195d103
-< ---
-< 
+193c190,191
 < GET https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-217c125
+---
+> # Phase: DELETE
+> GET https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint
+217c215
 <     "creditTypesTreatment": "INCLUDE_SPECIFIED_CREDITS",
 ---
 >     "creditTypesTreatment": 3,
-233,272d140
-< }
-< 
-< ---
-< 
+237c235
 < DELETE https://billingbudgets.googleapis.com/v1beta1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?alt=json
-< Content-Type: application/json
-< 
-< 200 OK
-< Content-Type: application/json; charset=UTF-8
-< Server: ESF
-< Vary: Origin
-< Vary: X-Origin
-< Vary: Referer
-< X-Content-Type-Options: nosniff
-< X-Frame-Options: SAMEORIGIN
-< X-Xss-Protection: 0
-< 
+---
+> DELETE https://billingbudgets.googleapis.com/v1/billingAccounts/${billingAccountID}/budgets/${billingAccountBudgetId}?%24alt=json%3Benum-encoding%3Dint
+250,273c248
 < {}
 < 
 < ---
@@ -171,3 +162,8 @@
 <     "message": "budget \"billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}\" not found",
 <     "status": "NOT_FOUND"
 <   }
+< }
+\ No newline at end of file
+---
+> {}
+\ No newline at end of file
