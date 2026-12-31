@@ -4,7 +4,7 @@
 - **Resource Name:** `aiplatformagentanomalydetectionscope-${uniqueId}`
 - **Source Log:** `_http.log` (12 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:3a68c87bc4b11537`
+- **Integrity Hash:** `sha256:226398403eff35e6`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

@@ -31,4 +31,5 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/us/agentAnomalyDetectionScopes/aiplatformagentanomalydetectionscope-${uniqueId}
   observedGeneration: 1
-  observedState: {}
+  observedState:
+    state: ACTIVE
