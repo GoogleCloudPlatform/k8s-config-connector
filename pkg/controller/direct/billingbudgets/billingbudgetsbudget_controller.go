@@ -142,7 +142,7 @@ func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	if a.id.HasIdentitySpecified() {
+	if a.id != nil && a.id.HasIdentitySpecified() {
 		return fmt.Errorf("cannot create BillingBudgetsBudget %q: server-generated identity is already specified", a.id.String())
 	}
 
