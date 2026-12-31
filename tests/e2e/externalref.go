@@ -70,14 +70,13 @@ func crdHasStatusExternalRef(gvk schema.GroupVersionKind) bool {
 // When those issues are resolved, kinds should be removed from this map.
 var knownMissingExternalRefKinds = map[string]bool{
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"DocumentAIProcessor":               true,
-	"NetAppBackupPolicy":                true,
-	"ReCAPTCHAEnterpriseFirewallPolicy": true,
-	"ServiceNetworkingPeeredDNSDomain":  true,
-	"StorageFolder":                     true,
-	"TasksQueue":                        true,
-	"WorkflowsExecution":                true,
-	"WorkflowsWorkflow":                 true,
+	"DocumentAIProcessor":              true,
+	"NetAppBackupPolicy":               true,
+	"ServiceNetworkingPeeredDNSDomain": true,
+	"StorageFolder":                    true,
+	"TasksQueue":                       true,
+	"WorkflowsExecution":               true,
+	"WorkflowsWorkflow":                true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
 	"APIHubAPI":                           true,
