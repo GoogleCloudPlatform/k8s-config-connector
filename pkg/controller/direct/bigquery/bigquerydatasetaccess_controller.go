@@ -560,6 +560,7 @@ func (a *datasetAccessAdapter) updateStatus(ctx context.Context, op directbase.O
 	if a.apiUpdatedMember {
 		status.ApiUpdatedMember = direct.LazyPtr(true)
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 
