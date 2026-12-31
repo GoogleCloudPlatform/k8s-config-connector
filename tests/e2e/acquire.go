@@ -662,9 +662,13 @@ func runAcquirePhase(ctx context.Context, t *testing.T, h *create.Harness, opt *
 	// Exclude fields that transition asynchronously in GCP between creation and subsequent reads.
 	switch acquired.GetKind() {
 	case "DeviceStreamingSession":
+		// Session state transitions asynchronously in GCP (e.g. from ACTIVE to EXPIRED).
 		unstructured.RemoveNestedField(snapshotStatus, "observedState", "state")
 		unstructured.RemoveNestedField(acquiredStatus, "observedState", "state")
 	case "AIPlatformBatchPredictionJob", "AIPlatformNasJob":
+		// Background execution jobs are created in state PENDING and transition
+		// asynchronously on GCP to terminal states (populating startTime, endTime,
+		// and error) while the test runs.
 		for _, f := range []string{"state", "startTime", "endTime", "error"} {
 			unstructured.RemoveNestedField(snapshotStatus, "observedState", f)
 			unstructured.RemoveNestedField(acquiredStatus, "observedState", f)
