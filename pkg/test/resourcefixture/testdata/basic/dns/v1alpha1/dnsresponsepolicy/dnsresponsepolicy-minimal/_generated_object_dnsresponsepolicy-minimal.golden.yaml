@@ -24,4 +24,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/global/responsePolicies/dnsresponsepolicy-test-${uniqueId}
   observedGeneration: 2
