@@ -1621,6 +1621,11 @@ func (in *NetworkServicesEdgeCacheServiceStatus) DeepCopyInto(out *NetworkServic
 		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.Ipv4Addresses != nil {
 		in, out := &in.Ipv4Addresses, &out.Ipv4Addresses
 		*out = make([]string, len(*in))

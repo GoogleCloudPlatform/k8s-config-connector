@@ -699,6 +699,11 @@ type NetworkServicesEdgeCacheServiceStatus struct {
 	/* Conditions represent the latest available observations of the
 	   NetworkServicesEdgeCacheService's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
+
+	// A unique specifier for the NetworkServicesEdgeCacheService resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* The IPv4 addresses associated with this service. Addresses are static for the lifetime of the service. */
 	// +optional
 	Ipv4Addresses []string `json:"ipv4Addresses,omitempty"`

@@ -905,6 +905,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: A unique specifier for the NetworkServicesEdgeCacheService
+                  resource in GCP.
+                type: string
               ipv4Addresses:
                 description: The IPv4 addresses associated with this service. Addresses
                   are static for the lifetime of the service.

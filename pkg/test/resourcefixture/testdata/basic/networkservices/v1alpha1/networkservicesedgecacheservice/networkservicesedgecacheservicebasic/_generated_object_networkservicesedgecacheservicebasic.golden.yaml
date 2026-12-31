@@ -53,6 +53,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/global/edgeCacheServices/networkservicesedgecacheservice${uniqueId}
   ipv4Addresses:
   - 34.153.6.71
   ipv6Addresses:
