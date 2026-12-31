@@ -166,6 +166,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: A unique specifier for the BigQueryReservationCapacityCommitment
+                  resource in GCP.
+                type: string
               name:
                 description: The resource name of the capacity commitment, e.g., projects/myproject/locations/US/capacityCommitments/123.
                 type: string

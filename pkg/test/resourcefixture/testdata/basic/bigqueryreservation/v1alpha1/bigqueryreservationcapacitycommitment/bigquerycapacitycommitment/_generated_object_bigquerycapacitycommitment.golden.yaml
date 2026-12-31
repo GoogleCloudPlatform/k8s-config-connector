@@ -30,6 +30,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/us-west2/capacityCommitments/bqcc-${uniqueId}
   name: projects/${projectId}/locations/us-west2/capacityCommitments/bqcc-${uniqueId}
   observedGeneration: 2
   state: ACTIVE
