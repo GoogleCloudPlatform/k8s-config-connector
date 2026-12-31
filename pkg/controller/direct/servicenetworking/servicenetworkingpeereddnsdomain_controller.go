@@ -214,7 +214,9 @@ func (a *peeredDNSDomainAdapter) Update(ctx context.Context, updateOp *directbas
 
 	if len(updateMask.Paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
+		status := &krm.ServiceNetworkingPeeredDNSDomainStatus{}
+		status.ExternalRef = direct.PtrTo(a.id.String())
+		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
 	structuredreporting.ReportDiff(ctx, report)

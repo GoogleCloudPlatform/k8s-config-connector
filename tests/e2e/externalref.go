@@ -73,7 +73,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"DocumentAIProcessor":               true,
 	"NetAppBackupPolicy":                true,
 	"ReCAPTCHAEnterpriseFirewallPolicy": true,
-	"ServiceNetworkingPeeredDNSDomain":  true,
 	"StorageFolder":                     true,
 	"TasksQueue":                        true,
 	"WorkflowsExecution":                true,
