@@ -31,7 +31,6 @@ import (
 // When those issues are resolved, controllers should be removed from this map.
 var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"documentaiprocessor_controller.go":               true,
 	"netappbackuppolicy_controller.go":                true,
 	"recaptchaenterprisefirewallpolicy_controller.go": true,
 	"servicenetworkingpeereddnsdomain_controller.go":  true,
