@@ -46,6 +46,10 @@ type FirebaseHostingSiteStatus struct {
 	// +optional
 	DefaultURL *string `json:"defaultUrl,omitempty"`
 
+	// A unique specifier for the FirebaseHostingSite resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Output only. The fully-qualified resource name of the Hosting site, in the
 	format: projects/PROJECT_IDENTIFIER/sites/SITE_ID PROJECT_IDENTIFIER: the
 	Firebase project's

@@ -220,5 +220,6 @@ func (a *projectAdapter) updateStatus(ctx context.Context, op directbase.Operati
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }

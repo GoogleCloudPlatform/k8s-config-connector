@@ -22,5 +22,6 @@ status:
     status: "True"
     type: Ready
   defaultUrl: https://site-${uniqueId}.web.app
+  externalRef: projects/${projectId}/sites/site-${uniqueId}
   name: projects/${projectId}/sites/site-${uniqueId}
   observedGeneration: 1

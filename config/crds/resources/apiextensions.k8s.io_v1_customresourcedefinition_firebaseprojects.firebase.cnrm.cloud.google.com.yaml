@@ -130,6 +130,10 @@ spec:
               displayName:
                 description: The GCP project display name.
                 type: string
+              externalRef:
+                description: A unique specifier for the FirebaseProject resource in
+                  GCP.
+                type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.

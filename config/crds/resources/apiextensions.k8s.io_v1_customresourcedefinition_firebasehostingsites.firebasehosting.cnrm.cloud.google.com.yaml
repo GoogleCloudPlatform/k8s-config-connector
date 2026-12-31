@@ -134,6 +134,10 @@ spec:
               defaultUrl:
                 description: The default URL for the site in the form of https://{name}.web.app.
                 type: string
+              externalRef:
+                description: A unique specifier for the FirebaseHostingSite resource
+                  in GCP.
+                type: string
               name:
                 description: 'Output only. The fully-qualified resource name of the
                   Hosting site, in the format: projects/PROJECT_IDENTIFIER/sites/SITE_ID
