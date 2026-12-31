@@ -263,5 +263,6 @@ func projectNumberDiffSuppress(desired, actual string) bool {
 
 func (a *ProcessorDefaultVersionAdapter) updateStatus(ctx context.Context, op directbase.Operation) error {
 	status := &krmv1alpha1.DocumentAIProcessorDefaultVersionStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
