@@ -66,12 +66,9 @@ func crdHasStatusExternalRef(gvk schema.GroupVersionKind) bool {
 }
 
 // knownMissingExternalRefKinds contains direct-managed resource kinds that have existing open
-// issues where status.externalRef is missing after Create or Update (#18833, #18834, #18835).
+// issues where status.externalRef is missing after Create or Update (#18834, #18835).
 // When those issues are resolved, kinds should be removed from this map.
 var knownMissingExternalRefKinds = map[string]bool{
-	// Issue #18833: Create() skips setting externalRef or returns before setting it
-	"RedisClusterEndpoint": true,
-
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
 	"DataCatalogEntry":                  true,
 	"DataCatalogEntryGroup":             true,

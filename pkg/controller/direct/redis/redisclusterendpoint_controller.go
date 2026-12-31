@@ -181,6 +181,7 @@ func (a *EndpointAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id)
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -204,6 +205,7 @@ func (a *EndpointAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id)
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
