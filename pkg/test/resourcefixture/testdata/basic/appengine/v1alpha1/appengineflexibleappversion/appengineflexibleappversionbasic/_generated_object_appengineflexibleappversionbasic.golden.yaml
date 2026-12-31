@@ -34,5 +34,6 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: apps/${projectId}/services/default/versions/v${uniqueId}
   name: apps/${projectId}/services/default/versions/v${uniqueId}
   observedGeneration: 2

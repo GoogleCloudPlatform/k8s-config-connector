@@ -267,5 +267,6 @@ func (a *adapter) Export(ctx context.Context) (*unstructured.Unstructured, error
 
 func (a *adapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.FirewallRule) error {
 	status := &krm.AppEngineFirewallRuleStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
