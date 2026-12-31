@@ -31,15 +31,14 @@ import (
 // When those issues are resolved, controllers should be removed from this map.
 var knownMissingExternalRefControllers = map[string]bool{
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"documentaiprocessor_controller.go":                                      true,
-	"netappbackuppolicy_controller.go":                                       true,
-	"recaptchaenterprisefirewallpolicy_controller.go":                        true,
-	"securitycentermanagementeventthreatdetectioncustommodule_controller.go": true,
-	"servicenetworkingpeereddnsdomain_controller.go":                         true,
-	"storagefolder_controller.go":                                            true,
-	"tasksqueue_controller.go":                                               true,
-	"workflowsexecution_controller.go":                                       true,
-	"workflowsworkflow_controller.go":                                        true,
+	"documentaiprocessor_controller.go":               true,
+	"netappbackuppolicy_controller.go":                true,
+	"recaptchaenterprisefirewallpolicy_controller.go": true,
+	"servicenetworkingpeereddnsdomain_controller.go":  true,
+	"storagefolder_controller.go":                     true,
+	"tasksqueue_controller.go":                        true,
+	"workflowsexecution_controller.go":                true,
+	"workflowsworkflow_controller.go":                 true,
 
 	// Issue #18835: Update() sets externalRef, but early returns (no-diff) skip it
 	"apihubapi_controller.go":                           true,
