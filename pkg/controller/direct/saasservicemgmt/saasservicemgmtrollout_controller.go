@@ -171,7 +171,12 @@ func (a *SaaSServiceMgmtRolloutAdapter) Create(ctx context.Context, createOp *di
 	}
 	log.V(2).Info("successfully created SaaSServiceMgmtRollout", "name", created.Name)
 
-	return a.updateStatus(ctx, createOp, created)
+	latest, err := a.gcpClient.GetRollout(ctx, &pb.GetRolloutRequest{Name: fqn})
+	if err != nil {
+		return fmt.Errorf("getting SaaSServiceMgmtRollout %s after create: %w", fqn, err)
+	}
+
+	return a.updateStatus(ctx, createOp, latest)
 }
 
 func (a *SaaSServiceMgmtRolloutAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -197,11 +202,14 @@ func (a *SaaSServiceMgmtRolloutAdapter) Update(ctx context.Context, updateOp *di
 			UpdateMask: updateMask,
 		}
 
-		updated, err := a.gcpClient.UpdateRollout(ctx, req)
-		if err != nil {
+		if _, err := a.gcpClient.UpdateRollout(ctx, req); err != nil {
 			return fmt.Errorf("updating SaaSServiceMgmtRollout %s: %w", fqn, err)
 		}
-		latest = updated
+
+		latest, err = a.gcpClient.GetRollout(ctx, &pb.GetRolloutRequest{Name: fqn})
+		if err != nil {
+			return fmt.Errorf("getting SaaSServiceMgmtRollout %s after update: %w", fqn, err)
+		}
 	}
 
 	return a.updateStatus(ctx, updateOp, latest)

@@ -4,7 +4,7 @@
 - **Resource Name:** `saasservicemgmtunitkind-${uniqueId}`
 - **Source Log:** `_http.log` (14 total HTTP entries, 0 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:d59a77a38d2a355f`
+- **Integrity Hash:** `sha256:2a1165ef6a9d2c6b`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

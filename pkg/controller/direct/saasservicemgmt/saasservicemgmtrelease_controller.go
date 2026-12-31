@@ -160,7 +160,12 @@ func (a *SaasServiceMgmtReleaseAdapter) Create(ctx context.Context, createOp *di
 	}
 	log.V(2).Info("successfully created SaasServiceMgmtRelease", "name", created.Name)
 
-	return a.updateStatus(ctx, createOp, created)
+	latest, err := a.gcpClient.GetRelease(ctx, &pb.GetReleaseRequest{Name: fqn})
+	if err != nil {
+		return fmt.Errorf("getting SaasServiceMgmtRelease %s after create: %w", fqn, err)
+	}
+
+	return a.updateStatus(ctx, createOp, latest)
 }
 
 func (a *SaasServiceMgmtReleaseAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -186,11 +191,14 @@ func (a *SaasServiceMgmtReleaseAdapter) Update(ctx context.Context, updateOp *di
 			UpdateMask: updateMask,
 		}
 
-		updated, err := a.gcpClient.UpdateRelease(ctx, req)
-		if err != nil {
+		if _, err := a.gcpClient.UpdateRelease(ctx, req); err != nil {
 			return fmt.Errorf("updating SaasServiceMgmtRelease %s: %w", fqn, err)
 		}
-		latest = updated
+
+		latest, err = a.gcpClient.GetRelease(ctx, &pb.GetReleaseRequest{Name: fqn})
+		if err != nil {
+			return fmt.Errorf("getting SaasServiceMgmtRelease %s after update: %w", fqn, err)
+		}
 	}
 
 	return a.updateStatus(ctx, updateOp, latest)
