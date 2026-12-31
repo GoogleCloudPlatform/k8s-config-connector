@@ -27,11 +27,19 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib.sh
 . "${HERE}/../lib.sh"
 
-FIXTURE_DIR="${FIXTURE_DIR:-${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/discoveryengine/v1alpha1/discoveryenginedatastoretargetsite/discoveryenginedatastoretargetsite-maximal}"
+DEFAULT_FIXTURE="${MV_REPO_ROOT}/pkg/test/resourcefixture/testdata/basic/discoveryengine/v1alpha1/discoveryenginedatastoretargetsite/discoveryenginedatastoretargetsite-maximal"
+FIXTURE_DIR="${FIXTURE_DIR:-${DEFAULT_FIXTURE}}"
+if [[ "${FIXTURE_DIR}" != /* ]]; then
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR}"
+  FIXTURE_DIR="${MV_REPO_ROOT}/${FIXTURE_DIR}"
+else
+  RECORDED_FIXTURE_DIR="${FIXTURE_DIR#"${MV_REPO_ROOT}"/}"
+fi
+RECORDED_FIXTURE_DIR="${RECORDED_FIXTURE_DIR%/}"
 FUNCTIONAL="${FUNCTIONAL:-1}"
 
 mv_init DiscoveryEngineDataStoreTargetSite
-echo "fixture_dir: ${FIXTURE_DIR#"${MV_REPO_ROOT}"/}" >>"${MV_RUN_DIR}/env.yaml"
+echo "fixture_dir: ${RECORDED_FIXTURE_DIR}" >>"${MV_RUN_DIR}/env.yaml"
 
 # Pre-render manifests to derive resource IDs
 if [[ -f "${FIXTURE_DIR}/dependencies.yaml" ]]; then
@@ -64,7 +72,11 @@ cleanup() {
   set +e
   mv_log "cleanup: deleting any remaining KCC objects, then checking GCP for leaks"
   if [[ -n "${KUBECONFIG:-}" && -f "${KUBECONFIG}" ]] && kill -0 "${MV_MANAGER_PID:-0}" 2>/dev/null; then
-    mv_kubectl get discoveryenginedatastoretargetsite "${TARGETSITE_K8S}" >/dev/null 2>&1 && mv_delete cleanup DiscoveryEngineDataStoreTargetSite "${TARGETSITE_K8S}" 300
+    for ts in "${TARGETSITE_K8S}" "${ACQUIRE_K8S:-}"; do
+      if [[ -n "${ts}" ]]; then
+        mv_kubectl get discoveryenginedatastoretargetsite "${ts}" >/dev/null 2>&1 && mv_delete cleanup DiscoveryEngineDataStoreTargetSite "${ts}" 300
+      fi
+    done
     mv_kubectl get discoveryenginedatastore "${DATASTORE_K8S}" >/dev/null 2>&1 && mv_delete cleanup DiscoveryEngineDataStore "${DATASTORE_K8S}" 300
   fi
 
@@ -211,6 +223,47 @@ if [[ "${FUNCTIONAL}" == "1" ]]; then
   else
     mv_record create "functional check: ListTargetSites contains created target site" FAIL cloud/create-list-targetsites-functional.json "target site ${TARGETSITE_ID} not found in siteSearchEngine"
   fi
+fi
+
+# 5. resourceID (acquisition)
+WANT_RESOURCE_ID="$(jq -r '.spec.resourceID // empty' "${SNAP}")"
+if [[ -n "${WANT_RESOURCE_ID}" ]]; then
+  mv_expect_eq create "cloud targetSite ID matches spec.resourceID" "${WANT_RESOURCE_ID}" "${TARGETSITE_ID}" cloud/create-targetsite.json
+else
+  # DiscoveryEngineDataStoreTargetSite uses service-generated IDs on creation. To validate spec.resourceID (used for acquisition),
+  # abandon the KCC object so the GCP targetSite is retained, then apply a new DiscoveryEngineDataStoreTargetSite specifying
+  # spec.resourceID to verify that KCC acquires the pre-existing GCP targetSite.
+  mv_log "validating acquisition via spec.resourceID..."
+  mv_kubectl annotate discoveryenginedatastoretargetsite "${TARGETSITE_K8S}" cnrm.cloud.google.com/deletion-policy=abandon --overwrite
+  mv_delete create DiscoveryEngineDataStoreTargetSite "${TARGETSITE_K8S}" 120
+
+  ACQUIRE_K8S="targetsite-acq-${MV_UNIQUE_ID}"
+  mkdir -p "${MV_RUN_DIR}/rendered"
+  ACQUIRE_YAML="${MV_RUN_DIR}/rendered/acquire.yaml"
+  cat <<EOF >"${ACQUIRE_YAML}"
+apiVersion: discoveryengine.cnrm.cloud.google.com/v1alpha1
+kind: DiscoveryEngineDataStoreTargetSite
+metadata:
+  name: ${ACQUIRE_K8S}
+spec:
+  resourceID: "${TARGETSITE_ID}"
+  dataStoreRef:
+    name: ${DATASTORE_K8S}
+  providedURIPattern: "${WANT_PROVIDED_URI_PATTERN}"
+  type: ${WANT_TYPE}
+  exactMatch: ${WANT_EXACT_MATCH}
+EOF
+
+  mv_apply create "${ACQUIRE_YAML}"
+  mv_wait_ready create DiscoveryEngineDataStoreTargetSite "${ACQUIRE_K8S}" 300
+  SNAP_ACQ="$(mv_snapshot create DiscoveryEngineDataStoreTargetSite "${ACQUIRE_K8S}")"
+  mv_record create "acquired status.externalRef" INFO "${SNAP_ACQ#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP_ACQ}")"
+
+  WANT_ACQ_RESOURCE_ID="$(jq -r '.spec.resourceID // empty' "${SNAP_ACQ}")"
+  mv_expect_eq create "cloud targetSite ID matches spec.resourceID" "${WANT_ACQ_RESOURCE_ID}" "${TARGETSITE_ID}" cloud/create-targetsite.json
+
+  TARGETSITE_K8S="${ACQUIRE_K8S}"
+  SNAP="${SNAP_ACQ}"
 fi
 
 # --- Phase: update -----------------------------------------------------------
