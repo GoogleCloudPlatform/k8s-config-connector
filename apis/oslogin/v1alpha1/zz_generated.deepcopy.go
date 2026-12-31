@@ -135,6 +135,11 @@ func (in *OSLoginSSHPublicKeyStatus) DeepCopyInto(out *OSLoginSSHPublicKeyStatus
 		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.Fingerprint != nil {
 		in, out := &in.Fingerprint, &out.Fingerprint
 		*out = new(string)

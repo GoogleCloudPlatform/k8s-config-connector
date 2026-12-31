@@ -23,5 +23,6 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: users/test-user-${uniqueId}@example.com/sshPublicKeys/abcdef0123A=
   fingerprint: abcdef0123A=
   observedGeneration: 2

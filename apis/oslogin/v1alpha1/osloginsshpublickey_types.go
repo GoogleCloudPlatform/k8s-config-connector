@@ -53,6 +53,10 @@ type OSLoginSSHPublicKeyStatus struct {
 	// +optional
 	Conditions []k8sv1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the OSLoginSSHPublicKey resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* The SHA-256 fingerprint of the SSH public key. */
 	// +optional
 	// +kcc:proto:field=google.cloud.oslogin.common.SshPublicKey.fingerprint
