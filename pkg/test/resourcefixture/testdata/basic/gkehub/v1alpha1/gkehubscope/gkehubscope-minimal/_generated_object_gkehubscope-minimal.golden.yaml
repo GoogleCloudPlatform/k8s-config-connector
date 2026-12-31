@@ -23,6 +23,7 @@ status:
     status: "True"
     type: Ready
   createTime: "1970-01-01T00:00:00Z"
+  externalRef: projects/${projectId}/locations/global/scopes/gkehubscope-minimal-${uniqueId}
   observedGeneration: 2
   state:
     code: READY
