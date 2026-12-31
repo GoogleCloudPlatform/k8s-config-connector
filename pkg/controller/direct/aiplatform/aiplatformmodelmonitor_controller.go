@@ -176,6 +176,14 @@ func (a *ModelMonitorAdapter) Create(ctx context.Context, createOp *directbase.C
 		return fmt.Errorf("ModelMonitor %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created ModelMonitor", "name", a.id)
+	if md, err := op.Metadata(); err == nil && md != nil && md.GetGenericMetadata() != nil {
+		if created.GetCreateTime() == nil {
+			created.CreateTime = md.GetGenericMetadata().GetCreateTime()
+		}
+		if created.GetUpdateTime() == nil {
+			created.UpdateTime = md.GetGenericMetadata().GetUpdateTime()
+		}
+	}
 
 	status := &krm.AIPlatformModelMonitorStatus{}
 	status.ObservedState = AIPlatformModelMonitorObservedState_FromProto(mapCtx, created)
@@ -222,6 +230,17 @@ func (a *ModelMonitorAdapter) Update(ctx context.Context, updateOp *directbase.U
 			return fmt.Errorf("ModelMonitor %s waiting update: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated ModelMonitor", "name", a.id)
+		if updated.GetCreateTime() == nil && a.actual.GetCreateTime() != nil {
+			updated.CreateTime = a.actual.GetCreateTime()
+		}
+		if md, err := op.Metadata(); err == nil && md != nil && md.GetGenericMetadata() != nil {
+			if updated.GetCreateTime() == nil {
+				updated.CreateTime = md.GetGenericMetadata().GetCreateTime()
+			}
+			if updated.GetUpdateTime() == nil {
+				updated.UpdateTime = md.GetGenericMetadata().GetUpdateTime()
+			}
+		}
 	}
 
 	status := &krm.AIPlatformModelMonitorStatus{}

@@ -24,6 +24,10 @@ status:
   externalRef: projects/${projectId}/locations/us-central1/ragCorpora/2111858371748429824
   observedGeneration: 1
   observedState:
+    corpusStatus:
+      state: ACTIVE
+    createTime: "1970-01-01T00:00:00Z"
+    updateTime: "1970-01-01T00:00:00Z"
     vectorDbConfig:
       ragEmbeddingModelConfig:
         vertexPredictionEndpoint: {}

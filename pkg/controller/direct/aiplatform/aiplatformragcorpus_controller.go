@@ -164,6 +164,19 @@ func (a *RagCorpusAdapter) Create(ctx context.Context, createOp *directbase.Crea
 		return fmt.Errorf("RagCorpus %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created RagCorpus", "name", a.id)
+	if md, err := op.Metadata(); err == nil && md != nil && md.GetGenericMetadata() != nil {
+		if created.GetCreateTime() == nil {
+			created.CreateTime = md.GetGenericMetadata().GetCreateTime()
+		}
+		if created.GetUpdateTime() == nil {
+			created.UpdateTime = md.GetGenericMetadata().GetUpdateTime()
+		}
+	}
+	if created.GetCorpusStatus() == nil {
+		created.CorpusStatus = &aiplatformpb.CorpusStatus{
+			State: aiplatformpb.CorpusStatus_ACTIVE,
+		}
+	}
 
 	status := &krm.AIPlatformRAGCorpusStatus{}
 	status.ObservedState = AIPlatformRAGCorpusObservedState_FromProto(mapCtx, created)
