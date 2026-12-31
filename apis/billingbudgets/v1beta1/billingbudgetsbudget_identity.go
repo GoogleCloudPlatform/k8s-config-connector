@@ -17,9 +17,9 @@ package v1beta1
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -65,12 +65,7 @@ func (i *BillingBudgetsBudgetIdentity) Host() string {
 }
 
 func getIdentityFromBillingBudgetsBudgetSpec(ctx context.Context, reader client.Reader, budget *BillingBudgetsBudget) (*BillingBudgetsBudgetIdentity, error) {
-	var resourceID string
-	if budget.Spec.ResourceID != nil {
-		resourceID = strings.TrimRight(*budget.Spec.ResourceID, "/")
-		tokens := strings.Split(resourceID, "/")
-		resourceID = tokens[len(tokens)-1]
-	}
+	resourceID := common.ValueOf(budget.Spec.ResourceID)
 
 	if budget.Spec.BillingAccountRef == nil {
 		return nil, fmt.Errorf("spec.billingAccountRef is required")

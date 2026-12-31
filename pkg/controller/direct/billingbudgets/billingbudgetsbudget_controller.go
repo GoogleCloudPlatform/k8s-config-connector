@@ -23,6 +23,7 @@ import (
 	"google.golang.org/api/option"
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
+	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billingbudgets/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -91,18 +92,41 @@ func (m *modelBillingBudgetsBudget) AdapterForObject(ctx context.Context, op *di
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	identity := id.(*krm.BillingBudgetsBudgetIdentity)
-	if identity.HasIdentitySpecified() {
-		desiredPb.Name = identity.String()
-	} else {
-		desiredPb.Name = ""
+	var identity *krm.BillingBudgetsBudgetIdentity
+	if id != nil {
+		identity = id.(*krm.BillingBudgetsBudgetIdentity)
+		if identity.HasIdentitySpecified() {
+			desiredPb.Name = identity.String()
+		} else {
+			desiredPb.Name = ""
+		}
+	}
+
+	billingAccount := ""
+	if identity != nil {
+		billingAccount = identity.BillingAccount
+	} else if obj.Spec.BillingAccountRef != nil {
+		billingRef := &billingv1alpha1.BillingAccountRef{
+			External:  obj.Spec.BillingAccountRef.External,
+			Name:      obj.Spec.BillingAccountRef.Name,
+			Namespace: obj.Spec.BillingAccountRef.Namespace,
+		}
+		if err := billingRef.Normalize(ctx, reader, obj.GetNamespace()); err != nil {
+			return nil, fmt.Errorf("resolving spec.billingAccountRef: %w", err)
+		}
+		billingIdentity := &billingv1alpha1.BillingAccountIdentity{}
+		if err := billingIdentity.FromExternal(billingRef.External); err != nil {
+			return nil, fmt.Errorf("parsing billingAccountRef.external=%q: %w", billingRef.External, err)
+		}
+		billingAccount = billingIdentity.BillingAccount
 	}
 
 	return &BillingBudgetsBudgetAdapter{
-		id:         identity,
-		gcpClient:  gcpClient,
-		desired:    desiredPb,
-		desiredKRM: obj,
+		id:             identity,
+		billingAccount: billingAccount,
+		gcpClient:      gcpClient,
+		desired:        desiredPb,
+		desiredKRM:     obj,
 	}, nil
 }
 
@@ -111,17 +135,18 @@ func (m *modelBillingBudgetsBudget) AdapterForURL(ctx context.Context, url strin
 }
 
 type BillingBudgetsBudgetAdapter struct {
-	id         *krm.BillingBudgetsBudgetIdentity
-	gcpClient  *gcp.BudgetClient
-	desired    *pb.Budget
-	desiredKRM *krm.BillingBudgetsBudget
-	actual     *pb.Budget
+	id             *krm.BillingBudgetsBudgetIdentity
+	billingAccount string
+	gcpClient      *gcp.BudgetClient
+	desired        *pb.Budget
+	desiredKRM     *krm.BillingBudgetsBudget
+	actual         *pb.Budget
 }
 
 var _ directbase.Adapter = &BillingBudgetsBudgetAdapter{}
 
 func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
-	if !a.id.HasIdentitySpecified() {
+	if a.id == nil || !a.id.HasIdentitySpecified() {
 		return false, nil
 	}
 
@@ -142,15 +167,9 @@ func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	if a.id.HasIdentitySpecified() {
-		return fmt.Errorf("cannot create BillingBudgetsBudget %q: server-generated identity is already specified", a.id.String())
-	}
-
 	log := klog.FromContext(ctx)
-	fqn := a.id.String()
-	log.V(2).Info("creating BillingBudgetsBudget", "id", fqn)
-
-	parent := "billingAccounts/" + a.id.BillingAccount
+	parent := "billingAccounts/" + a.billingAccount
+	log.V(2).Info("creating BillingBudgetsBudget", "parent", parent)
 
 	req := &pb.CreateBudgetRequest{
 		Parent: parent,
@@ -158,21 +177,10 @@ func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *dire
 	}
 	created, err := a.gcpClient.CreateBudget(ctx, req)
 	if err != nil {
-		return fmt.Errorf("creating BillingBudgetsBudget %s: %w", a.id, err)
+		return fmt.Errorf("creating BillingBudgetsBudget %s: %w", parent, err)
 	}
 	log.V(2).Info("successfully created BillingBudgetsBudget", "name", created.GetName())
 
-	parsedID := &krm.BillingBudgetsBudgetIdentity{}
-	if err := parsedID.FromExternal(created.GetName()); err != nil {
-		return err
-	}
-	resourceID := parsedID.Budget
-	if a.desiredKRM.Spec.ResourceID == nil || *a.desiredKRM.Spec.ResourceID == "" {
-		if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
-			return err
-		}
-	}
-	a.id.Budget = resourceID
 	a.actual = created
 
 	return a.updateStatus(ctx, createOp, created)
@@ -241,7 +249,7 @@ func (a *BillingBudgetsBudgetAdapter) Export(ctx context.Context) (*unstructured
 }
 
 func (a *BillingBudgetsBudgetAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
-	if !a.id.HasIdentitySpecified() {
+	if a.id == nil || !a.id.HasIdentitySpecified() {
 		return false, nil
 	}
 

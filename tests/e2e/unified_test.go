@@ -835,7 +835,7 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 				}
 
 				// CAIS Mapper Golden File Checks
-				if !options.TestAcquire && (os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
+				if !options.TestAcquire && !options.FallbackToOldController && (os.Getenv("GOLDEN_REQUEST_CHECKS") != "" || os.Getenv("WRITE_GOLDEN_OUTPUT") != "") {
 					h.Events.Pause()
 
 					var kccObjects []*unstructured.Unstructured

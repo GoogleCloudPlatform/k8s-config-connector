@@ -27,7 +27,7 @@ var BillingBudgetsBudgetGVK = GroupVersion.WithKind("BillingBudgetsBudget")
 // BillingBudgetsBudgetSpec defines the desired state of BillingBudgetsBudget
 // +kcc:spec:proto=google.cloud.billing.budgets.v1.Budget
 type BillingBudgetsBudgetSpec struct {
-	// The BillingBudgetsBudget name. If not given, the metadata.name will be used.
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
 
 	// Immutable.

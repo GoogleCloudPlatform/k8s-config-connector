@@ -128,6 +128,7 @@ var acquireExceptions = map[string]string{
 	"BigQueryConnectionConnection":         "status.observedState.aws.accessRole.identity populated on create but not on acquire",
 	"BigQueryModel":                        "status.observedState.location returned by Get but not Patch; status differs after acquire",
 	"BigQueryReservationBIReservation":     "status.observedState.updateTime populated after acquire",
+	"BillingBudgetsBudget":                 "POST budgets endpoint used on acquire in DCL controller",
 	"CCInsightsIssueModel":                 "background model training updates status.observedState.issueCount",
 	"CESDeployment":                        "status.observedState.etag populated on create but not on acquire",
 	"CloudDeployRelease":                   "asynchronous rendering populates status.observedState.targetArtifacts",
