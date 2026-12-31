@@ -70,13 +70,9 @@ func crdHasStatusExternalRef(gvk schema.GroupVersionKind) bool {
 // When those issues are resolved, kinds should be removed from this map.
 var knownMissingExternalRefKinds = map[string]bool{
 	// Issue #18834: Update() never sets status.ExternalRef (legacy scaffolding bug)
-	"DataCatalogEntry":                  true,
-	"DataCatalogEntryGroup":             true,
-	"DataCatalogTag":                    true,
-	"DataCatalogTagTemplate":            true,
-	"DocumentAIProcessor":               true,
-	"NetAppBackupPolicy":                true,
-	"ReCAPTCHAEnterpriseFirewallPolicy": true,
+	"DocumentAIProcessor":                                      true,
+	"NetAppBackupPolicy":                                       true,
+	"ReCAPTCHAEnterpriseFirewallPolicy":                        true,
 	"SecurityCenterManagementEventThreatDetectionCustomModule": true,
 	"ServiceNetworkingPeeredDNSDomain":                         true,
 	"StorageFolder":                                            true,
