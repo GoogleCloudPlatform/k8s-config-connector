@@ -42,6 +42,10 @@ type ApigeeSyncAuthorizationStatus struct {
 	/* Conditions represent the latest available observation of the resource's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the ApigeeSyncAuthorization resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	// Entity tag (ETag) used for optimistic concurrency control as a way to help prevent simultaneous updates from overwriting each other.
 	// Used internally during updates.
 	// +kcc:proto:field=mockgcp.cloud.apigee.v1.GoogleCloudApigeeV1SyncAuthorization.etag

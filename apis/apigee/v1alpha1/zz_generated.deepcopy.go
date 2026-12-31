@@ -400,6 +400,11 @@ func (in *ApigeeAddonsConfigStatus) DeepCopyInto(out *ApigeeAddonsConfigStatus) 
 		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.ObservedGeneration != nil {
 		in, out := &in.ObservedGeneration, &out.ObservedGeneration
 		*out = new(int64)
@@ -1505,6 +1510,11 @@ func (in *ApigeeNATAddressStatus) DeepCopyInto(out *ApigeeNATAddressStatus) {
 		*out = make([]apisk8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.IpAddress != nil {
 		in, out := &in.IpAddress, &out.IpAddress
 		*out = new(string)
@@ -1638,6 +1648,11 @@ func (in *ApigeeSyncAuthorizationStatus) DeepCopyInto(out *ApigeeSyncAuthorizati
 		in, out := &in.Conditions, &out.Conditions
 		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
+	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
 	}
 	if in.Etag != nil {
 		in, out := &in.Etag, &out.Etag

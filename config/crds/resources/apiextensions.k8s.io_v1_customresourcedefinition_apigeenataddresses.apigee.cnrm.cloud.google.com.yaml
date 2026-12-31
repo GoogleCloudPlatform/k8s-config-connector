@@ -103,6 +103,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: A unique specifier for the ApigeeNATAddress resource
+                  in GCP.
+                type: string
               ipAddress:
                 description: The allocated NAT IP address.
                 type: string

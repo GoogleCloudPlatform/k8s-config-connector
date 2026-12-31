@@ -158,6 +158,7 @@ func (a *ApigeeAddonsConfigAdapter) Create(ctx context.Context, createOp *direct
 	log.V(2).Info("successfully created ApigeeAddonsConfig", "name", a.id)
 
 	status := &krm.ApigeeAddonsConfigStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -173,6 +174,7 @@ func (a *ApigeeAddonsConfigAdapter) Update(ctx context.Context, updateOp *direct
 	if !diff {
 		log.V(2).Info("no field needs update", "name", a.id)
 		status := &krm.ApigeeAddonsConfigStatus{}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		return updateOp.UpdateStatus(ctx, status, nil)
 	}
 
@@ -199,6 +201,7 @@ func (a *ApigeeAddonsConfigAdapter) Update(ctx context.Context, updateOp *direct
 	log.V(2).Info("successfully updated ApigeeAddonsConfig", "name", a.id)
 
 	status := &krm.ApigeeAddonsConfigStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
