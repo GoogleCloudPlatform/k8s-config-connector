@@ -164,14 +164,18 @@ func (a *UnitKindAdapter) Create(ctx context.Context, createOp *directbase.Creat
 		UnitKindId: a.id.UnitKind,
 		UnitKind:   resource,
 	}
-	created, err := a.gcpClient.CreateUnitKind(ctx, req)
-	if err != nil {
+	if _, err := a.gcpClient.CreateUnitKind(ctx, req); err != nil {
 		return fmt.Errorf("creating UnitKind %s: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created UnitKind", "name", a.id)
 
+	latest, err := a.gcpClient.GetUnitKind(ctx, &saasservicemgmtpb.GetUnitKindRequest{Name: a.id.String()})
+	if err != nil {
+		return fmt.Errorf("getting UnitKind %s after create: %w", a.id, err)
+	}
+
 	status := &krm.SaaSServiceMgmtUnitKindStatus{}
-	status.ObservedState = SaaSServiceMgmtUnitKindObservedState_FromProto(mapCtx, created)
+	status.ObservedState = SaaSServiceMgmtUnitKindObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -195,7 +199,7 @@ func (a *UnitKindAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	if err != nil {
 		return err
 	}
-	updated := a.actual
+	latest := a.actual
 	if !report.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
@@ -206,16 +210,20 @@ func (a *UnitKindAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 			UpdateMask: updateMask,
 			UnitKind:   resource,
 		}
-		updated, err = a.gcpClient.UpdateUnitKind(ctx, req)
-		if err != nil {
+		if _, err := a.gcpClient.UpdateUnitKind(ctx, req); err != nil {
 			return fmt.Errorf("updating UnitKind %s: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated UnitKind", "name", a.id)
+
+		latest, err = a.gcpClient.GetUnitKind(ctx, &saasservicemgmtpb.GetUnitKindRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting UnitKind %s after update: %w", a.id, err)
+		}
 	}
 
 	status := &krm.SaaSServiceMgmtUnitKindStatus{}
 	mapCtx := &direct.MapContext{}
-	status.ObservedState = SaaSServiceMgmtUnitKindObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = SaaSServiceMgmtUnitKindObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}

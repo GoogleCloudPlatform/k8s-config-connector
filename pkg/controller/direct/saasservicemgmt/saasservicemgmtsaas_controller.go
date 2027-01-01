@@ -165,14 +165,18 @@ func (a *SaasAdapter) Create(ctx context.Context, createOp *directbase.CreateOpe
 		SaasId: a.id.Saas,
 		Saas:   resource,
 	}
-	created, err := a.gcpClient.CreateSaas(ctx, req)
-	if err != nil {
+	if _, err := a.gcpClient.CreateSaas(ctx, req); err != nil {
 		return fmt.Errorf("creating Saas %s: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created Saas", "name", a.id)
 
+	latest, err := a.gcpClient.GetSaas(ctx, &saasservicemgmtpb.GetSaasRequest{Name: a.id.String()})
+	if err != nil {
+		return fmt.Errorf("getting Saas %s after create: %w", a.id, err)
+	}
+
 	status := &krm.SaaSServiceMgmtSaaSStatus{}
-	status.ObservedState = SaaSServiceMgmtSaaSObservedState_FromProto(mapCtx, created)
+	status.ObservedState = SaaSServiceMgmtSaaSObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
@@ -198,7 +202,7 @@ func (a *SaasAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 	if err != nil {
 		return err
 	}
-	updated := a.actual
+	latest := a.actual
 	if !report.HasDiff() {
 		log.V(2).Info("no field needs update", "name", a.id)
 	} else {
@@ -209,16 +213,20 @@ func (a *SaasAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOpe
 			UpdateMask: updateMask,
 			Saas:       resource,
 		}
-		updated, err = a.gcpClient.UpdateSaas(ctx, req)
-		if err != nil {
+		if _, err := a.gcpClient.UpdateSaas(ctx, req); err != nil {
 			return fmt.Errorf("updating Saas %s: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated Saas", "name", a.id)
+
+		latest, err = a.gcpClient.GetSaas(ctx, &saasservicemgmtpb.GetSaasRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting Saas %s after update: %w", a.id, err)
+		}
 	}
 
 	status := &krm.SaaSServiceMgmtSaaSStatus{}
 	mapCtx := &direct.MapContext{}
-	status.ObservedState = SaaSServiceMgmtSaaSObservedState_FromProto(mapCtx, updated)
+	status.ObservedState = SaaSServiceMgmtSaaSObservedState_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}

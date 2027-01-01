@@ -2,9 +2,9 @@
 
 - **Primary Resource:** `SaasServiceMgmtRelease` (`saasservicemgmt.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `saasservicemgmtrelease-${uniqueId}`
-- **Source Log:** `_http.log` (14 total HTTP entries, 10 dependency entries)
+- **Source Log:** `_http.log` (16 total HTTP entries, 12 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:3cd6f03a71d1f351`
+- **Integrity Hash:** `sha256:03b6a4399e184031`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
@@ -14,17 +14,17 @@ _No `update.yaml` in this fixture._
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `SaaSServiceMgmtSaaS` | 6 | `CREATE`, `DELETE` |
-| `SaaSServiceMgmtUnitKind` | 4 | `CREATE`, `DELETE` |
+| `SaaSServiceMgmtSaaS` | 7 | `CREATE`, `DELETE` |
+| `SaaSServiceMgmtUnitKind` | 5 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 5 | `CREATE` | `GET` `404` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-create existence check |
-| 6 | `CREATE` | `POST` `200` | `.../locations/us-central1/releases`<br>`?releaseId=saasservicemgmtrelease-${uniqueId}` | Created resource |
-| 7 | `DELETE` | `GET` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-delete read |
-| 8 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Deleted resource |
+| 7 | `CREATE` | `GET` `404` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-create existence check |
+| 8 | `CREATE` | `POST` `200` | `.../locations/us-central1/releases`<br>`?releaseId=saasservicemgmtrelease-${uniqueId}` | Created resource |
+| 9 | `CREATE` | `GET` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Post-create read (matches `create.yaml`) |
+| 10 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

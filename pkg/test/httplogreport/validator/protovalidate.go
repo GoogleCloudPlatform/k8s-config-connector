@@ -561,6 +561,7 @@ func unmarshalDynamicJSON(reg *descriptorRegistry, msgDesc protoreflect.MessageD
 		"google.cloud.vmmigration.v1.Group",
 		"google.cloud.sql.v1beta4.UsersListResponse",
 		"google.cloud.saasplatform.saasservicemgmt.v1beta1.Saas",
+		"google.cloud.saasplatform.saasservicemgmt.v1beta1.Rollout",
 		"google.cloud.storageinsights.v1.DatasetConfig",
 		"google.cloud.developerconnect.v1.InsightsConfig",
 		"google.cloud.ids.v1.Endpoint",

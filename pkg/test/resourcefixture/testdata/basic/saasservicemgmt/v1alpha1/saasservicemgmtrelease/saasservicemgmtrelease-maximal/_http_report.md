@@ -2,33 +2,33 @@
 
 - **Primary Resource:** `SaasServiceMgmtRelease` (`saasservicemgmt.cnrm.cloud.google.com/v1alpha1`)
 - **Resource Name:** `saasservicemgmtrelease-${uniqueId}`
-- **Source Log:** `_http.log` (16 total HTTP entries, 10 dependency entries)
+- **Source Log:** `_http.log` (18 total HTTP entries, 12 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:1a8d488f2d7e44ac`
+- **Integrity Hash:** `sha256:d47a53ff68aabe56`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `spec.inputVariableDefaults` | **from:** `[{"type": "STRING", "value": "default-val", "variable": "my-v...`<br>**to:** `[{"type": "STRING", "value": "updated-val", "variable": "my-v...` | Yes (#8 `PATCH`) | Yes |
+| `spec.inputVariableDefaults` | **from:** `[{"type": "STRING", "value": "default-val", "variable": "my-v...`<br>**to:** `[{"type": "STRING", "value": "updated-val", "variable": "my-v...` | Yes (#10 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
 | Dependency Kind | Total RPCs | Phases |
 | :--- | :--- | :--- |
-| `SaaSServiceMgmtSaaS` | 6 | `CREATE`, `DELETE` |
-| `SaaSServiceMgmtUnitKind` | 4 | `CREATE`, `DELETE` |
+| `SaaSServiceMgmtSaaS` | 7 | `CREATE`, `DELETE` |
+| `SaaSServiceMgmtUnitKind` | 5 | `CREATE`, `DELETE` |
 
 ## 2. Primary Resource RPC Summary
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 5 | `CREATE` | `GET` `404` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-create existence check |
-| 6 | `CREATE` | `POST` `200` | `.../locations/us-central1/releases`<br>`?releaseId=saasservicemgmtrelease-${uniqueId}` | Created resource |
-| 7 | `UPDATE` | `GET` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-update read |
-| 8 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | updateMask: inputVariableDefaults |
-| 9 | `DELETE` | `GET` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-delete read |
-| 10 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Deleted resource |
+| 7 | `CREATE` | `GET` `404` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Pre-create existence check |
+| 8 | `CREATE` | `POST` `200` | `.../locations/us-central1/releases`<br>`?releaseId=saasservicemgmtrelease-${uniqueId}` | Created resource |
+| 9 | `CREATE` | `GET` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Post-create read (matches `create.yaml`) |
+| 10 | `UPDATE` | `PATCH` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | updateMask: inputVariableDefaults |
+| 11 | `UPDATE` | `GET` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Post-update read (matches `update.yaml`) |
+| 12 | `DELETE` | `DELETE` `200` | `.../locations/us-central1/releases/`<br>`saasservicemgmtrelease-${uniqueId}` | Deleted resource |
 
 ## 3. Automated Validation Checks
 

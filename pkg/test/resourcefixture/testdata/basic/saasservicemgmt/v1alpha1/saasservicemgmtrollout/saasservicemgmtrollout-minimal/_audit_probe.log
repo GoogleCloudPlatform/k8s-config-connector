@@ -37,5 +37,10 @@ X-Gfe-Server: ESF
   "name": "projects/${projectId}/locations/us-central1/rollouts/saasservicemgmtrollout-${uniqueId}",
   "release": "projects/${projectId}/locations/us-central1/releases/saasservicemgmtrelease-${uniqueId}",
   "rolloutKind": "projects/${projectId}/locations/us-central1/rolloutKinds/kcc-test-rollout-kind",
+  "rootRollout": "projects/${projectId}/locations/us-central1/rollouts/saasservicemgmtrollout-${uniqueId}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "state": 1,
+  "stateMessage": "Root Rollout set to RUNNING, child rollouts are being created.",
+  "stateTransitionTime": "2026-12-31T07:39:54.897593982Z",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }

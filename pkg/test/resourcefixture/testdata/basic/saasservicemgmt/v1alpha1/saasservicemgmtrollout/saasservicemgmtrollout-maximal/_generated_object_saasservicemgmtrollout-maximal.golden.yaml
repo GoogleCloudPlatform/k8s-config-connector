@@ -32,4 +32,12 @@ status:
     type: Ready
   externalRef: projects/${projectId}/locations/us-central1/rollouts/saasservicemgmtrollout-${uniqueId}
   observedGeneration: 2
-  observedState: {}
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    rootRollout: projects/${projectId}/locations/us-central1/rollouts/saasservicemgmtrollout-${uniqueId}
+    startTime: "2024-04-01T12:34:56.123456Z"
+    state: ROLLOUT_STATE_RUNNING
+    stateMessage: Root Rollout set to RUNNING, child rollouts are being created.
+    stateTransitionTime: "2026-10-14T05:08:31.28070441Z"
+    updateTime: "1970-01-01T00:00:00Z"

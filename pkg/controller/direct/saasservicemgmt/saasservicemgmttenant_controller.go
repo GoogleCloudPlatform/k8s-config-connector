@@ -172,7 +172,12 @@ func (a *SaaSServiceMgmtTenantAdapter) Create(ctx context.Context, createOp *dir
 	}
 	log.V(2).Info("successfully created SaaSServiceMgmtTenant", "name", created.Name)
 
-	return a.updateStatus(ctx, createOp, created)
+	latest, err := a.gcpClient.GetTenant(ctx, &pb.GetTenantRequest{Name: fqn})
+	if err != nil {
+		return fmt.Errorf("getting SaaSServiceMgmtTenant %s after create: %w", fqn, err)
+	}
+
+	return a.updateStatus(ctx, createOp, latest)
 }
 
 func (a *SaaSServiceMgmtTenantAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
@@ -198,11 +203,14 @@ func (a *SaaSServiceMgmtTenantAdapter) Update(ctx context.Context, updateOp *dir
 			UpdateMask: updateMask,
 		}
 
-		updated, err := a.gcpClient.UpdateTenant(ctx, req)
-		if err != nil {
+		if _, err := a.gcpClient.UpdateTenant(ctx, req); err != nil {
 			return fmt.Errorf("updating SaaSServiceMgmtTenant %s: %w", fqn, err)
 		}
-		latest = updated
+
+		latest, err = a.gcpClient.GetTenant(ctx, &pb.GetTenantRequest{Name: fqn})
+		if err != nil {
+			return fmt.Errorf("getting SaaSServiceMgmtTenant %s after update: %w", fqn, err)
+		}
 	}
 
 	return a.updateStatus(ctx, updateOp, latest)
