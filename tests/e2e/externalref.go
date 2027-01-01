@@ -74,7 +74,6 @@ var knownMissingExternalRefKinds = map[string]bool{
 	"NetAppBackupPolicy":                true,
 	"ReCAPTCHAEnterpriseFirewallPolicy": true,
 	"ServiceNetworkingPeeredDNSDomain":  true,
-	"StorageFolder":                     true,
 	"TasksQueue":                        true,
 	"WorkflowsExecution":                true,
 	"WorkflowsWorkflow":                 true,

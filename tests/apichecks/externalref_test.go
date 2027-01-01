@@ -35,7 +35,6 @@ var knownMissingExternalRefControllers = map[string]bool{
 	"netappbackuppolicy_controller.go":                true,
 	"recaptchaenterprisefirewallpolicy_controller.go": true,
 	"servicenetworkingpeereddnsdomain_controller.go":  true,
-	"storagefolder_controller.go":                     true,
 	"tasksqueue_controller.go":                        true,
 	"workflowsexecution_controller.go":                true,
 	"workflowsworkflow_controller.go":                 true,
