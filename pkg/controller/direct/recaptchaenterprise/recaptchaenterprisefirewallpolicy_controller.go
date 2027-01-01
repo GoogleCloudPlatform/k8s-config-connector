@@ -185,29 +185,26 @@ func (a *FirewallPolicyAdapter) Update(ctx context.Context, updateOp *directbase
 
 	if len(paths) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
-		return nil
-	}
+	} else {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		for path := range paths {
+			report.AddField(path, nil, nil)
+		}
+		structuredreporting.ReportDiff(ctx, report)
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	for path := range paths {
-		report.AddField(path, nil, nil)
+		req := &pb.UpdateFirewallPolicyRequest{
+			FirewallPolicy: desiredPb,
+			UpdateMask:     &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
+		}
+		_, err = a.gcpClient.UpdateFirewallPolicy(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating FirewallPolicy %s: %w", a.id, err)
+		}
+		log.V(2).Info("successfully updated FirewallPolicy", "name", a.id)
 	}
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.UpdateFirewallPolicyRequest{
-		FirewallPolicy: desiredPb,
-		UpdateMask:     &fieldmaskpb.FieldMask{Paths: sets.List(paths)},
-	}
-	_, err = a.gcpClient.UpdateFirewallPolicy(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating FirewallPolicy %s: %w", a.id, err)
-	}
-	log.V(2).Info("successfully updated FirewallPolicy", "name", a.id)
 
 	status := &krm.ReCAPTCHAEnterpriseFirewallPolicyStatus{}
-	if mapCtx.Err() != nil {
-		return mapCtx.Err()
-	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
