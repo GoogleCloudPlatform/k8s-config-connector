@@ -1,0 +1,40 @@
+apiVersion: sqladmin.cnrm.cloud.google.com/v1alpha1
+kind: SQLAdminCustomerManagedCertificateConfig
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: sqladmincustomermanagedcertificateconfig-maximal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  customerManagedCertificates:
+  - certificateType: CERTIFICATE_TYPE_PEER_SERVER_CA
+    content: c2VydmVyLWNhLWNvbnRlbnQtdXBkYXRlZA==
+  - certificateType: CERTIFICATE_TYPE_PEER_CLIENT_KEY
+    content: Y2xpZW50LWtleS1jb250ZW50LXVwZGF0ZWQ=
+  - certificateType: CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE
+    content: Y2xpZW50LWNlcnQtY29udGVudC11cGRhdGVk
+  intent: NATIVE_REPLICATION
+  parentRef:
+    name: sqlinstance-max-${uniqueId}
+  primaryDNSRecord:
+    dns: primary-updated.example.com
+    ipv4Address: 10.0.0.2
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/instances/sqlinstance-max-${uniqueId}/customerManagedCertificates/sqladmincustomermanagedcertificateconfig-maximal-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    bundle: sqladmincustomermanagedcertificateconfig-maximal-${uniqueId}
+    customerManagedCertificates:
+    - filePath: certs/sqladmincustomermanagedcertificateconfig-maximal-${uniqueId}/certificate_type_peer_server_ca.pem
+    - filePath: certs/sqladmincustomermanagedcertificateconfig-maximal-${uniqueId}/certificate_type_peer_client_key.pem
+    - filePath: certs/sqladmincustomermanagedcertificateconfig-maximal-${uniqueId}/certificate_type_peer_client_certificate.pem

@@ -65,6 +65,7 @@ func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterSqlUsersServiceServer(grpcServer, s.users)
 	pb.RegisterSqlOperationsServiceServer(grpcServer, &sqlOperationsService{MockService: s})
 	pb.RegisterSqlSslCertsServiceServer(grpcServer, &sqlSslCertsServer{MockService: s})
+	sqlpb.RegisterSqlSslCertsServiceServer(grpcServer, &sqlSslCertsV1Server{MockService: s})
 	pb.RegisterSqlBackupRunsServiceServer(grpcServer, &sqlBackupRunsServer{MockService: s})
 	sqlpb.RegisterBlueGreenDeploymentsServiceServer(grpcServer, &blueGreenDeploymentsServer{MockService: s})
 }
@@ -99,6 +100,10 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 
 	rewriteV1ToV1Beta4 := func(w http.ResponseWriter, r *http.Request) {
 		u := r.URL
+		if strings.Contains(u.Path, "/customerManagedCertificates") {
+			s.handleCustomerManagedCertificates(w, r)
+			return
+		}
 		if strings.HasPrefix(u.Path, "/v1/projects/") && !strings.Contains(u.Path, "/blueGreenDeployments") {
 			u2 := *u
 			u2.Path = "/sql/v1beta4/projects/" + strings.TrimPrefix(u.Path, "/v1/projects/")
