@@ -88,11 +88,11 @@ Create or update the file to match the canonical example. Key requirements:
 
 ### Step 4: Implement the Reference (`<kind>_reference.go`)
 
-Read the canonical `apis/artifactregistry/v1beta1/artifactregistryrepository_reference.go` to refresh your understanding.
+Read the canonical `apis/artifactregistry/v1beta1/artifactregistryrepository_reference.go` only to refresh your understanding of the `<Kind>Ref` struct and its boilerplate methods. Do NOT copy `Normalize` from it or from any other existing `_reference.go`: many existing files predate the `Normalize` rules below and build the identity from `spec` without a readiness check. Always write `Normalize` from the rules below.
 
 **CRITICAL RULE FOR REFERENCE TYPES:** Whenever a reference type (e.g., `<Kind>Ref`) is needed, it must **always** be defined and implemented in its own separate file named `<kind>_reference.go` rather than inside `_types.go`. This keeps the API types clean and ensures reference-related types are organized consistently across packages.
 
-Create or update the file to match the canonical example. Key requirements:
+Create or update the file to match the structure of the canonical example. If the canonical example (or any existing `_reference.go`) disagrees with the requirements below, **the requirements below always win**. Key requirements:
 - Use the standard copyright header (Year 2026).
 - Implement `_ refs.Ref = &<Kind>Ref{}`.
 - Define the GVK variable: `var <Kind>GVK = schema.GroupVersionKind{...}` (It is also acceptable if this is defined in `<kind>_types.go`).
@@ -114,13 +114,60 @@ Create or update the file to match the canonical example. Key requirements:
       return r.ValidateExternal(r.External)
     }
     ```
-  - **CRITICAL WARNING:** If the referenced resource is a direct controller or any modern resource that supports `status.externalRef` (or equivalent status-based identity), **NEVER** use `NormalizeWithFallback` or any custom fallback function that reads from the `spec` (such as calling `getIdentityFrom<Kind>Spec`). You **MUST** delegate `Normalize` directly to `refs.Normalize`.
+  - **CRITICAL WARNING:** If `<Kind>Status` has an `ExternalRef` field (as direct controllers and other modern resources do), **NEVER** use `NormalizeWithFallback` or any custom fallback function that reads from the `spec` (such as calling `getIdentityFrom<Kind>Spec`). You **MUST** delegate `Normalize` directly to `refs.Normalize`.
   - **Why?** `refs.Normalize` reads strictly from status and avoids using spec. If a reference looks at the spec (via `getIdentityFrom<Kind>Spec`) during normalization before the resource is fully ready/created in GCP, it will prematurely return an identity string. This leads to broken dependency validation, reconciliation loops, and cascading lookup failures because dependent resources assume the dependency is ready when it is not.
-  - **Legacy Fallbacks:** Only use `refs.NormalizeWithFallback` for older, legacy resources (e.g. DCL or Terraform) that completely lack `status.externalRef`.
-  - **CRITICAL GUIDELINES FOR FALLBACK FUNCTION IN NORMALIZE (LEGACY ONLY):**
-    1. The fallback function is ONLY for when `status.externalRef` is not available. It MUST first check if the referenced resource is fully reconciled and ready in GCP by inspecting status fields. It should look at `status.conditions` (i.e. checking if the `Ready` condition is `True`) or whatever other status field signals that the object is ready (such as `status.state`, `status.selfLink`, etc.).
-    2. If the status fields indicate that the resource is not ready, the fallback function MUST return `""` (empty string). This will correctly bubble up a `k8s.NewReferenceNotReadyError`.
-    3. If and only if the status fields indicate that the resource is ready, the fallback function may construct and return the external identity string. It should use spec fields (by converting the unstructured object using `common.ToStructuredType` and calling `getIdentityFrom<Kind>Spec`) as a last-resort fallback to build the identity. (No spec/status cross-checking is needed inside `Normalize` itself).
+  - **Legacy Fallbacks:** Only use `refs.NormalizeWithFallback` when `<Kind>Status` has no `ExternalRef` field (for example older Terraform or DCL resources), whatever the controller type.
+  - **CRITICAL GUIDELINES FOR FALLBACK FUNCTION IN NORMALIZE (LEGACY ONLY):** The fallback runs only when `status.externalRef` is empty. It must never return an identity for a resource that does not exist (or is not ready) in GCP yet. Use the first of these two options that applies:
+    1. **Status identity field (preferred).** If the resource has a status field that holds its GCP identity once it exists (for example `status.selfLink`, `status.name` or `status.id`), the fallback MUST resolve from that field and return `""` when it is empty. Do NOT fall through to `spec` when the field is empty. See `apis/compute/v1beta1/computefirewall_reference.go`. If the field holds the full resource name, parse it directly as in the snippet below. If it holds only the short ID, you may combine it with the parent fields (for example project and location) from the object. That is the only spec read allowed in this option, and it is safe because a non-empty status field proves the resource exists.
+       ```go
+       func (r *<Kind>Ref) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+         fallback := func(u *unstructured.Unstructured) string {
+           // status.name (the full resource name) is only set after the resource exists in GCP.
+           name, _, _ := unstructured.NestedString(u.Object, "status", "name")
+           if name == "" {
+             return ""
+           }
+           id := &<Kind>Identity{}
+           if err := id.FromExternal(name); err != nil {
+             return ""
+           }
+           return id.String()
+         }
+         return refs.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
+       }
+       ```
+    2. **Ready-gated spec (only when no status identity field exists).** The fallback MUST first check that `status.conditions` has `Ready=True` and return `""` (empty string) when it does not. This correctly bubbles up a `k8s.NewReferenceNotReadyError`. Only after that check may it build the identity from spec with `getIdentityFrom<Kind>Spec`. Do the check inline on the typed object, as in the snippet below, rather than calling a helper defined in another file. See `apis/compute/v1alpha1/computeorganizationsecuritypolicyassociation_reference.go`. Note: the `refs.NormalizeWithFallback` doc comment in `apis/refs/v1beta1/interface.go` does not yet mention this Ready-gated exception; follow this skill.
+       ```go
+       // import corev1 "k8s.io/api/core/v1"
+       func (r *<Kind>Ref) Normalize(ctx context.Context, reader client.Reader, defaultNamespace string) error {
+         fallback := func(u *unstructured.Unstructured) string {
+           obj, err := common.ToStructuredType[*<Kind>](u)
+           if err != nil {
+             return ""
+           }
+           ready := false
+           for _, cond := range obj.Status.Conditions {
+             if cond.Type == "Ready" && cond.Status == corev1.ConditionTrue {
+               ready = true
+               break
+             }
+           }
+           if !ready {
+             return ""
+           }
+           id, err := getIdentityFrom<Kind>Spec(ctx, reader, obj)
+           if err != nil {
+             return ""
+           }
+           return id.String()
+         }
+         return refs.NormalizeWithFallback(ctx, reader, r, defaultNamespace, fallback)
+       }
+       ```
+
+    In every case:
+    - **Never** return a spec-derived identity without the readiness check in option 2. That includes reading a status field first and then falling through to `spec` when it is empty, and calling `obj.GetIdentity()` inside the fallback (it also falls back to spec).
+    - No spec/status cross-checking is needed inside `Normalize` itself.
 
 ### Step 5: Verify
 
