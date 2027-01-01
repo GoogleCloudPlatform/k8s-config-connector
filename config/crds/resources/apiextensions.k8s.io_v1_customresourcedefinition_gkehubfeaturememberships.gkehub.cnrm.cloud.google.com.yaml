@@ -637,6 +637,19 @@ spec:
                       policyContent:
                         description: Specifies the desired policy content on the cluster.
                         properties:
+                          bundles:
+                            additionalProperties:
+                              properties:
+                                exemptedNamespaces:
+                                  description: The set of namespaces to be exempted
+                                    from the bundle.
+                                  items:
+                                    type: string
+                                  type: array
+                              type: object
+                            description: Configures the installation of policy bundles
+                              on the cluster.
+                            type: object
                           templateLibrary:
                             description: Configures the installation of the Template
                               Library.

@@ -386,6 +386,13 @@ func matchesPrimaryResourceDirectly(e *logparser.Entry, primary *fixture.KRMReso
 	if primary.Kind == "KMSSecretCiphertext" && strings.HasSuffix(uPath, ":encrypt") {
 		return true
 	}
+	if primary.Kind == "GKEHubFeatureMembership" {
+		if strings.Contains(uPath, "/locations/global/features/") || strings.Contains(uPath, "/features/") {
+			if strings.Contains(e.Request.URL, "updateMask=membershipSpecs") || strings.Contains(e.Request.Body, "membershipSpecs") || strings.Contains(e.Response.Body, "membershipSpecs") {
+				return true
+			}
+		}
+	}
 	if urlTargetsKindCollection(uPath, primary.Kind, primary.Group) {
 		sharedCol := false
 		primCol := kindToCollectionName(primary.Kind, primary.Group)
