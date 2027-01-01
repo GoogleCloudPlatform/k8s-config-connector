@@ -23,7 +23,6 @@
 
 package v1alpha1
 
-/* unreachable type AccessRulesOptions
 // +kcc:proto=google.cloud.lustre.v1.AccessRulesOptions
 type AccessRulesOptions struct {
 	// Optional. The access rules for the instance.
@@ -32,6 +31,7 @@ type AccessRulesOptions struct {
 
 	// Required. The squash mode for the default access rule.
 	// +kcc:proto:field=google.cloud.lustre.v1.AccessRulesOptions.default_squash_mode
+	// +required
 	DefaultSquashMode *string `json:"defaultSquashMode,omitempty"`
 
 	// Optional. The user squash UID for the default access rule.
@@ -48,28 +48,28 @@ type AccessRulesOptions struct {
 	// +kcc:proto:field=google.cloud.lustre.v1.AccessRulesOptions.default_squash_gid
 	DefaultSquashGid *int32 `json:"defaultSquashGid,omitempty"`
 }
-*/
 
-/* unreachable type AccessRulesOptions_AccessRule
 // +kcc:proto=google.cloud.lustre.v1.AccessRulesOptions.AccessRule
 type AccessRulesOptions_AccessRule struct {
 	// Required. The name of the access rule policy group.
 	//  Must be 16 characters or less and include only alphanumeric characters
 	//  or '_'.
 	// +kcc:proto:field=google.cloud.lustre.v1.AccessRulesOptions.AccessRule.name
+	// +required
 	Name *string `json:"name,omitempty"`
 
 	// Required. The IP address ranges to which to apply this access rule.
 	//  Accepts non-overlapping CIDR ranges (e.g., `192.168.1.0/24`) and IP
 	//  addresses (e.g., `192.168.1.0`).
 	// +kcc:proto:field=google.cloud.lustre.v1.AccessRulesOptions.AccessRule.ip_address_ranges
+	// +required
 	IPAddressRanges []string `json:"ipAddressRanges,omitempty"`
 
 	// Required. Squash mode for the access rule.
 	// +kcc:proto:field=google.cloud.lustre.v1.AccessRulesOptions.AccessRule.squash_mode
+	// +required
 	SquashMode *string `json:"squashMode,omitempty"`
 }
-*/
 
 /* found existing non-generated go type with proto tag "google.cloud.lustre.v1.DirectoryPolicy", skipping
 
@@ -89,14 +89,13 @@ type DirectoryPolicy struct {
 }
 */
 
-/* unreachable type DynamicTierOptions
 // +kcc:proto=google.cloud.lustre.v1.DynamicTierOptions
 type DynamicTierOptions struct {
 	// Required. Immutable. The dynamic tier mode of the instance.
 	// +kcc:proto:field=google.cloud.lustre.v1.DynamicTierOptions.mode
+	// +required
 	Mode *string `json:"mode,omitempty"`
 }
-*/
 
 // +kcc:proto=google.cloud.lustre.v1.GcsPath
 type GCSPath struct {
@@ -208,12 +207,12 @@ type LustrePath struct {
 	Path *string `json:"path,omitempty"`
 }
 
-/* unreachable type MaintenancePolicy
 // +kcc:proto=google.cloud.lustre.v1.MaintenancePolicy
 type MaintenancePolicy struct {
 	// Required. The weekly maintenance windows for the instance. Currently
 	//  limited to 1 window.
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.weekly_maintenance_windows
+	// +required
 	WeeklyMaintenanceWindows []MaintenancePolicy_WeeklyMaintenanceWindow `json:"weeklyMaintenanceWindows,omitempty"`
 
 	// Optional. The exclusion windows for the instance. Currently limited to 1
@@ -221,19 +220,19 @@ type MaintenancePolicy struct {
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.maintenance_exclusion_window
 	MaintenanceExclusionWindow []MaintenancePolicy_MaintenanceExclusionWindow `json:"maintenanceExclusionWindow,omitempty"`
 }
-*/
 
-/* unreachable type MaintenancePolicy_MaintenanceExclusionWindow
 // +kcc:proto=google.cloud.lustre.v1.MaintenancePolicy.MaintenanceExclusionWindow
 type MaintenancePolicy_MaintenanceExclusionWindow struct {
 	// Required. Start date of the exclusion period in UTC time zone. This date
 	//  is inclusive.
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.MaintenanceExclusionWindow.start_date
+	// +required
 	StartDate *Date `json:"startDate,omitempty"`
 
 	// Required. End date of the exclusion period in UTC time zone. This date is
 	//  inclusive.
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.MaintenanceExclusionWindow.end_date
+	// +required
 	EndDate *Date `json:"endDate,omitempty"`
 
 	// Required. Time in UTC when the exclusion window starts on start_date and
@@ -241,22 +240,22 @@ type MaintenancePolicy_MaintenanceExclusionWindow struct {
 	//  * Full time OR
 	//  * All zeros for 00:00:00 UTC
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.MaintenanceExclusionWindow.time
+	// +required
 	Time *TimeOfDay `json:"time,omitempty"`
 }
-*/
 
-/* unreachable type MaintenancePolicy_WeeklyMaintenanceWindow
 // +kcc:proto=google.cloud.lustre.v1.MaintenancePolicy.WeeklyMaintenanceWindow
 type MaintenancePolicy_WeeklyMaintenanceWindow struct {
 	// Required. Day of the week for the maintenance window.
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.WeeklyMaintenanceWindow.day_of_week
+	// +required
 	DayOfWeek *string `json:"dayOfWeek,omitempty"`
 
 	// Required. Start time of the maintenance window in UTC time zone.
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenancePolicy.WeeklyMaintenanceWindow.start_time
+	// +required
 	StartTime *TimeOfDay `json:"startTime,omitempty"`
 }
-*/
 
 /* unreachable type MaintenanceSchedule
 // +kcc:proto=google.cloud.lustre.v1.MaintenanceSchedule
@@ -306,7 +305,6 @@ type Mirror struct {
 }
 */
 
-/* unreachable type Date
 // +kcc:proto=google.type.Date
 type Date struct {
 	// Year of the date. Must be from 1 to 9999, or 0 to specify a date without
@@ -325,9 +323,7 @@ type Date struct {
 	// +kcc:proto:field=google.type.Date.day
 	Day *int32 `json:"day,omitempty"`
 }
-*/
 
-/* unreachable type TimeOfDay
 // +kcc:proto=google.type.TimeOfDay
 type TimeOfDay struct {
 	// Hours of day in 24 hour format. Should be from 0 to 23. An API may choose
@@ -348,7 +344,6 @@ type TimeOfDay struct {
 	// +kcc:proto:field=google.type.TimeOfDay.nanos
 	Nanos *int32 `json:"nanos,omitempty"`
 }
-*/
 
 /* found existing non-generated go type with proto tag "google.cloud.lustre.v1.DirectoryPolicy", skipping
 
@@ -420,7 +415,6 @@ type InstanceObservedState struct {
 }
 */
 
-/* unreachable type MaintenanceScheduleObservedState
 // +kcc:observedstate:proto=google.cloud.lustre.v1.MaintenanceSchedule
 type MaintenanceScheduleObservedState struct {
 	// Output only. The scheduled start time for the maintenance.
@@ -431,7 +425,6 @@ type MaintenanceScheduleObservedState struct {
 	// +kcc:proto:field=google.cloud.lustre.v1.MaintenanceSchedule.end_time
 	EndTime *string `json:"endTime,omitempty"`
 }
-*/
 
 /* found existing non-generated go type with proto tag "google.cloud.lustre.v1.Mirror", skipping
 

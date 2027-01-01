@@ -61,27 +61,253 @@ spec:
           spec:
             description: LustreInstanceSpec defines the desired state of LustreInstance
             properties:
+              accessRulesOptions:
+                description: Optional. The access rules options for the instance.
+                properties:
+                  accessRules:
+                    description: Optional. The access rules for the instance.
+                    items:
+                      properties:
+                        ipAddressRanges:
+                          description: Required. The IP address ranges to which to
+                            apply this access rule. Accepts non-overlapping CIDR ranges
+                            (e.g., `192.168.1.0/24`) and IP addresses (e.g., `192.168.1.0`).
+                          items:
+                            type: string
+                          type: array
+                        name:
+                          description: Required. The name of the access rule policy
+                            group. Must be 16 characters or less and include only
+                            alphanumeric characters or '_'.
+                          type: string
+                        squashMode:
+                          description: Required. Squash mode for the access rule.
+                          type: string
+                      required:
+                      - ipAddressRanges
+                      - name
+                      - squashMode
+                      type: object
+                    type: array
+                  defaultSquashGid:
+                    description: Optional. The user squash GID for the default access
+                      rule. This user squash GID applies to all root users connecting
+                      from clients that are not matched by any of the access rules.
+                      If not set, the default is 0 (no GID squash).
+                    format: int32
+                    type: integer
+                  defaultSquashMode:
+                    description: Required. The squash mode for the default access
+                      rule.
+                    type: string
+                  defaultSquashUid:
+                    description: Optional. The user squash UID for the default access
+                      rule. This user squash UID applies to all root users connecting
+                      from clients that are not matched by any of the access rules.
+                      If not set, the default is 0 (no UID squash).
+                    format: int32
+                    type: integer
+                required:
+                - defaultSquashMode
+                type: object
               capacityGib:
                 description: Required. The storage capacity of the instance in gibibytes
-                  (GiB). Allowed values are from `18000` to `954000`, in increments
-                  of 9000.
+                  (GiB). Allowed values depend on the `perUnitStorageThroughput`.
+                  See [Performance tiers](https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
+                  for specific minimums, maximums, and step sizes for each performance
+                  tier.
                 format: int64
                 type: integer
               description:
                 description: Optional. A user-readable description of the instance.
                 type: string
+              dynamicTierOptions:
+                description: Optional. Immutable. Specifies whether the instance is
+                  on the Dynamic tier. See [Performance tiers](https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
+                  for more information.
+                properties:
+                  mode:
+                    description: Required. Immutable. The dynamic tier mode of the
+                      instance.
+                    type: string
+                required:
+                - mode
+                type: object
               filesystem:
                 description: Required. Immutable. The filesystem name for this instance.
                   This name is used by client-side tools, including when mounting
                   the instance. Must be eight characters or less and can only contain
                   letters and numbers.
                 type: string
+              kmsKeyRef:
+                description: Optional. Immutable. The Cloud KMS key to use for data
+                  encryption. If not set, the instance will use Google-managed encryption
+                  keys. If set, the instance will use customer-managed encryption
+                  keys. The key must be in the same region as the instance.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed KMSCryptoKey
+                      resource. Should be in the format "projects/{{projectID}}/locations/{{location}}/keyRings/{{keyring}}/cryptoKeys/{{cryptokey}}".
+                    type: string
+                  name:
+                    description: The name of a KMSCryptoKey resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a KMSCryptoKey resource.
+                    type: string
+                type: object
               location:
                 description: The location that this resource belongs to.
                 type: string
                 x-kubernetes-validations:
                 - message: Location is immutable.
                   rule: self == oldSelf
+              maintenancePolicy:
+                description: Optional. The maintenance policy for the instance to
+                  determine when to allow or exclude the instance from maintenance
+                  updates.
+                properties:
+                  maintenanceExclusionWindow:
+                    description: Optional. The exclusion windows for the instance.
+                      Currently limited to 1 window.
+                    items:
+                      properties:
+                        endDate:
+                          description: Required. End date of the exclusion period
+                            in UTC time zone. This date is inclusive.
+                          properties:
+                            day:
+                              description: Day of a month. Must be from 1 to 31 and
+                                valid for the year and month, or 0 to specify a year
+                                by itself or a year and month where the day isn't
+                                significant.
+                              format: int32
+                              type: integer
+                            month:
+                              description: Month of a year. Must be from 1 to 12,
+                                or 0 to specify a year without a month and day.
+                              format: int32
+                              type: integer
+                            year:
+                              description: Year of the date. Must be from 1 to 9999,
+                                or 0 to specify a date without a year.
+                              format: int32
+                              type: integer
+                          type: object
+                        startDate:
+                          description: Required. Start date of the exclusion period
+                            in UTC time zone. This date is inclusive.
+                          properties:
+                            day:
+                              description: Day of a month. Must be from 1 to 31 and
+                                valid for the year and month, or 0 to specify a year
+                                by itself or a year and month where the day isn't
+                                significant.
+                              format: int32
+                              type: integer
+                            month:
+                              description: Month of a year. Must be from 1 to 12,
+                                or 0 to specify a year without a month and day.
+                              format: int32
+                              type: integer
+                            year:
+                              description: Year of the date. Must be from 1 to 9999,
+                                or 0 to specify a date without a year.
+                              format: int32
+                              type: integer
+                          type: object
+                        time:
+                          description: 'Required. Time in UTC when the exclusion window
+                            starts on start_date and ends on end_date. This can be:
+                            * Full time OR * All zeros for 00:00:00 UTC'
+                          properties:
+                            hours:
+                              description: Hours of day in 24 hour format. Should
+                                be from 0 to 23. An API may choose to allow the value
+                                "24:00:00" for scenarios like business closing time.
+                              format: int32
+                              type: integer
+                            minutes:
+                              description: Minutes of hour of day. Must be from 0
+                                to 59.
+                              format: int32
+                              type: integer
+                            nanos:
+                              description: Fractions of seconds in nanoseconds. Must
+                                be from 0 to 999,999,999.
+                              format: int32
+                              type: integer
+                            seconds:
+                              description: Seconds of minutes of the time. Must normally
+                                be from 0 to 59. An API may allow the value 60 if
+                                it allows leap-seconds.
+                              format: int32
+                              type: integer
+                          type: object
+                      required:
+                      - endDate
+                      - startDate
+                      - time
+                      type: object
+                    type: array
+                  weeklyMaintenanceWindows:
+                    description: Required. The weekly maintenance windows for the
+                      instance. Currently limited to 1 window.
+                    items:
+                      properties:
+                        dayOfWeek:
+                          description: Required. Day of the week for the maintenance
+                            window.
+                          type: string
+                        startTime:
+                          description: Required. Start time of the maintenance window
+                            in UTC time zone.
+                          properties:
+                            hours:
+                              description: Hours of day in 24 hour format. Should
+                                be from 0 to 23. An API may choose to allow the value
+                                "24:00:00" for scenarios like business closing time.
+                              format: int32
+                              type: integer
+                            minutes:
+                              description: Minutes of hour of day. Must be from 0
+                                to 59.
+                              format: int32
+                              type: integer
+                            nanos:
+                              description: Fractions of seconds in nanoseconds. Must
+                                be from 0 to 999,999,999.
+                              format: int32
+                              type: integer
+                            seconds:
+                              description: Seconds of minutes of the time. Must normally
+                                be from 0 to 59. An API may allow the value 60 if
+                                it allows leap-seconds.
+                              format: int32
+                              type: integer
+                          type: object
+                      required:
+                      - dayOfWeek
+                      - startTime
+                      type: object
+                    type: array
+                required:
+                - weeklyMaintenanceWindows
+                type: object
               networkRef:
                 description: Required. Immutable. The VPC network to which the instance
                   is connected.
@@ -112,10 +338,44 @@ spec:
                     type: string
                 type: object
               perUnitStorageThroughput:
-                description: Required. The throughput of the instance in MB/s/TiB.
-                  Valid values are 125, 250, 500, 1000.
+                description: |-
+                  Optional. The throughput of the instance in MBps per TiB. Valid values are
+                   0, 125, 250, 500, 1000. See [Performance
+                   tiers](https://docs.cloud.google.com/managed-lustre/docs/performance-tiers)
+                   for more information.
+
+                   If the instance is using the Dynamic tier, this field must not be set or
+                   must be set to zero.
                 format: int64
                 type: integer
+              placementPolicyRef:
+                description: Optional. The placement policy for the instance.
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeResourcePolicy
+                      resource. Should be in the format "projects/{project}/regions/{region}/resourcePolicies/{resourcePolicy}".
+                    type: string
+                  name:
+                    description: The name of a ComputeResourcePolicy resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeResourcePolicy resource.
+                    type: string
+                type: object
               projectRef:
                 description: The Project that this resource belongs to.
                 oneOf:
@@ -152,12 +412,16 @@ spec:
                 description: The LustreInstance name. If not given, the metadata.name
                   will be used.
                 type: string
+              targetVersion:
+                description: 'Optional. The target version of the instance. Setting
+                  this field triggers a self-service update to the specified version.
+                  Format: `Lustre_YYYYMMDD.NN_pXX` or `latest`'
+                type: string
             required:
             - capacityGib
             - filesystem
             - location
             - networkRef
-            - perUnitStorageThroughput
             - projectRef
             type: object
           status:
@@ -206,8 +470,16 @@ spec:
                 description: ObservedState is the state of the resource as most recently
                   observed in GCP.
                 properties:
+                  availableVersion:
+                    description: 'Output only. The available version that this instance
+                      can be upgraded to. Format: `Lustre_YYYYMMDD.NN_pXX`'
+                    type: string
                   createTime:
                     description: Output only. Timestamp when the instance was created.
+                    type: string
+                  effectiveVersion:
+                    description: 'Output only. The effective version of the instance.
+                      Format: `Lustre_YYYYMMDD.NN_pXX`'
                     type: string
                   mountPoint:
                     description: Output only. Mount point of the instance in the format
@@ -216,6 +488,26 @@ spec:
                   state:
                     description: Output only. The state of the instance.
                     type: string
+                  stateReason:
+                    description: Output only. The reason why the instance is in a
+                      certain state (e.g. SUSPENDED).
+                    type: string
+                  uid:
+                    description: Output only. Unique ID of the resource. This is unrelated
+                      to the access rules which allow specifying the root squash uid.
+                    type: string
+                  upcomingMaintenanceSchedule:
+                    description: Output only. Date and time of upcoming maintenance
+                      for the instance, if a maintenance policy is set.
+                    properties:
+                      endTime:
+                        description: Output only. The scheduled end time for the maintenance.
+                        type: string
+                      startTime:
+                        description: Output only. The scheduled start time for the
+                          maintenance.
+                        type: string
+                    type: object
                   updateTime:
                     description: Output only. Timestamp when the instance was last
                       updated.

@@ -26,10 +26,71 @@ package lustre
 import (
 	pb "cloud.google.com/go/lustre/apiv1/lustrepb"
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
+	krmcomputev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
+	krmkmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/lustre/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+	dayofweekpb "google.golang.org/genproto/googleapis/type/dayofweek"
 )
 
+func AccessRulesOptions_FromProto(mapCtx *direct.MapContext, in *pb.AccessRulesOptions) *krm.AccessRulesOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AccessRulesOptions{}
+	out.AccessRules = direct.Slice_FromProto(mapCtx, in.AccessRules, AccessRulesOptions_AccessRule_FromProto)
+	out.DefaultSquashMode = direct.Enum_FromProto(mapCtx, in.GetDefaultSquashMode())
+	out.DefaultSquashUid = direct.LazyPtr(in.GetDefaultSquashUid())
+	out.DefaultSquashGid = direct.LazyPtr(in.GetDefaultSquashGid())
+	return out
+}
+func AccessRulesOptions_ToProto(mapCtx *direct.MapContext, in *krm.AccessRulesOptions) *pb.AccessRulesOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AccessRulesOptions{}
+	out.AccessRules = direct.Slice_ToProto(mapCtx, in.AccessRules, AccessRulesOptions_AccessRule_ToProto)
+	out.DefaultSquashMode = direct.Enum_ToProto[pb.AccessRulesOptions_SquashMode](mapCtx, in.DefaultSquashMode)
+	out.DefaultSquashUid = direct.ValueOf(in.DefaultSquashUid)
+	out.DefaultSquashGid = direct.ValueOf(in.DefaultSquashGid)
+	return out
+}
+func AccessRulesOptions_AccessRule_FromProto(mapCtx *direct.MapContext, in *pb.AccessRulesOptions_AccessRule) *krm.AccessRulesOptions_AccessRule {
+	if in == nil {
+		return nil
+	}
+	out := &krm.AccessRulesOptions_AccessRule{}
+	out.Name = direct.LazyPtr(in.GetName())
+	out.IPAddressRanges = in.IpAddressRanges
+	out.SquashMode = direct.Enum_FromProto(mapCtx, in.GetSquashMode())
+	return out
+}
+func AccessRulesOptions_AccessRule_ToProto(mapCtx *direct.MapContext, in *krm.AccessRulesOptions_AccessRule) *pb.AccessRulesOptions_AccessRule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.AccessRulesOptions_AccessRule{}
+	out.Name = direct.ValueOf(in.Name)
+	out.IpAddressRanges = in.IPAddressRanges
+	out.SquashMode = direct.Enum_ToProto[pb.AccessRulesOptions_SquashMode](mapCtx, in.SquashMode)
+	return out
+}
+func DynamicTierOptions_FromProto(mapCtx *direct.MapContext, in *pb.DynamicTierOptions) *krm.DynamicTierOptions {
+	if in == nil {
+		return nil
+	}
+	out := &krm.DynamicTierOptions{}
+	out.Mode = direct.Enum_FromProto(mapCtx, in.GetMode())
+	return out
+}
+func DynamicTierOptions_ToProto(mapCtx *direct.MapContext, in *krm.DynamicTierOptions) *pb.DynamicTierOptions {
+	if in == nil {
+		return nil
+	}
+	out := &pb.DynamicTierOptions{}
+	out.Mode = direct.Enum_ToProto[pb.DynamicTierOptions_Mode](mapCtx, in.Mode)
+	return out
+}
 func GCSPath_FromProto(mapCtx *direct.MapContext, in *pb.GcsPath) *krm.GCSPath {
 	if in == nil {
 		return nil
@@ -98,17 +159,11 @@ func LustreInstanceObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Ins
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	// MISSING: Labels
 	// MISSING: GKESupportEnabled
-	// MISSING: KMSKey
-	// MISSING: StateReason
-	// MISSING: PlacementPolicy
-	// MISSING: AccessRulesOptions
-	// MISSING: Uid
-	// MISSING: MaintenancePolicy
-	// MISSING: UpcomingMaintenanceSchedule
-	// MISSING: DynamicTierOptions
-	// MISSING: AvailableVersion
-	// MISSING: TargetVersion
-	// MISSING: EffectiveVersion
+	out.StateReason = direct.LazyPtr(in.GetStateReason())
+	out.Uid = direct.LazyPtr(in.GetUid())
+	out.UpcomingMaintenanceSchedule = MaintenanceScheduleObservedState_FromProto(mapCtx, in.GetUpcomingMaintenanceSchedule())
+	out.AvailableVersion = in.AvailableVersion
+	out.EffectiveVersion = in.EffectiveVersion
 	return out
 }
 func LustreInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.LustreInstanceObservedState) *pb.Instance {
@@ -123,17 +178,11 @@ func LustreInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Lust
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	// MISSING: Labels
 	// MISSING: GKESupportEnabled
-	// MISSING: KMSKey
-	// MISSING: StateReason
-	// MISSING: PlacementPolicy
-	// MISSING: AccessRulesOptions
-	// MISSING: Uid
-	// MISSING: MaintenancePolicy
-	// MISSING: UpcomingMaintenanceSchedule
-	// MISSING: DynamicTierOptions
-	// MISSING: AvailableVersion
-	// MISSING: TargetVersion
-	// MISSING: EffectiveVersion
+	out.StateReason = direct.ValueOf(in.StateReason)
+	out.Uid = direct.ValueOf(in.Uid)
+	out.UpcomingMaintenanceSchedule = MaintenanceScheduleObservedState_ToProto(mapCtx, in.UpcomingMaintenanceSchedule)
+	out.AvailableVersion = in.AvailableVersion
+	out.EffectiveVersion = in.EffectiveVersion
 	return out
 }
 func LustreInstanceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *krm.LustreInstanceSpec {
@@ -151,17 +200,16 @@ func LustreInstanceSpec_FromProto(mapCtx *direct.MapContext, in *pb.Instance) *k
 	// MISSING: Labels
 	out.PerUnitStorageThroughput = direct.LazyPtr(in.GetPerUnitStorageThroughput())
 	// MISSING: GKESupportEnabled
-	// MISSING: KMSKey
-	// MISSING: StateReason
-	// MISSING: PlacementPolicy
-	// MISSING: AccessRulesOptions
-	// MISSING: Uid
-	// MISSING: MaintenancePolicy
-	// MISSING: UpcomingMaintenanceSchedule
-	// MISSING: DynamicTierOptions
-	// MISSING: AvailableVersion
-	// MISSING: TargetVersion
-	// MISSING: EffectiveVersion
+	if in.GetKmsKey() != "" {
+		out.KMSKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetKmsKey()}
+	}
+	if in.GetPlacementPolicy() != "" {
+		out.PlacementPolicyRef = &krmcomputev1beta1.ComputeResourcePolicyRef{External: in.GetPlacementPolicy()}
+	}
+	out.AccessRulesOptions = AccessRulesOptions_FromProto(mapCtx, in.GetAccessRulesOptions())
+	out.MaintenancePolicy = MaintenancePolicy_FromProto(mapCtx, in.GetMaintenancePolicy())
+	out.DynamicTierOptions = DynamicTierOptions_FromProto(mapCtx, in.GetDynamicTierOptions())
+	out.TargetVersion = in.TargetVersion
 	return out
 }
 func LustreInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.LustreInstanceSpec) *pb.Instance {
@@ -179,17 +227,16 @@ func LustreInstanceSpec_ToProto(mapCtx *direct.MapContext, in *krm.LustreInstanc
 	// MISSING: Labels
 	out.PerUnitStorageThroughput = direct.ValueOf(in.PerUnitStorageThroughput)
 	// MISSING: GKESupportEnabled
-	// MISSING: KMSKey
-	// MISSING: StateReason
-	// MISSING: PlacementPolicy
-	// MISSING: AccessRulesOptions
-	// MISSING: Uid
-	// MISSING: MaintenancePolicy
-	// MISSING: UpcomingMaintenanceSchedule
-	// MISSING: DynamicTierOptions
-	// MISSING: AvailableVersion
-	// MISSING: TargetVersion
-	// MISSING: EffectiveVersion
+	if in.KMSKeyRef != nil {
+		out.KmsKey = in.KMSKeyRef.External
+	}
+	if in.PlacementPolicyRef != nil {
+		out.PlacementPolicy = in.PlacementPolicyRef.External
+	}
+	out.AccessRulesOptions = AccessRulesOptions_ToProto(mapCtx, in.AccessRulesOptions)
+	out.MaintenancePolicy = MaintenancePolicy_ToProto(mapCtx, in.MaintenancePolicy)
+	out.DynamicTierOptions = DynamicTierOptions_ToProto(mapCtx, in.DynamicTierOptions)
+	out.TargetVersion = in.TargetVersion
 	return out
 }
 func LustreMirrorObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Mirror) *krm.LustreMirrorObservedState {
@@ -260,5 +307,79 @@ func LustrePath_ToProto(mapCtx *direct.MapContext, in *krm.LustrePath) *pb.Lustr
 	}
 	out := &pb.LustrePath{}
 	out.Path = direct.ValueOf(in.Path)
+	return out
+}
+func MaintenancePolicy_FromProto(mapCtx *direct.MapContext, in *pb.MaintenancePolicy) *krm.MaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MaintenancePolicy{}
+	out.WeeklyMaintenanceWindows = direct.Slice_FromProto(mapCtx, in.WeeklyMaintenanceWindows, MaintenancePolicy_WeeklyMaintenanceWindow_FromProto)
+	out.MaintenanceExclusionWindow = direct.Slice_FromProto(mapCtx, in.MaintenanceExclusionWindow, MaintenancePolicy_MaintenanceExclusionWindow_FromProto)
+	return out
+}
+func MaintenancePolicy_ToProto(mapCtx *direct.MapContext, in *krm.MaintenancePolicy) *pb.MaintenancePolicy {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MaintenancePolicy{}
+	out.WeeklyMaintenanceWindows = direct.Slice_ToProto(mapCtx, in.WeeklyMaintenanceWindows, MaintenancePolicy_WeeklyMaintenanceWindow_ToProto)
+	out.MaintenanceExclusionWindow = direct.Slice_ToProto(mapCtx, in.MaintenanceExclusionWindow, MaintenancePolicy_MaintenanceExclusionWindow_ToProto)
+	return out
+}
+func MaintenancePolicy_MaintenanceExclusionWindow_FromProto(mapCtx *direct.MapContext, in *pb.MaintenancePolicy_MaintenanceExclusionWindow) *krm.MaintenancePolicy_MaintenanceExclusionWindow {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MaintenancePolicy_MaintenanceExclusionWindow{}
+	out.StartDate = Date_FromProto(mapCtx, in.GetStartDate())
+	out.EndDate = Date_FromProto(mapCtx, in.GetEndDate())
+	out.Time = TimeOfDay_FromProto(mapCtx, in.GetTime())
+	return out
+}
+func MaintenancePolicy_MaintenanceExclusionWindow_ToProto(mapCtx *direct.MapContext, in *krm.MaintenancePolicy_MaintenanceExclusionWindow) *pb.MaintenancePolicy_MaintenanceExclusionWindow {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MaintenancePolicy_MaintenanceExclusionWindow{}
+	out.StartDate = Date_ToProto(mapCtx, in.StartDate)
+	out.EndDate = Date_ToProto(mapCtx, in.EndDate)
+	out.Time = TimeOfDay_ToProto(mapCtx, in.Time)
+	return out
+}
+func MaintenancePolicy_WeeklyMaintenanceWindow_FromProto(mapCtx *direct.MapContext, in *pb.MaintenancePolicy_WeeklyMaintenanceWindow) *krm.MaintenancePolicy_WeeklyMaintenanceWindow {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MaintenancePolicy_WeeklyMaintenanceWindow{}
+	out.DayOfWeek = direct.Enum_FromProto(mapCtx, in.GetDayOfWeek())
+	out.StartTime = TimeOfDay_FromProto(mapCtx, in.GetStartTime())
+	return out
+}
+func MaintenancePolicy_WeeklyMaintenanceWindow_ToProto(mapCtx *direct.MapContext, in *krm.MaintenancePolicy_WeeklyMaintenanceWindow) *pb.MaintenancePolicy_WeeklyMaintenanceWindow {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MaintenancePolicy_WeeklyMaintenanceWindow{}
+	out.DayOfWeek = direct.Enum_ToProto[dayofweekpb.DayOfWeek](mapCtx, in.DayOfWeek)
+	out.StartTime = TimeOfDay_ToProto(mapCtx, in.StartTime)
+	return out
+}
+func MaintenanceScheduleObservedState_FromProto(mapCtx *direct.MapContext, in *pb.MaintenanceSchedule) *krm.MaintenanceScheduleObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krm.MaintenanceScheduleObservedState{}
+	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
+	out.EndTime = direct.StringTimestamp_FromProto(mapCtx, in.GetEndTime())
+	return out
+}
+func MaintenanceScheduleObservedState_ToProto(mapCtx *direct.MapContext, in *krm.MaintenanceScheduleObservedState) *pb.MaintenanceSchedule {
+	if in == nil {
+		return nil
+	}
+	out := &pb.MaintenanceSchedule{}
+	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
+	out.EndTime = direct.StringTimestamp_ToProto(mapCtx, in.EndTime)
 	return out
 }

@@ -1,0 +1,36 @@
+apiVersion: lustre.cnrm.cloud.google.com/v1alpha1
+kind: LustreInstance
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: lustreinstance-targetversion-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  capacityGib: 18000
+  filesystem: tvfs
+  location: us-east4-b
+  networkRef:
+    name: default
+  perUnitStorageThroughput: 1000
+  projectRef:
+    external: ${projectId}
+  targetVersion: latest
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4-b/instances/lustreinstance-targetversion-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    effectiveVersion: Lustre_20261201.01_p00
+    mountPoint: 192.168.84.3@tcp:/tvfs
+    state: ACTIVE
+    updateTime: "1970-01-01T00:00:00Z"
