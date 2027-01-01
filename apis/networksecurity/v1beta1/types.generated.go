@@ -19,6 +19,7 @@
 // proto.service: google.cloud.networksecurity.v1beta1
 // resource: NetworkSecurityAuthorizationPolicy:AuthorizationPolicy
 // resource: NetworkSecurityClientTLSPolicy:ClientTlsPolicy
+// resource: NetworkSecurityServerTLSPolicy:ServerTlsPolicy
 
 package v1beta1
 
