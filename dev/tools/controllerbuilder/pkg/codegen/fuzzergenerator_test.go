@@ -89,6 +89,21 @@ func (m *fzMessage) stringMap(name string, value descriptorpb.FieldDescriptorPro
 	return m.add(name, descriptorpb.FieldDescriptorProto_TYPE_MESSAGE, m.d.GetName()+"."+entry, descriptorpb.FieldDescriptorProto_LABEL_REPEATED)
 }
 
+// messageMap adds a map<string, valueType> field.
+func (m *fzMessage) messageMap(name, valueType string) *fzMessage {
+	entry := strings.ToUpper(name[:1]) + name[1:] + "Entry"
+	opt := descriptorpb.FieldDescriptorProto_LABEL_OPTIONAL
+	m.d.NestedType = append(m.d.NestedType, &descriptorpb.DescriptorProto{
+		Name: proto.String(entry),
+		Field: []*descriptorpb.FieldDescriptorProto{
+			{Name: proto.String("key"), Number: proto.Int32(1), Type: descriptorpb.FieldDescriptorProto_TYPE_STRING.Enum(), Label: opt.Enum()},
+			{Name: proto.String("value"), Number: proto.Int32(2), Type: descriptorpb.FieldDescriptorProto_TYPE_MESSAGE.Enum(), TypeName: proto.String("." + fuzzerTestProtoPackage + "." + valueType), Label: opt.Enum()},
+		},
+		Options: &descriptorpb.MessageOptions{MapEntry: proto.Bool(true)},
+	})
+	return m.add(name, descriptorpb.FieldDescriptorProto_TYPE_MESSAGE, m.d.GetName()+"."+entry, descriptorpb.FieldDescriptorProto_LABEL_REPEATED)
+}
+
 func fuzzerTestMessage(t *testing.T, name string) protoreflect.MessageDescriptor {
 	t.Helper()
 	strT := descriptorpb.FieldDescriptorProto_TYPE_STRING
@@ -102,13 +117,15 @@ func fuzzerTestMessage(t *testing.T, name string) protoreflect.MessageDescriptor
 		newFzMessage("Repeated").msgs("rules", "Rule"),
 		newFzMessage("Rule").str("action").i64("hit_count"),
 		newFzMessage("OneSide").msg("spec_only", "Config").msg("status_only", "Config"),
-		newFzMessage("Refs").str("network").strs("subnetworks").str("kms_key"),
+		newFzMessage("Refs").str("network").strs("subnetworks").str("kms_key").str("secret_name"),
+		newFzMessage("SiblingRefs").str("network").str("network_id").str("network_name").str("disk_id"),
 		newFzMessage("WellKnown").msg("create_time", ".google.protobuf.Timestamp").msg("ttl", ".google.protobuf.Duration").
 			msg("params", ".google.protobuf.Struct").msg("update_time", ".google.protobuf.Timestamp").msg("other", "Config"),
 		newFzMessage("Both").str("description").msg("config", "Config"),
 		newFzMessage("Tree").msg("root", "Node"),
 		newFzMessage("Node").str("value").msgs("children", "Node").str("note"),
 		newFzMessage("Lists").strs("tags").str("zone").msgs("rules", "Rule"),
+		newFzMessage("MapValues").messageMap("rules", "Rule"),
 		newFzMessage("Widget").str("name").str("etag").stringMap("labels", strT).str("display_name").
 			msg("create_time", ".google.protobuf.Timestamp").msg("config", "Config").msgs("rules", "Rule").str("network").str("unmapped"),
 	}
@@ -212,16 +229,28 @@ func TestPlanFuzzerClassifiesFields(t *testing.T) {
 			[]string{`SpecField(".rules[].action")`, `StatusField(".rules[].hit_count")`}, false},
 		{"one-side message", "OneSide", "type OneSideSpec struct { SpecOnly *ConfigSpec }\ntype ConfigSpec struct { Size *int32 }\ntype OneSideObservedState struct { StatusOnly *ConfigObservedState }\ntype ConfigObservedState struct { State *string }", nil,
 			[]string{`SpecField(".spec_only")`, `StatusField(".status_only")`, `Unimplemented_NotYetTriaged(".spec_only.extra")`, `Unimplemented_NotYetTriaged(".spec_only.state")`, `Unimplemented_NotYetTriaged(".status_only.extra")`, `Unimplemented_NotYetTriaged(".status_only.size")`}, false},
-		{"references", "Refs", "type RefsSpec struct { NetworkRef *refsv1beta1.ComputeNetworkRef; SubnetworkRefs []refsv1beta1.ComputeSubnetworkRef }\ntype RefsObservedState struct{}", nil,
-			[]string{`SpecField(".network")`, `SpecField(".subnetworks")`, `Unimplemented_NotYetTriaged(".kms_key")`}, false},
+		{"references", "Refs", "type RefsSpec struct { NetworkRef *refsv1beta1.ComputeNetworkRef; SubnetworkRefs []refsv1beta1.ComputeSubnetworkRef; SecretRef *refsv1beta1.SecretRef }\ntype RefsObservedState struct{}", nil,
+			[]string{`SpecField(".network")`, `SpecField(".secret_name")`, `SpecField(".subnetworks")`, `Unimplemented_NotYetTriaged(".kms_key")`}, false},
 		{"well-known types", "WellKnown", "type WellKnownSpec struct { TTL *string; Params *apiextensionsv1.JSON; Other *othersvc.Config }\ntype WellKnownObservedState struct { CreateTime *string }", nil,
 			[]string{`SpecField(".other")`, `SpecField(".params")`, `SpecField(".ttl")`, `StatusField(".create_time")`, `Unimplemented_NotYetTriaged(".update_time")`}, false},
 		{"both sides is spec", "Both", "type BothSpec struct { Description *string; Config *ConfigSpec }\ntype ConfigSpec struct { Size *int32 }\ntype BothObservedState struct { Description *string; Config *ConfigObservedState }\ntype ConfigObservedState struct { Size *int32; State *string }", nil,
 			[]string{`SpecField(".config.size")`, `SpecField(".description")`, `StatusField(".config.state")`, `Unimplemented_NotYetTriaged(".config.extra")`}, false},
+		// Every proto field the KRM type exposes is fuzzed, even when the
+		// generator cannot pair it field by field: the recursive .root.children
+		// is fuzzed as a whole value, and only .note (absent from KRM) is
+		// unimplemented.
 		{"recursive KRM type", "Tree", "type TreeSpec struct { Root *Node }\ntype Node struct { Value *string; Children []Node }\ntype TreeObservedState struct{}", nil,
-			[]string{`SpecField(".root")`, `Unimplemented_NotYetTriaged(".root.children")`, `Unimplemented_NotYetTriaged(".root.note")`}, false},
+			[]string{`SpecField(".root")`, `Unimplemented_NotYetTriaged(".root.note")`}, false},
+		// KRM fields whose shape differs from the proto field (a list as a
+		// scalar, a message list as a single struct) are still exposed to users.
 		{"list mapped to scalar", "Lists", "type ListsSpec struct { Tags *string; Zone []string; Rules *Rule }\ntype Rule struct { Action *string }\ntype ListsObservedState struct{}", nil,
-			[]string{`SpecField(".zone")`, `Unimplemented_NotYetTriaged(".rules")`, `Unimplemented_NotYetTriaged(".tags")`}, false},
+			[]string{`SpecField(".rules")`, `SpecField(".tags")`, `SpecField(".zone")`}, false},
+		{"scalar mapped to struct", "Refs", "type RefsSpec struct { Network *NetworkConfig }\ntype NetworkConfig struct { Value *string; ValueFrom *string }\ntype RefsObservedState struct{}", nil,
+			[]string{`SpecField(".network")`, `Unimplemented_NotYetTriaged(".kms_key")`, `Unimplemented_NotYetTriaged(".secret_name")`, `Unimplemented_NotYetTriaged(".subnetworks")`}, false},
+		{"map values paired field by field", "MapValues", "type MapValuesSpec struct { Rules map[string]Rule }\ntype Rule struct { Action *string }\ntype MapValuesObservedState struct{}", nil,
+			[]string{`SpecField(".rules")`, `Unimplemented_NotYetTriaged(".rules[].hit_count")`}, false},
+		{"fully mapped map values", "MapValues", "type MapValuesSpec struct { Rules map[string]Rule }\ntype Rule struct { Action *string; HitCount *int64 }\ntype MapValuesObservedState struct{}", nil,
+			[]string{`SpecField(".rules")`}, false},
 		{"spec-only with ObservedState", "Basic", "type BasicSpec struct { DisplayName *string }\ntype BasicObservedState struct { State *string }", []string{"BasicSpec"},
 			[]string{`SpecField(".display_name")`, `StatusField(".state")`, `Unimplemented_Identity(".name")`, `Unimplemented_NotYetTriaged(".unmapped")`}, true},
 		{"spec-only without ObservedState", "Basic", "type BasicSpec struct { DisplayName *string }", []string{"BasicSpec"},
@@ -250,6 +279,151 @@ func TestPlanFuzzerClassifiesFields(t *testing.T) {
 				t.Errorf("spec-only = %v, want %v", plan.Status == nil, tc.wantSpecOnly)
 			}
 		})
+	}
+}
+
+// nestedGapMappers maps Nested to KRM, but ConfigSpec_FromProto / _ToProto
+// drop the KRM-exposed field Extra (like a mapper generated before a field was
+// added to the KRM type, or a "near miss" field name).
+// TestPlanFuzzerSharedReference: when several proto fields could match one KRM
+// reference, it stands for the field without a suffix. The others are not
+// exposed by the KRM type, and hints name the real KRM field.
+func TestPlanFuzzerSharedReference(t *testing.T) {
+	plan, err := planFuzzerForTest(t, "SiblingRefs", "SiblingRefs", "v1alpha1", map[string]string{
+		fuzzerTestKRMDir + "/types.go": fuzzerTestKRMFile("type SiblingRefsSpec struct { NetworkRef *refsv1beta1.ComputeNetworkRef; DiskRef *refsv1beta1.ComputeDiskRef }\ntype SiblingRefsObservedState struct{}"),
+		fuzzerTestDirectDir + "/mapper.generated.go": `package fuzztest
+import (
+	pb "cloud.google.com/go/fuzztest/apiv1/fuzztestpb"
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/fuzztest/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+)
+func SiblingRefsSpec_FromProto(mapCtx *direct.MapContext, in *pb.SiblingRefs) *krm.SiblingRefsSpec {
+	out := &krm.SiblingRefsSpec{}
+	if in.GetNetwork() != "" { out.NetworkRef = &refsv1beta1.ComputeNetworkRef{External: in.GetNetwork()} }
+	return out
+}
+func SiblingRefsSpec_ToProto(mapCtx *direct.MapContext, in *krm.SiblingRefsSpec) *pb.SiblingRefs {
+	out := &pb.SiblingRefs{}
+	if in.NetworkRef != nil { out.Network = in.NetworkRef.External }
+	return out
+}
+`,
+	})
+	if err != nil {
+		t.Fatalf("planFuzzer: %v", err)
+	}
+	got := map[string]string{}
+	for _, e := range plan.Entries {
+		got[e.Path] = string(e.Method)
+		if e.Path == ".disk_id" && !strings.Contains(e.Hint, "KRM field DiskRef exposes disk_id") {
+			t.Errorf("hint for .disk_id = %q, want it to name DiskRef", e.Hint)
+		}
+	}
+	want := map[string]string{
+		".network":      "SpecField",
+		".network_id":   "Unimplemented_NotYetTriaged",
+		".network_name": "Unimplemented_NotYetTriaged",
+		".disk_id":      "SpecField", // exposed as DiskRef, but the mapper drops it
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("entries differ (-want +got):\n%s", diff)
+	}
+}
+
+const nestedGapMappers = `package fuzztest
+import (
+	pb "cloud.google.com/go/fuzztest/apiv1/fuzztestpb"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/fuzztest/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+)
+func NestedSpec_FromProto(mapCtx *direct.MapContext, in *pb.Nested) *krm.NestedSpec {
+	if in == nil { return nil }
+	out := &krm.NestedSpec{}
+	out.Config = ConfigSpec_FromProto(mapCtx, in.GetConfig())
+	return out
+}
+func NestedSpec_ToProto(mapCtx *direct.MapContext, in *krm.NestedSpec) *pb.Nested {
+	if in == nil { return nil }
+	out := &pb.Nested{}
+	out.Config = ConfigSpec_ToProto(mapCtx, in.Config)
+	return out
+}
+func ConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.Config) *krm.ConfigSpec {
+	if in == nil { return nil }
+	out := &krm.ConfigSpec{}
+	out.Size = direct.LazyPtr(in.GetSize())
+	// MISSING: Extra
+	return out
+}
+func ConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.ConfigSpec) *pb.Config {
+	if in == nil { return nil }
+	out := &pb.Config{}
+	out.Size = direct.ValueOf(in.Size)
+	// MISSING: Extra
+	return out
+}
+func NestedObservedState_FromProto(*direct.MapContext, *pb.Nested) *krm.NestedObservedState { return nil }
+func NestedObservedState_ToProto(*direct.MapContext, *krm.NestedObservedState) *pb.Nested { return nil }
+`
+
+const nestedGapKRM = "type NestedSpec struct { Config *ConfigSpec }\ntype ConfigSpec struct { Size *int32; Extra *string }\n" +
+	"type NestedObservedState struct { Config *ConfigObservedState }\ntype ConfigObservedState struct { State *string }"
+
+// TestPlanFuzzerNeverHidesKRMExposedFields is the regression test for the
+// generator hiding a field the KRM type exposes in Unimplemented_NotYetTriaged
+// because the static mapper analysis found that the mapper drops it. The
+// field must be fuzzed (so the fuzzer catches the mapper bug), with a HINT.
+func TestPlanFuzzerNeverHidesKRMExposedFields(t *testing.T) {
+	plan, err := planFuzzerForTest(t, "Nested", "Nested", "v1alpha1", map[string]string{
+		fuzzerTestKRMDir + "/types.go":               fuzzerTestKRMFile(nestedGapKRM),
+		fuzzerTestDirectDir + "/mapper.generated.go": nestedGapMappers,
+	})
+	if err != nil {
+		t.Fatalf("planFuzzer: %v", err)
+	}
+	var got []string
+	hints := map[string]string{}
+	for _, e := range plan.Entries {
+		got = append(got, fmt.Sprintf("%s(%q)", e.Method, e.Path))
+		hints[e.Path] = e.Hint
+	}
+	want := []string{`SpecField(".config.extra")`, `SpecField(".config.size")`, `StatusField(".config.state")`}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("entries differ (-want +got):\n%s", diff)
+	}
+	for _, wantHint := range []string{"KRM field Extra exposes extra", "ConfigSpec_FromProto/_ToProto", "FromProto does not read it, ToProto does not write it", "fix the mapper"} {
+		if !strings.Contains(hints[".config.extra"], wantHint) {
+			t.Errorf("hint for .config.extra = %q, want it to contain %q", hints[".config.extra"], wantHint)
+		}
+	}
+	if hints[".config.size"] != "" {
+		t.Errorf("hint for the round-tripped .config.size = %q, want none", hints[".config.size"])
+	}
+}
+
+// TestFuzzerGeneratorEmitsMapperGapHint checks the rendered file: the dropped
+// KRM field is a SpecField with an actionable HINT comment, not hidden.
+func TestFuzzerGeneratorEmitsMapperGapHint(t *testing.T) {
+	root := writeFuzzerTestTree(t, map[string]string{
+		fuzzerTestKRMDir + "/types.go":               fuzzerTestKRMFile(nestedGapKRM),
+		fuzzerTestDirectDir + "/mapper.generated.go": nestedGapMappers,
+	})
+	result, err := newFuzzerTestGenerator(root).Generate("Nested", fuzzerTestMessage(t, "Nested"))
+	if err != nil {
+		t.Fatalf("Generate: %v", err)
+	}
+	got, _ := os.ReadFile(result.Path)
+	if strings.Contains(string(got), "f.Unimplemented_NotYetTriaged(") {
+		t.Errorf("generated fuzzer hides a KRM-exposed field in Unimplemented_NotYetTriaged:\n%s", got)
+	}
+	for _, want := range []string{
+		`f.SpecField(".config.extra") // HINT: `,
+		"ConfigSpec_FromProto/_ToProto (FromProto does not read it, ToProto does not write it): fix the mapper",
+	} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("generated fuzzer missing %q:\n%s", want, got)
+		}
 	}
 }
 

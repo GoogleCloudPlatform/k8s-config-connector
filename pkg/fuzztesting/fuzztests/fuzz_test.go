@@ -191,6 +191,23 @@ func TestFocusedMappers(t *testing.T) {
 		if strings.Contains(strings.ToLower(kind), strings.ToLower(focus)) {
 			found = true
 			t.Run(kind, func(t *testing.T) {
+				// FieldSets logs every field the fuzzer hides, and fails on those
+				// not listed in known_fieldset_violations.txt (on all of them with
+				// FUZZ_STRICT=true).
+				t.Run("FieldSets", func(t *testing.T) {
+					v, ok := f.(fuzztesting.FieldSetValidator)
+					if !ok {
+						return
+					}
+					if stale := fuzztesting.StaleKnownViolations(t, v); len(stale) > 0 {
+						t.Error(fuzztesting.StaleKnownViolationsMessage(stale))
+					}
+					if report := fuzztesting.FieldSetFailure(v, fuzztesting.StrictFieldSets()); report != "" {
+						t.Error(report)
+					} else if report := fuzztesting.FieldSetFailure(v, true); report != "" {
+						t.Log(report)
+					}
+				})
 				t.Run("Spec", func(t *testing.T) {
 					if fuzz, ok := f.(interface {
 						FuzzSpec(t *testing.T, seed int64)

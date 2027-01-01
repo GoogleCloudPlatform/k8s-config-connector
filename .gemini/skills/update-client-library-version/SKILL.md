@@ -50,12 +50,14 @@ go test -v ./pkg/fuzztesting/fuzztests/
 ```
 
 If any new fields are introduced in the updated library, the roundtrip verification might fail. The failure messages will output helpful recommendations such as:
-`Add f.Unimplemented_NotYetTriaged(".new_field") to the fuzzer for the proto type <proto_type> to mark this field as not yet triaged.`
+`Field ".new_field" of proto type <proto_type> was lost or modified on roundtrip for <krm_type>, and the fuzzer does not declare it for this direction. If the KRM type exposes it or a field below it, map it in _FromProto / _ToProto and declare it with f.SpecField(".new_field") or f.StatusField(".new_field"). Only if the KRM types do not expose it, add f.Unimplemented_NotYetTriaged(".new_field").`
 
-### 5. Mark New Fields as Untriaged
+### 5. Declare New Fields in the Fuzzer
 
 Locate the corresponding fuzzer file for the service (typically under `pkg/controller/direct/<service>/<kind>_fuzzer.go`).
-Add the recommended field ignore using `f.Unimplemented_NotYetTriaged(".new_field")` in the initialization of the fuzzer.
+Then, for each new field:
+- **The KRM Spec or Status type does not expose it** (the usual case after a library update): add `f.Unimplemented_NotYetTriaged(".new_field")` to the initialization of the fuzzer.
+- **The KRM Spec or Status type exposes it, or a field below it**: map it in `_FromProto` / `_ToProto` and declare it with `f.SpecField(".new_field")` or `f.StatusField(".new_field")`. Do not mark it unimplemented: users can set the field, and the fuzz test fails with a `krm-exposed` violation.
 
 ### 6. Format and Validate
 
