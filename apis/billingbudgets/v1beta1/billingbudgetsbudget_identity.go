@@ -19,15 +19,16 @@ import (
 	"fmt"
 
 	billingv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/billing/v1alpha1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/identity"
-	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/gcpurls"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 var (
-	_ identity.IdentityV2 = &BillingBudgetsBudgetIdentity{}
-	_ identity.Resource   = &BillingBudgetsBudget{}
+	_ identity.IdentityV2              = &BillingBudgetsBudgetIdentity{}
+	_ identity.ServerGeneratedIdentity = &BillingBudgetsBudgetIdentity{}
+	_ identity.Resource                = &BillingBudgetsBudget{}
 )
 
 var BillingBudgetsBudgetIdentityFormat = gcpurls.Template[BillingBudgetsBudgetIdentity]("billingbudgets.googleapis.com", "billingAccounts/{billingAccount}/budgets/{budget}")
@@ -36,6 +37,10 @@ var BillingBudgetsBudgetIdentityFormat = gcpurls.Template[BillingBudgetsBudgetId
 type BillingBudgetsBudgetIdentity struct {
 	BillingAccount string
 	Budget         string
+}
+
+func (i *BillingBudgetsBudgetIdentity) HasIdentitySpecified() bool {
+	return i.Budget != ""
 }
 
 func (i *BillingBudgetsBudgetIdentity) String() string {
@@ -60,10 +65,7 @@ func (i *BillingBudgetsBudgetIdentity) Host() string {
 }
 
 func getIdentityFromBillingBudgetsBudgetSpec(ctx context.Context, reader client.Reader, budget *BillingBudgetsBudget) (*BillingBudgetsBudgetIdentity, error) {
-	resourceID, err := refsv1beta1.GetResourceID(budget)
-	if err != nil {
-		return nil, err
-	}
+	resourceID := common.ValueOf(budget.Spec.ResourceID)
 
 	if budget.Spec.BillingAccountRef == nil {
 		return nil, fmt.Errorf("spec.billingAccountRef is required")
@@ -96,7 +98,23 @@ func (obj *BillingBudgetsBudget) GetIdentity(ctx context.Context, reader client.
 		return nil, err
 	}
 
-	// BillingBudgetsBudget does not support status.externalRef or status.name.
-	// Therefore, no status check is performed.
+	externalRef := common.ValueOf(obj.Status.ExternalRef)
+	if externalRef != "" {
+		statusIdentity := &BillingBudgetsBudgetIdentity{}
+		if err := statusIdentity.FromExternal(externalRef); err != nil {
+			return nil, err
+		}
+
+		if statusIdentity.BillingAccount != specIdentity.BillingAccount {
+			return nil, fmt.Errorf("cannot change BillingBudgetsBudget identity (old=%q, new billingAccount=%q)", externalRef, specIdentity.BillingAccount)
+		}
+
+		if specIdentity.Budget == "" {
+			specIdentity.Budget = statusIdentity.Budget
+		} else if specIdentity.Budget != statusIdentity.Budget {
+			return nil, fmt.Errorf("cannot change BillingBudgetsBudget identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
+	}
+
 	return specIdentity, nil
 }

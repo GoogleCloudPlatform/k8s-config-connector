@@ -624,7 +624,7 @@ thresholdRules:
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>The BillingBudgetsBudget name. If not given, the metadata.name will be used.</p>
+            <p>Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.</p>
         </td>
     </tr>
     <tr>
@@ -682,6 +682,7 @@ conditions:
   status: string
   type: string
 etag: string
+externalRef: string
 observedGeneration: integer
 ```
 
@@ -746,6 +747,13 @@ observedGeneration: integer
         <td>
             <p><code class="apitype">string</code></p>
             <p>Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag will cause an update to overwrite other changes.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the BillingBudgetsBudget resource in GCP.</p>
         </td>
     </tr>
     <tr>

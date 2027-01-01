@@ -91,12 +91,18 @@ func (m *modelBillingBudgetsBudget) AdapterForObject(ctx context.Context, op *di
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
-	desiredPb.Name = id.String()
+	identity := id.(*krm.BillingBudgetsBudgetIdentity)
+	if identity.HasIdentitySpecified() {
+		desiredPb.Name = identity.String()
+	} else {
+		desiredPb.Name = ""
+	}
 
 	return &BillingBudgetsBudgetAdapter{
-		id:        id.(*krm.BillingBudgetsBudgetIdentity),
-		gcpClient: gcpClient,
-		desired:   desiredPb,
+		id:             identity,
+		billingAccount: identity.BillingAccount,
+		gcpClient:      gcpClient,
+		desired:        desiredPb,
 	}, nil
 }
 
@@ -105,15 +111,20 @@ func (m *modelBillingBudgetsBudget) AdapterForURL(ctx context.Context, url strin
 }
 
 type BillingBudgetsBudgetAdapter struct {
-	id        *krm.BillingBudgetsBudgetIdentity
-	gcpClient *gcp.BudgetClient
-	desired   *pb.Budget
-	actual    *pb.Budget
+	id             *krm.BillingBudgetsBudgetIdentity
+	billingAccount string
+	gcpClient      *gcp.BudgetClient
+	desired        *pb.Budget
+	actual         *pb.Budget
 }
 
 var _ directbase.Adapter = &BillingBudgetsBudgetAdapter{}
 
 func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
+	if a.id == nil || !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
+
 	log := klog.FromContext(ctx)
 	log.V(2).Info("getting BillingBudgetsBudget", "name", a.id)
 
@@ -131,11 +142,13 @@ func (a *BillingBudgetsBudgetAdapter) Find(ctx context.Context) (bool, error) {
 }
 
 func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
-	log := klog.FromContext(ctx)
-	fqn := a.id.String()
-	log.V(2).Info("creating BillingBudgetsBudget", "id", fqn)
+	if a.id != nil && a.id.HasIdentitySpecified() {
+		return fmt.Errorf("cannot create BillingBudgetsBudget %q: server-generated identity is already specified", a.id.String())
+	}
 
-	parent := "billingAccounts/" + a.id.BillingAccount
+	log := klog.FromContext(ctx)
+	parent := "billingAccounts/" + a.billingAccount
+	log.V(2).Info("creating BillingBudgetsBudget", "parent", parent)
 
 	req := &pb.CreateBudgetRequest{
 		Parent: parent,
@@ -143,9 +156,16 @@ func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *dire
 	}
 	created, err := a.gcpClient.CreateBudget(ctx, req)
 	if err != nil {
-		return fmt.Errorf("creating BillingBudgetsBudget %s: %w", a.id, err)
+		return fmt.Errorf("creating BillingBudgetsBudget %s: %w", parent, err)
 	}
-	log.V(2).Info("successfully created BillingBudgetsBudget", "name", a.id)
+	log.V(2).Info("successfully created BillingBudgetsBudget", "name", created.GetName())
+
+	parsedID := &krm.BillingBudgetsBudgetIdentity{}
+	if err := parsedID.FromExternal(created.GetName()); err != nil {
+		return err
+	}
+	a.id = parsedID
+	a.actual = created
 
 	return a.updateStatus(ctx, createOp, created)
 }
@@ -213,6 +233,10 @@ func (a *BillingBudgetsBudgetAdapter) Export(ctx context.Context) (*unstructured
 }
 
 func (a *BillingBudgetsBudgetAdapter) Delete(ctx context.Context, deleteOp *directbase.DeleteOperation) (bool, error) {
+	if a.id == nil || !a.id.HasIdentitySpecified() {
+		return false, nil
+	}
+
 	log := klog.FromContext(ctx)
 	log.V(2).Info("deleting BillingBudgetsBudget", "name", a.id)
 

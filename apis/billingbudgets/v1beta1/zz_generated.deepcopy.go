@@ -200,6 +200,11 @@ func (in *BillingBudgetsBudgetStatus) DeepCopyInto(out *BillingBudgetsBudgetStat
 		*out = new(int64)
 		**out = **in
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.Etag != nil {
 		in, out := &in.Etag, &out.Etag
 		*out = new(string)

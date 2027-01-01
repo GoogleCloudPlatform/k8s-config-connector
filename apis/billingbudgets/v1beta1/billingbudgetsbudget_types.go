@@ -27,7 +27,7 @@ var BillingBudgetsBudgetGVK = GroupVersion.WithKind("BillingBudgetsBudget")
 // BillingBudgetsBudgetSpec defines the desired state of BillingBudgetsBudget
 // +kcc:spec:proto=google.cloud.billing.budgets.v1.Budget
 type BillingBudgetsBudgetSpec struct {
-	// The BillingBudgetsBudget name. If not given, the metadata.name will be used.
+	// Immutable. Optional. The service-generated name of the resource. Used for acquisition only. Leave unset to create a new resource.
 	ResourceID *string `json:"resourceID,omitempty"`
 
 	// Immutable.
@@ -157,6 +157,9 @@ type BillingBudgetsBudgetStatus struct {
 
 	// ObservedGeneration is the generation of the resource that was most recently observed by the Config Connector controller. If this is equal to metadata.generation, then that means that the current reported status reflects the most recent desired state of the resource.
 	ObservedGeneration *int64 `json:"observedGeneration,omitempty"`
+
+	// A unique specifier for the BillingBudgetsBudget resource in GCP.
+	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// Optional. Etag to validate that the object is unchanged for a read-modify-write operation. An empty etag will cause an update to overwrite other changes.
 	Etag *string `json:"etag,omitempty"`

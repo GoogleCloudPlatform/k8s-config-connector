@@ -378,8 +378,9 @@ spec:
                   than or equal to 60 characters.
                 type: string
               resourceID:
-                description: The BillingBudgetsBudget name. If not given, the metadata.name
-                  will be used.
+                description: Immutable. Optional. The service-generated name of the
+                  resource. Used for acquisition only. Leave unset to create a new
+                  resource.
                 type: string
               thresholdRules:
                 description: Optional. Rules that trigger alerts (notifications of
@@ -440,6 +441,10 @@ spec:
                 description: Optional. Etag to validate that the object is unchanged
                   for a read-modify-write operation. An empty etag will cause an update
                   to overwrite other changes.
+                type: string
+              externalRef:
+                description: A unique specifier for the BillingBudgetsBudget resource
+                  in GCP.
                 type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource

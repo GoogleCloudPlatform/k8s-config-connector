@@ -6,7 +6,8 @@
 >   generation: 2
 47d45
 <   resourceID: billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}
-59c57
+59c57,58
 <   observedGeneration: 3
 ---
+>   externalRef: billingAccounts/${billingAccountId}/budgets/${billingAccountBudgetId}
 >   observedGeneration: 2
