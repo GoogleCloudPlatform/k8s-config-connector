@@ -69,6 +69,11 @@ func (s *MockService) ExpectedHosts() []string {
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterTpuServer(grpcServer, s.tpuServer)
+
+	// Also register under google.cloud.tpu.v2.Tpu so gRPC clients dialing real proto name can call it
+	desc := pb.Tpu_ServiceDesc
+	desc.ServiceName = "google.cloud.tpu.v2.Tpu"
+	grpcServer.RegisterService(&desc, s.tpuServer)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {

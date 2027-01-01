@@ -1,0 +1,59 @@
+apiVersion: tpu.cnrm.cloud.google.com/v1alpha1
+kind: TPUQueuedResource
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: tpuqueuedresource-max-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  location: us-central1-a
+  projectRef:
+    external: ${projectId}
+  queueingPolicy:
+    validUntilDuration: 3600s
+  spot: {}
+  tpu:
+    nodeSpec:
+    - multisliceParams:
+        nodeCount: 1
+        nodeIDPrefix: node-prefix
+      node:
+        acceleratorConfig:
+          topology: 2x2
+          type: V2
+        cidrBlock: 10.0.0.0/29
+        description: Sample TPU Queued Resource Node
+        labels:
+          test-label: test-value
+        metadata:
+          test-key: test-value
+        runtimeVersion: v2-alpha
+        schedulingConfig:
+          preemptible: true
+        shieldedInstanceConfig:
+          enableSecureBoot: true
+        tags:
+        - sample-tag
+      parent: projects/${projectId}/locations/us-central1-a
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-max-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    state:
+      activeData: {}
+      state: ACTIVE
+      stateInitiator: SERVICE
+    tpu:
+      nodeSpec:
+      - node: {}

@@ -1,0 +1,6 @@
+- caisURL: //tpu.googleapis.com/projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}
+  group: tpu.cnrm.cloud.google.com
+  kind: TPUQueuedResource
+  name: tpuqueuedresource-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
