@@ -23,7 +23,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -279,7 +278,7 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) FuzzStatus(t *testing.T, 
 // everything else (SpecFields, and fields that are not declared at all).
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) specFuzzTest() *FuzzTest[ProtoT, SpecType] {
 	fuzzer := NewFuzzTest(f.ProtoType, f.SpecFromProto, f.SpecToProto)
-	fuzzer.TargetFields = normalizeFieldPaths(f.SpecFields).Difference(f.legacyErasedTargets())
+	fuzzer.TargetFields = f.SpecFields
 	fuzzer.IgnoreFields = f.StatusFields
 	fuzzer.UnimplementedFields = f.UnimplementedFields
 	fuzzer.Filter = f.FilterSpec
@@ -290,59 +289,11 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) specFuzzTest() *FuzzTest[
 // everything else (StatusFields, and fields that are not declared at all).
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) statusFuzzTest() *FuzzTest[ProtoT, StatusType] {
 	fuzzer := NewFuzzTest(f.ProtoType, f.StatusFromProto, f.StatusToProto)
-	fuzzer.TargetFields = normalizeFieldPaths(f.StatusFields).Difference(f.legacyErasedTargets())
+	fuzzer.TargetFields = f.StatusFields
 	fuzzer.IgnoreFields = f.SpecFields
 	fuzzer.UnimplementedFields = f.UnimplementedFields
 	fuzzer.Filter = f.FilterStatus
 	return fuzzer
-}
-
-// legacyErasedTargets returns the target paths that are grandfathered as
-// FieldSetShadowed: they are still cleared together with the ancestor declared
-// in another set (the behavior before declarations were resolved "most
-// specific wins"). It is empty in strict mode.
-func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) legacyErasedTargets() sets.Set[string] {
-	out := sets.New[string]()
-	if StrictFieldSets() {
-		return out
-	}
-	for _, v := range cachedFieldSetViolations(f) {
-		if v.Kind == FieldSetShadowed {
-			out.Insert(v.Path)
-		}
-	}
-	return out
-}
-
-// grandfatheredShadowed returns the shadowed targets that are listed in
-// known_fieldset_violations.txt.
-func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) grandfatheredShadowed() []FieldSetViolation {
-	known := knownViolationsFor(f.FuzzerID())
-	var out []FieldSetViolation
-	for _, v := range f.declarations().shadowed() {
-		if known.Has(v.Key()) {
-			out = append(out, v)
-		}
-	}
-	return out
-}
-
-// shadowedCheckSeeds is how many fixed seeds decide that a grandfathered
-// shadowed target can be fuzzed normally.
-const shadowedCheckSeeds = 200
-
-// shadowedTargetRoundTrips reports whether the fuzz direction that targets
-// v.Path passes when it stops clearing that target. It uses fixed seeds, so
-// the result is deterministic.
-func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) shadowedTargetRoundTrips(t *testing.T, v FieldSetViolation) bool {
-	if v.Sets[0] == setStatusFields {
-		ft := f.statusFuzzTest()
-		ft.TargetFields = ft.TargetFields.Union(sets.New(v.Path))
-		return ft.roundTripsSeeds(t, shadowedCheckSeeds)
-	}
-	ft := f.specFuzzTest()
-	ft.TargetFields = ft.TargetFields.Union(sets.New(v.Path))
-	return ft.roundTripsSeeds(t, shadowedCheckSeeds)
 }
 
 // FuzzerID identifies the fuzzer in known_fieldset_violations.txt, e.g.
@@ -363,15 +314,11 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) krmExposure() krmExposure
 //
 // Nested declarations in different sets (e.g. f.SpecField(".config") plus
 // f.StatusField(".config.state")) are valid: FuzzSpec / FuzzStatus resolve
-// them "most specific wins" and fuzz the nested target. The only exception are
-// the targets grandfathered as FieldSetShadowed, which are still cleared with
-// their ancestor (outside strict mode) until their mapper round-trips them;
-// they are reported as violations too.
+// them "most specific wins" and fuzz the nested target.
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) ValidateFieldSets() []FieldSetViolation {
 	d := f.declarations()
 	violations := d.collisions()
 	violations = append(violations, d.krmExposed(f.krmExposure())...)
-	violations = append(violations, f.grandfatheredShadowed()...)
 	return sortViolations(violations)
 }
 
@@ -386,8 +333,7 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) probeViolation(v FieldSet
 	sides := []probeSide{{
 		name:    "spec",
 		mappers: funcName(f.SpecFromProto) + "/" + funcName(f.SpecToProto),
-		krmType: e.specType,
-		prefix:  e.specPrefix,
+		roots:   e.spec,
 		runProbe: func(leaf probeLeaf) probeResult {
 			return runProbe(f.ProtoType, f.SpecFromProto, f.SpecToProto, f.FilterSpec, leaf)
 		},
@@ -396,26 +342,11 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) probeViolation(v FieldSet
 		sides = append(sides, probeSide{
 			name:    "status",
 			mappers: funcName(f.StatusFromProto) + "/" + funcName(f.StatusToProto),
-			krmType: e.statusType,
-			prefix:  e.statusPrefix,
+			roots:   e.status,
 			runProbe: func(leaf probeLeaf) probeResult {
 				return runProbe(f.ProtoType, f.StatusFromProto, f.StatusToProto, f.FilterStatus, leaf)
 			},
 		})
-	}
-	if v.Kind == FieldSetShadowed {
-		// Only the direction that targets the path is relevant.
-		want := "spec"
-		if v.Sets[0] == setStatusFields {
-			want = "status"
-		}
-		var kept []probeSide
-		for _, s := range sides {
-			if s.name == want {
-				kept = append(kept, s)
-			}
-		}
-		sides = kept
 	}
 	// Sub-paths declared unimplemented are reported (or accepted) on their own.
 	d := f.declarations()
@@ -425,92 +356,6 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) probeViolation(v FieldSet
 		staleHint = "the mapper already handles it, so only the declaration is wrong"
 	}
 	return describeProbes(f.ProtoType.ProtoReflect().Descriptor(), v.Path, sides, skip, staleHint)
-}
-
-// fieldSetResults caches ValidateFieldSets per registered fuzzer.
-var fieldSetResults sync.Map // FieldSetValidator -> []FieldSetViolation
-
-func cachedFieldSetViolations(v FieldSetValidator) []FieldSetViolation {
-	if cached, ok := fieldSetResults.Load(v); ok {
-		return cached.([]FieldSetViolation)
-	}
-	violations := v.ValidateFieldSets()
-	fieldSetResults.Store(v, violations)
-	return violations
-}
-
-// FieldSetFailure returns the report FuzzSpec / FuzzStatus fail with, or ""
-// if the fuzzer has no relevant field-set violation. Unless strict is set,
-// violations grandfathered in known_fieldset_violations.txt are accepted.
-func FieldSetFailure(v FieldSetValidator, strict bool) string {
-	violations := cachedFieldSetViolations(v)
-	if !strict {
-		violations = unknownViolations(v.FuzzerID(), violations)
-	}
-	if len(violations) == 0 {
-		return ""
-	}
-	return v.ExplainFieldSetViolations(violations)
-}
-
-// staleKnownViolations caches StaleKnownViolations per fuzzer.
-var staleKnownViolations sync.Map // FieldSetValidator -> []string
-
-// StaleKnownViolations returns the entries of known_fieldset_violations.txt
-// for the fuzzer that are no longer needed, sorted: the violation does not
-// occur, or the mapper now round-trips the shadowed target.
-func StaleKnownViolations(t *testing.T, v FieldSetValidator) []string {
-	if cached, ok := staleKnownViolations.Load(v); ok {
-		return cached.([]string)
-	}
-	id := v.FuzzerID()
-	stale := knownViolationsFor(id).Clone()
-	// Two API versions of a resource share an ID.
-	validators := []FieldSetValidator{v}
-	for _, other := range GetRegisteredFuzzers() {
-		if o, ok := other.(FieldSetValidator); ok && o != v && stale.Len() > 0 && o.FuzzerID() == id {
-			validators = append(validators, o)
-		}
-	}
-	for _, v := range validators {
-		for _, violation := range cachedFieldSetViolations(v) {
-			if violation.Kind == FieldSetShadowed {
-				if f, ok := v.(interface {
-					shadowedTargetRoundTrips(*testing.T, FieldSetViolation) bool
-				}); ok && f.shadowedTargetRoundTrips(t, violation) {
-					continue
-				}
-			}
-			stale.Delete(violation.Key())
-		}
-	}
-	var out []string
-	for _, key := range sets.List(stale) {
-		out = append(out, id+" "+key)
-	}
-	staleKnownViolations.Store(v, out)
-	return out
-}
-
-// StaleKnownViolationsMessage tells how to remove stale entries.
-func StaleKnownViolationsMessage(stale []string) string {
-	return fmt.Sprintf("%d entries of %s are no longer needed (fixed). Remove them, by hand or with WRITE_GOLDEN_OUTPUT=1 go test ./pkg/fuzztesting/fuzztests/ -run '^TestFuzzerFieldSets$', so that the field cannot be hidden again:\n  %s",
-		len(stale), KnownFieldSetViolationsFile, strings.Join(stale, "\n  "))
-}
-
-// requireValidFieldSets fails the test if the fuzzer's field declarations
-// hide proto fields from fuzzing (see FieldSetFailure), or if its entries in
-// known_fieldset_violations.txt are stale. Checking staleness here, and not
-// only in TestFuzzerFieldSets, makes the change that fixes a resource fail:
-// presubmits scoped to one service run the fuzzers but not that test.
-func requireValidFieldSets(t *testing.T, v FieldSetValidator) {
-	t.Helper()
-	if stale := StaleKnownViolations(t, v); len(stale) > 0 {
-		t.Fatal(StaleKnownViolationsMessage(stale))
-	}
-	if report := FieldSetFailure(v, StrictFieldSets()); report != "" {
-		t.Fatal(report)
-	}
 }
 
 type NoStatus struct{}
@@ -599,17 +444,6 @@ func (f *FuzzTest[ProtoT, KRMType]) input(t *testing.T, seed int64) ProtoT {
 		f.Filter(p1)
 	}
 	return p1
-}
-
-// roundTripsSeeds reports whether every seed in [0, seeds) round-trips.
-func (f *FuzzTest[ProtoT, KRMType]) roundTripsSeeds(t *testing.T, seeds int64) bool {
-	for seed := int64(0); seed < seeds; seed++ {
-		p1 := f.input(t, seed)
-		if _, p2, err := f.roundTrip(p1); err != nil || cmp.Diff(p1, p2, protocmp.Transform()) != "" {
-			return false
-		}
-	}
-	return true
 }
 
 // roundTrip maps p1 to KRM and back to proto.

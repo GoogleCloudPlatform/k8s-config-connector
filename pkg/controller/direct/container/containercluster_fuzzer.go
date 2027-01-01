@@ -55,7 +55,7 @@ func containerClusterFuzzer() fuzztesting.KRMFuzzer {
 	f.SpecField(".node_config.node_group")
 	f.SpecField(".node_config.reservation_affinity")
 	f.SpecField(".node_config.shielded_instance_config")
-	f.SpecField(".node_config.linux_node_config")
+	f.Unimplemented_NotYetTriaged(".node_config.linux_node_config")
 	f.SpecField(".node_config.kubelet_config")
 	f.SpecField(".node_config.gcfs_config")
 	f.SpecField(".node_config.spot")

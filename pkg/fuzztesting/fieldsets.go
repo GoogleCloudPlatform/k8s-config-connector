@@ -19,59 +19,44 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"k8s.io/apimachinery/pkg/util/sets"
 )
 
-// This file contains the logic that decides which proto fields a KRM fuzzer
-// actually fuzzes, and the validation that rejects field declarations which
-// would silently hide fields from fuzzing.
-//
 // A KRM fuzzer declares every proto field path in one of three sets:
 //
 //   - SpecFields: round-trips through SpecFromProto / SpecToProto.
 //   - StatusFields: round-trips through StatusFromProto / StatusToProto.
 //   - UnimplementedFields: not round-tripped by either mapper.
 //
-// FuzzSpec fuzzes the SpecFields and clears StatusFields + UnimplementedFields;
-// FuzzStatus does the opposite. Declarations are resolved "most specific
-// wins": f.SpecField(".config") plus f.StatusField(".config.state") means
-// ".config.state" is a status field and the rest of ".config" is spec, so a
-// message whose sub-fields are split between spec and status is fuzzed
-// correctly in both directions.
+// FuzzSpec clears StatusFields + UnimplementedFields and FuzzStatus clears
+// SpecFields + UnimplementedFields. The most specific declaration wins:
+// f.SpecField(".config") plus f.StatusField(".config.state") means that
+// ".config.state" is a status field and the rest of ".config" is spec.
 //
-// Field declarations that hide fields from fuzzing are reported as
-// FieldSetViolations:
-//
-//   - FieldSetCollision: the same path is declared in more than one set. Both
-//     FuzzSpec and FuzzStatus clear it, so it is never fuzzed at all.
-//   - FieldSetShadowed: a target path is nested under a path declared in
-//     another set, and is still cleared together with it, so it is never
-//     fuzzed. This only happens in two cases: KRMTypedFuzzer_NoProto, whose
-//     reflection-based filler skips the whole ancestor; and KRMTypedFuzzer
-//     targets that were never fuzzed before declarations were resolved "most
-//     specific wins" and are listed in known_fieldset_violations.txt.
-//   - FieldSetKRMExposed: a path declared Unimplemented_NotYetTriaged,
-//     Unimplemented_Internal or inserted directly into UnimplementedFields is
-//     exposed by the KRM Spec/Status Go types (i.e. users can set or read it
-//     through the CRD), but the fuzzer never checks that the mapper preserves it.
+// This file reports declarations that hide fields from both directions.
 
 // FieldSetViolationKind classifies a FieldSetViolation.
 type FieldSetViolationKind string
 
 const (
 	// FieldSetCollision means a path is declared in more than one of
-	// SpecFields, StatusFields and UnimplementedFields.
+	// SpecFields, StatusFields and UnimplementedFields. Both directions clear
+	// it, so it is never fuzzed.
 	FieldSetCollision FieldSetViolationKind = "collision"
 	// FieldSetShadowed means a target path is nested under a path declared in
-	// another set, and is cleared together with it (see above for when).
+	// another set and is skipped together with it. Only KRMTypedFuzzer_NoProto
+	// has this limitation: its reflection-based filler skips whole fields.
 	FieldSetShadowed FieldSetViolationKind = "shadowed"
 	// FieldSetKRMExposed means a path declared as unimplemented (and not
 	// categorized as identity, labels/annotations, etag or JSON bookkeeping)
-	// is exposed by the KRM Spec or Status Go types.
+	// is exposed by the KRM Spec or Status Go types: users can set or read it,
+	// but no fuzz test checks that the mapper preserves it.
 	FieldSetKRMExposed FieldSetViolationKind = "krm-exposed"
 )
 
@@ -102,7 +87,7 @@ func (v FieldSetViolation) Summary() string {
 	case FieldSetCollision:
 		return fmt.Sprintf("%q is declared in %s. FuzzSpec clears StatusFields+UnimplementedFields and FuzzStatus clears SpecFields+UnimplementedFields, so %q (and everything under it) is cleared in both directions and never fuzzed", v.Path, strings.Join(v.Sets, " and "), v.Path)
 	case FieldSetShadowed:
-		return fmt.Sprintf("%q is declared in %s but nested under %q, declared in %s, so it is cleared together with its ancestor and never fuzzed", v.Path, v.Sets[0], v.Ancestor, v.Sets[1])
+		return fmt.Sprintf("%q is declared in %s but nested under %q, declared in %s, so it is skipped together with its ancestor and never fuzzed", v.Path, v.Sets[0], v.Ancestor, v.Sets[1])
 	case FieldSetKRMExposed:
 		return fmt.Sprintf("%q is declared %s, but the KRM types expose it as %s: users can set/read it through the CRD while the fuzzer never checks that the mapper preserves it", v.Path, strings.Join(v.Sets, "/"), strings.Join(v.KRMPaths, " and "))
 	}
@@ -120,7 +105,7 @@ func (v FieldSetViolation) Fix() string {
 		}
 		return fmt.Sprintf("declare %q in exactly one set. For a message whose sub-fields are split between spec and status, declare the parent in one set and only the differing sub-fields in the other, e.g. f.SpecField(%q) plus f.StatusField(%q): the most specific declaration wins.", v.Path, v.Path, v.Path+".<output_only_field>")
 	case FieldSetShadowed:
-		return fmt.Sprintf("make the mapper round-trip %q and remove its entry from %s (KRMTypedFuzzer then fuzzes it: the most specific declaration wins); for no-proto fuzzers, declare the other sub-fields of %q individually instead of the whole ancestor.", v.Path, KnownFieldSetViolationsFile, v.Ancestor)
+		return fmt.Sprintf("declare the other sub-fields of %q individually instead of the whole ancestor, so that %q is fuzzed.", v.Ancestor, v.Path)
 	case FieldSetKRMExposed:
 		return fmt.Sprintf("map the field in the mapper (FromProto and ToProto) and declare it with f.SpecField(%q) or f.StatusField(%q). If it really must not round-trip, use the specific category that explains why (e.g. f.Unimplemented_Identity) instead of an untriaged bucket.", v.Path, v.Path)
 	}
@@ -141,21 +126,20 @@ type FieldSetValidator interface {
 	ExplainFieldSetViolations(violations []FieldSetViolation) string
 }
 
-// StrictFieldSetsEnv is the environment variable that makes FuzzSpec /
+// strictFieldSetsEnv is the environment variable that makes FuzzSpec /
 // FuzzStatus fail on every field-set violation, including the legacy ones
 // grandfathered in known_fieldset_violations.txt.
-const StrictFieldSetsEnv = "FUZZ_STRICT"
+const strictFieldSetsEnv = "FUZZ_STRICT"
 
 // StrictFieldSets reports whether FUZZ_STRICT is set to a true value.
 func StrictFieldSets() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(StrictFieldSetsEnv))) {
-	case "1", "t", "true", "y", "yes":
-		return true
-	}
-	return false
+	strict, _ := strconv.ParseBool(os.Getenv(strictFieldSetsEnv))
+	return strict
 }
 
 // --- Field paths ---
+
+var bracketContents = regexp.MustCompile(`\[[^\]]*\]`)
 
 // normalizeFieldPath canonicalizes a fuzzer field path, so that equivalent
 // spellings compare equal: map keys / list indexes are dropped
@@ -163,27 +147,7 @@ func StrictFieldSets() bool {
 // (".a[]" -> ".a"), because clearing every element of a field is the same as
 // clearing the field.
 func normalizeFieldPath(p string) string {
-	if strings.Contains(p, "[") {
-		var sb strings.Builder
-		inBracket := false
-		for _, r := range p {
-			switch {
-			case r == '[':
-				inBracket = true
-				sb.WriteRune(r)
-			case r == ']':
-				inBracket = false
-				sb.WriteRune(r)
-			case !inBracket:
-				sb.WriteRune(r)
-			}
-		}
-		p = sb.String()
-	}
-	for strings.HasSuffix(p, "[]") {
-		p = strings.TrimSuffix(p, "[]")
-	}
-	return p
+	return strings.TrimRight(bracketContents.ReplaceAllString(p, "[]"), "[]")
 }
 
 // normalizeFieldPaths returns the normalized form of every path in s.
@@ -202,7 +166,7 @@ func parentFieldPath(p string) string {
 	if dot <= 0 {
 		return ""
 	}
-	return normalizeFieldPath(p[:dot])
+	return strings.TrimRight(p[:dot], "[]")
 }
 
 // strictAncestors returns the strict ancestors of a normalized path, nearest
@@ -226,140 +190,6 @@ func protoPathSegments(p string) []string {
 		}
 	}
 	return out
-}
-
-// --- Clearing ---
-
-// fieldClearer clears the fields that one fuzz direction must not fuzz.
-//
-// A populated field is cleared if its most specific declaration (the longest
-// declared path that is the field or one of its ancestors) is an ignored path,
-// unless a target path is nested below it. In that case the field is kept and
-// only its non-target contents are cleared; containers that end up empty are
-// pruned, exactly as if the ancestor had been cleared. A path that is both a
-// target and ignored (a FieldSetCollision) is ignored, which matches the
-// historical behavior.
-type fieldClearer struct {
-	targets         sets.Set[string]
-	ignored         sets.Set[string]
-	targetAncestors sets.Set[string]
-}
-
-func newFieldClearer(targets, ignored sets.Set[string]) *fieldClearer {
-	c := &fieldClearer{
-		ignored:         normalizeFieldPaths(ignored),
-		targets:         sets.New[string](),
-		targetAncestors: sets.New[string](),
-	}
-	for t := range normalizeFieldPaths(targets) {
-		if c.ignored.Has(t) {
-			continue
-		}
-		c.targets.Insert(t)
-		c.targetAncestors.Insert(strictAncestors(t)...)
-	}
-	return c
-}
-
-type clearAction int
-
-const (
-	keepField clearAction = iota
-	clearField
-	pruneField
-)
-
-func (c *fieldClearer) action(path string) clearAction {
-	for p := path; p != ""; p = parentFieldPath(p) {
-		if c.ignored.Has(p) {
-			if c.targetAncestors.Has(path) {
-				return pruneField
-			}
-			return clearField
-		}
-		if c.targets.Has(p) {
-			return keepField
-		}
-	}
-	return keepField
-}
-
-// Clear clears the fields of msg that must not be fuzzed.
-func (c *fieldClearer) Clear(msg protoreflect.Message) {
-	c.clearMessage("", msg)
-}
-
-func (c *fieldClearer) clearMessage(prefix string, msg protoreflect.Message) {
-	msg.Range(func(fd protoreflect.FieldDescriptor, v protoreflect.Value) bool {
-		path := prefix + "." + string(fd.Name())
-		switch c.action(path) {
-		case clearField:
-			msg.Clear(fd)
-		case pruneField:
-			if !c.clearChildren(path, msg, fd, v, true) {
-				msg.Clear(fd)
-			}
-		default:
-			c.clearChildren(path, msg, fd, v, false)
-		}
-		return true
-	})
-}
-
-// clearChildren applies the clearer below a field. With prune set, it drops
-// list elements / map values / the message itself when they end up empty,
-// and returns false if nothing is left of the field.
-func (c *fieldClearer) clearChildren(path string, msg protoreflect.Message, fd protoreflect.FieldDescriptor, v protoreflect.Value, prune bool) bool {
-	switch {
-	case fd.IsList():
-		if fd.Kind() != protoreflect.MessageKind && fd.Kind() != protoreflect.GroupKind {
-			return !prune
-		}
-		list := v.List()
-		var kept []protoreflect.Value
-		for i := 0; i < list.Len(); i++ {
-			el := list.Get(i)
-			c.clearMessage(path+"[]", el.Message())
-			if !prune || !hasNoSetFields(el.Message()) {
-				kept = append(kept, el)
-			}
-		}
-		if !prune || len(kept) == list.Len() {
-			return list.Len() > 0
-		}
-		if len(kept) == 0 {
-			return false
-		}
-		newList := msg.NewField(fd).List()
-		for _, el := range kept {
-			newList.Append(el)
-		}
-		msg.Set(fd, protoreflect.ValueOfList(newList))
-		return true
-	case fd.IsMap():
-		if fd.MapValue().Kind() != protoreflect.MessageKind && fd.MapValue().Kind() != protoreflect.GroupKind {
-			return !prune
-		}
-		m := v.Map()
-		var empty []protoreflect.MapKey
-		m.Range(func(k protoreflect.MapKey, val protoreflect.Value) bool {
-			c.clearMessage(path+"[]", val.Message())
-			if prune && hasNoSetFields(val.Message()) {
-				empty = append(empty, k)
-			}
-			return true
-		})
-		for _, k := range empty {
-			m.Clear(k)
-		}
-		return m.Len() > 0
-	case fd.Kind() == protoreflect.MessageKind || fd.Kind() == protoreflect.GroupKind:
-		c.clearMessage(path, v.Message())
-		return !prune || !hasNoSetFields(v.Message())
-	default:
-		// Scalars have no children: nothing below them can be a target.
-		return !prune
-	}
 }
 
 // --- Declarations and validation ---
@@ -457,8 +287,7 @@ func (d fieldDeclarations) collisions() []FieldSetViolation {
 
 // shadowed returns a FieldSetShadowed for every target path whose nearest
 // declared ancestor is declared in a set that the target's fuzz direction
-// ignores. KRMTypedFuzzer resolves these "most specific wins"; only fuzzers
-// that cannot (KRMTypedFuzzer_NoProto) report them.
+// ignores.
 func (d fieldDeclarations) shadowed() []FieldSetViolation {
 	var out []FieldSetViolation
 	check := func(targetSet string, targets sets.Set[string]) {
@@ -483,20 +312,30 @@ func (d fieldDeclarations) shadowed() []FieldSetViolation {
 	return out
 }
 
+// krmRoot is a KRM Go type that proto fields are mapped onto, and its path in
+// the KRM object, e.g. "status.observedState".
+type krmRoot struct {
+	typ    reflect.Type
+	prefix string
+}
+
 // krmExposure locates proto field paths on the KRM Spec/Status Go types.
 type krmExposure struct {
-	proto                    protoreflect.MessageDescriptor
-	specType, statusType     reflect.Type
-	specPrefix, statusPrefix string
+	proto        protoreflect.MessageDescriptor
+	spec, status []krmRoot
 }
 
 func newKRMExposure(md protoreflect.MessageDescriptor, specType, statusType reflect.Type) krmExposure {
-	e := krmExposure{proto: md, specType: specType, specPrefix: "spec"}
-	if statusType != nil && statusType != reflect.TypeOf(NoStatus{}) {
-		e.statusType = statusType
-		e.statusPrefix = "status"
-		if strings.HasSuffix(statusType.Name(), "ObservedState") {
-			e.statusPrefix = "status.observedState"
+	e := krmExposure{proto: md, spec: []krmRoot{{specType, "spec"}}}
+	switch {
+	case statusType == reflect.TypeFor[NoStatus]():
+	case strings.HasSuffix(statusType.Name(), "ObservedState"):
+		e.status = []krmRoot{{statusType, "status.observedState"}}
+	default:
+		// The mapper handles the whole Status, which may nest the ObservedState.
+		e.status = []krmRoot{{statusType, "status"}}
+		if f, ok := statusType.FieldByName("ObservedState"); ok {
+			e.status = append(e.status, krmRoot{krmElemType(f.Type), "status.observedState"})
 		}
 	}
 	return e
@@ -505,14 +344,9 @@ func newKRMExposure(md protoreflect.MessageDescriptor, specType, statusType refl
 // locate returns the KRM paths that expose the proto field path p.
 func (e krmExposure) locate(p string) []string {
 	var out []string
-	if e.specType != nil {
-		if krmPath, _, ok := resolveKRMField(e.specType, e.proto, p); ok {
-			out = append(out, e.specPrefix+"."+krmPath)
-		}
-	}
-	if e.statusType != nil {
-		if krmPath, _, ok := resolveKRMField(e.statusType, e.proto, p); ok {
-			out = append(out, e.statusPrefix+"."+krmPath)
+	for _, root := range slices.Concat(e.spec, e.status) {
+		if krmPath, _, ok := resolveKRMField(root.typ, e.proto, p); ok {
+			out = append(out, root.prefix+"."+krmPath)
 		}
 	}
 	return out
@@ -599,6 +433,6 @@ func explainViolations(fuzzerID string, violations []FieldSetViolation, known se
 		}
 		fmt.Fprintf(&b, "    Fix: %s\n", v.Fix())
 	}
-	fmt.Fprintf(&b, "\nSee pkg/fuzztesting/fieldsets.go. Known legacy violations are grandfathered in pkg/fuzztesting/known_fieldset_violations.txt; set %s=true to fail on those too.\n", StrictFieldSetsEnv)
+	fmt.Fprintf(&b, "\nSee pkg/fuzztesting/fieldsets.go. Known legacy violations are grandfathered in pkg/fuzztesting/known_fieldset_violations.txt; set %s=true to fail on those too.\n", strictFieldSetsEnv)
 	return b.String()
 }

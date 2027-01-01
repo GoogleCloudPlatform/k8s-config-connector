@@ -75,12 +75,7 @@ func resolveProtoPath(md protoreflect.MessageDescriptor, p string) ([]protorefle
 			return nil, false
 		}
 		steps = append(steps, fd)
-		md = nil
-		if fd.IsMap() {
-			md = fd.MapValue().Message()
-		} else if fd.Kind() == protoreflect.MessageKind || fd.Kind() == protoreflect.GroupKind {
-			md = fd.Message()
-		}
+		md = valueMessage(fd)
 	}
 	return steps, len(steps) > 0
 }
@@ -137,14 +132,8 @@ func probeLeaves(md protoreflect.MessageDescriptor, p string, krmRoot reflect.Ty
 // probeChildMessage returns the message type to descend into below fd, or nil
 // if fd is probed as a single value.
 func probeChildMessage(fd protoreflect.FieldDescriptor) protoreflect.MessageDescriptor {
-	var md protoreflect.MessageDescriptor
-	switch {
-	case fd.IsMap():
-		md = fd.MapValue().Message()
-	case fd.Kind() == protoreflect.MessageKind || fd.Kind() == protoreflect.GroupKind:
-		md = fd.Message()
-	}
-	if md == nil || isWellKnownProbeMessage(md) {
+	md := valueMessage(fd)
+	if md == nil || wellKnownProbeMessages[md.FullName()] {
 		return nil
 	}
 	return md
@@ -158,10 +147,6 @@ var wellKnownProbeMessages = map[protoreflect.FullName]bool{
 	"google.protobuf.BoolValue": true, "google.protobuf.BytesValue": true, "google.protobuf.DoubleValue": true,
 	"google.protobuf.FloatValue": true, "google.protobuf.Int32Value": true, "google.protobuf.Int64Value": true,
 	"google.protobuf.StringValue": true, "google.protobuf.UInt32Value": true, "google.protobuf.UInt64Value": true,
-}
-
-func isWellKnownProbeMessage(md protoreflect.MessageDescriptor) bool {
-	return wellKnownProbeMessages[md.FullName()]
 }
 
 // runProbe sets leaf in an empty proto message, applies filter, and maps it
@@ -452,8 +437,7 @@ func funcName(fn any) string {
 type probeSide struct {
 	name     string
 	mappers  string
-	krmType  reflect.Type
-	prefix   string
+	roots    []krmRoot
 	runProbe func(probeLeaf) probeResult
 }
 
@@ -463,10 +447,10 @@ func describeProbes(md protoreflect.MessageDescriptor, path string, sides []prob
 	var lines []string
 	probed := 0
 	for _, side := range sides {
-		if side.krmType == nil || side.runProbe == nil {
-			continue
+		var leaves []probeLeaf
+		for _, root := range side.roots {
+			leaves = append(leaves, probeLeaves(md, path, root.typ, root.prefix, skip)...)
 		}
-		leaves := probeLeaves(md, path, side.krmType, side.prefix, skip)
 		if len(leaves) == 0 {
 			continue
 		}

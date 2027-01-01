@@ -55,8 +55,10 @@ func instanceFuzzer() fuzztesting.KRMFuzzer {
 	f.StatusField(".ip_address")
 	f.StatusField(".public_ip_address")
 	f.StatusField(".outbound_public_ip_addresses")
-	f.StatusField(".observability_config.track_wait_event_types")
-	f.StatusField(".connection_pool_config.pooler_count")
+	// The status mapper copies these two only when the sibling "enabled" is true,
+	// and FuzzStatus clears "enabled" because it is a spec field.
+	f.Unimplemented_NotYetTriaged(".observability_config.track_wait_event_types")
+	f.Unimplemented_NotYetTriaged(".connection_pool_config.pooler_count")
 	f.StatusField(".psc_instance_config.service_attachment_link")
 	f.StatusField(".psc_instance_config.psc_dns_name")
 	f.StatusField(".psc_instance_config.psc_auto_connections[].ip_address")

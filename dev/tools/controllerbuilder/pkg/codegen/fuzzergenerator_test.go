@@ -282,9 +282,6 @@ func TestPlanFuzzerClassifiesFields(t *testing.T) {
 	}
 }
 
-// nestedGapMappers maps Nested to KRM, but ConfigSpec_FromProto / _ToProto
-// drop the KRM-exposed field Extra (like a mapper generated before a field was
-// added to the KRM type, or a "near miss" field name).
 // TestPlanFuzzerSharedReference: when several proto fields could match one KRM
 // reference, it stands for the field without a suffix. The others are not
 // exposed by the KRM type, and hints name the real KRM field.
@@ -331,6 +328,9 @@ func SiblingRefsSpec_ToProto(mapCtx *direct.MapContext, in *krm.SiblingRefsSpec)
 	}
 }
 
+// nestedGapMappers maps Nested to KRM, but ConfigSpec_FromProto / _ToProto
+// drop the KRM-exposed field Extra (like a mapper generated before a field was
+// added to the KRM type, or a "near miss" field name).
 const nestedGapMappers = `package fuzztest
 import (
 	pb "cloud.google.com/go/fuzztest/apiv1/fuzztestpb"

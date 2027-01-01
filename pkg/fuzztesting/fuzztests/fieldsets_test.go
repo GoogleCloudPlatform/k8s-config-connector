@@ -33,9 +33,6 @@ import (
 // WRITE_GOLDEN_OUTPUT=1 removes the entries that no longer occur. As with
 // test.CompareRatchetFile, it never adds entries.
 func TestFuzzerFieldSets(t *testing.T) {
-	if _, err := fuzztesting.KnownFieldSetViolations(); err != nil {
-		t.Fatalf("parsing known field-set violations: %v", err)
-	}
 	p := filepath.Join("..", filepath.Base(fuzztesting.KnownFieldSetViolationsFile))
 	baseline, err := os.ReadFile(p)
 	if err != nil {
@@ -57,7 +54,7 @@ func TestFuzzerFieldSets(t *testing.T) {
 		for _, violation := range v.ValidateFieldSets() {
 			found.Insert(v.FuzzerID() + " " + violation.Key())
 		}
-		stale.Insert(fuzztesting.StaleKnownViolations(t, v)...)
+		stale.Insert(fuzztesting.StaleKnownViolations(v)...)
 		if report := fuzztesting.FieldSetFailure(v, false); report != "" {
 			t.Error(report)
 		}

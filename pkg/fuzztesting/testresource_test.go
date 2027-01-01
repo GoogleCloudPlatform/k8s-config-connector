@@ -35,7 +35,7 @@ import (
 //	    features, uninterpreted_option (not in KRM)
 //
 // so ".method" is a repeated message whose sub-fields are split between spec
-// and status, exactly the shape that used to be erased from FuzzStatus.
+// and status: FuzzStatus must fuzz server_streaming but not its siblings.
 
 type testServiceSpec struct {
 	Method  []testMethodSpec    `json:"method,omitempty"`

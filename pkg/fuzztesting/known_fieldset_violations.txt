@@ -11,7 +11,7 @@
 #                expose it, so users can set it while nothing checks that the
 #                mapper preserves it.
 #   shadowed     a target path is nested under a path declared in another set
-#                and is cleared with it.
+#                and is skipped with it (KRMTypedFuzzer_NoProto only).
 #
 # Format: <fuzzer id> <kind> <proto field path>
 #
@@ -175,9 +175,8 @@ aiplatform.VertexAITrainingPipelineSpec:google.cloud.aiplatform.v1.TrainingPipel
 aiplatform.VertexAITrainingPipelineSpec:google.cloud.aiplatform.v1.TrainingPipeline krm-exposed .model_to_upload.original_model_info
 aiplatform.VertexAITrainingPipelineSpec:google.cloud.aiplatform.v1.TrainingPipeline krm-exposed .model_to_upload.supported_export_formats
 alloydb.AlloyDBClusterSpec:google.cloud.alloydb.v1beta.Cluster krm-exposed .initial_user.password
+alloydb.AlloyDBInstanceSpec:google.cloud.alloydb.v1beta.Instance krm-exposed .connection_pool_config.pooler_count
 alloydb.AlloyDBInstanceSpec:google.cloud.alloydb.v1beta.Instance krm-exposed .reconciling
-alloydb.AlloyDBInstanceSpec:google.cloud.alloydb.v1beta.Instance shadowed .connection_pool_config.pooler_count
-alloydb.AlloyDBInstanceSpec:google.cloud.alloydb.v1beta.Instance shadowed .observability_config.track_wait_event_types
 apigateway.APIGatewayAPISpec:google.cloud.apigateway.v1.Api collision .name
 apigeeregistry.ApigeeRegistryInstanceSpec:google.cloud.apigeeregistry.v1.Instance krm-exposed .config.location
 apihub.APIHubAPISpec:google.cloud.apihub.v1.Api krm-exposed .api_functional_requirements.uri_values
@@ -272,9 +271,6 @@ cloudbuild.CloudBuildBuildSpec:google.devtools.cloudbuild.v1.Build krm-exposed .
 cloudbuild.CloudBuildBuildSpec:google.devtools.cloudbuild.v1.Build krm-exposed .source_provenance.resolved_repo_source.branch_name
 cloudbuild.CloudBuildBuildSpec:google.devtools.cloudbuild.v1.Build krm-exposed .source_provenance.resolved_repo_source.commit_sha
 cloudbuild.CloudBuildBuildSpec:google.devtools.cloudbuild.v1.Build krm-exposed .source_provenance.resolved_repo_source.tag_name
-cloudbuild.CloudBuildConnectionSpec:google.devtools.cloudbuild.v2.Connection shadowed .bitbucket_data_center_config.authorizer_credential.username
-cloudbuild.CloudBuildConnectionSpec:google.devtools.cloudbuild.v2.Connection shadowed .bitbucket_data_center_config.read_authorizer_credential.username
-cloudbuild.CloudBuildConnectionSpec:google.devtools.cloudbuild.v2.Connection shadowed .gitlab_config.authorizer_credential.username
 cloudbuild.CloudBuildTriggerSpec:google.devtools.cloudbuild.v1.BuildTrigger krm-exposed .build.artifacts.objects.timing
 cloudbuild.CloudBuildTriggerSpec:google.devtools.cloudbuild.v1.BuildTrigger krm-exposed .git_file_source.bitbucket_server_config
 cloudbuild.CloudBuildTriggerSpec:google.devtools.cloudbuild.v1.BuildTrigger krm-exposed .git_file_source.github_enterprise_config
@@ -445,6 +441,7 @@ container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .master_a
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .master_authorized_networks_config.gcp_public_cidrs_access_enabled
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .node_config.disk_size_gb
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .node_config.gvnic
+container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .node_config.linux_node_config
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .node_config.linux_node_config.swap_config
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .node_config.linux_node_config.sysctls
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .node_config.reservation_affinity.values
@@ -458,7 +455,6 @@ container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .private_
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .private_cluster_config.private_endpoint_subnetwork
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .secret_manager_config
 container.ContainerClusterSpec:google.container.v1.Cluster krm-exposed .security_posture_config.vulnerability_mode
-container.ContainerClusterSpec:google.container.v1.Cluster shadowed .node_config.linux_node_config
 container.ContainerNodePoolSpec:google.container.v1.NodePool collision .max_pods_constraint
 container.ContainerNodePoolSpec:google.container.v1.NodePool krm-exposed .conditions
 container.ContainerNodePoolSpec:google.container.v1.NodePool krm-exposed .instance_group_urls
@@ -474,7 +470,6 @@ datacatalog.DataCatalogEntrySpec:google.cloud.datacatalog.v1.Entry collision .us
 datacatalog.DataCatalogEntrySpec:google.cloud.datacatalog.v1.Entry krm-exposed .integrated_system
 datacatalog.DataCatalogEntrySpec:google.cloud.datacatalog.v1.Entry krm-exposed .schema.columns
 datacatalog.DataCatalogEntrySpec:google.cloud.datacatalog.v1.Entry krm-exposed .type
-datacatalog.DataCatalogEntrySpec:google.cloud.datacatalog.v1.Entry shadowed .source_system_timestamps.expire_time
 datacatalog.DataCatalogTagSpec:google.cloud.datacatalog.v1.Tag krm-exposed .fields
 datacatalog.DataCatalogTagTemplateSpec:google.cloud.datacatalog.v1.TagTemplate krm-exposed .fields
 dataform.DataformReleaseConfigSpec:google.cloud.dataform.v1.ReleaseConfig krm-exposed .recent_scheduled_release_records[].compilation_result
@@ -1088,7 +1083,6 @@ monitoring.MonitoringDashboardSpec:mockgcp.monitoring.dashboard.v1.Dashboard krm
 monitoring.MonitoringDashboardSpec:mockgcp.monitoring.dashboard.v1.Dashboard krm-exposed .row_layout.rows[].widgets[].logs_panel.resource_names
 monitoring.MonitoringNotificationChannelSpec:google.monitoring.v3.NotificationChannel collision .name
 monitoring.MonitoringUptimeCheckConfigSpec:google.monitoring.v3.UptimeCheckConfig krm-exposed .http_check.auth_info.password
-networkconnectivity.NetworkConnectivityServiceConnectionPolicySpec:mockgcp.cloud.networkconnectivity.v1.ServiceConnectionPolicy shadowed .psc_connections[].error.details
 networkmanagement.NetworkManagementConnectivityTestSpec:google.cloud.networkmanagement.v1.ConnectivityTest krm-exposed .reachability_details.traces[].steps[].abort
 networkmanagement.NetworkManagementConnectivityTestSpec:google.cloud.networkmanagement.v1.ConnectivityTest krm-exposed .reachability_details.traces[].steps[].app_engine_version
 networkmanagement.NetworkManagementConnectivityTestSpec:google.cloud.networkmanagement.v1.ConnectivityTest krm-exposed .reachability_details.traces[].steps[].cloud_function

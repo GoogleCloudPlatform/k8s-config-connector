@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"testing"
 
 	"k8s.io/apimachinery/pkg/util/sets"
 )
@@ -30,25 +31,10 @@ const KnownFieldSetViolationsFile = "pkg/fuzztesting/known_fieldset_violations.t
 //go:embed known_fieldset_violations.txt
 var knownFieldSetViolationsText string
 
-var (
-	knownFieldSetViolationsOnce sync.Once
-	knownFieldSetViolations     map[string]sets.Set[string]
-	knownFieldSetViolationsErr  error
-)
-
-// KnownFieldSetViolations returns the grandfathered violations, by fuzzer ID,
-// as sets of FieldSetViolation.Key().
-func KnownFieldSetViolations() (map[string]sets.Set[string], error) {
-	knownFieldSetViolationsOnce.Do(func() {
-		knownFieldSetViolations, knownFieldSetViolationsErr = ParseKnownFieldSetViolations(knownFieldSetViolationsText)
-	})
-	return knownFieldSetViolations, knownFieldSetViolationsErr
-}
-
-// ParseKnownFieldSetViolations parses the known_fieldset_violations.txt
+// parseKnownFieldSetViolations parses the known_fieldset_violations.txt
 // format: one "<fuzzer id> <kind> <path>" per line; blank lines and lines
 // starting with '#' are ignored.
-func ParseKnownFieldSetViolations(text string) (map[string]sets.Set[string], error) {
+func parseKnownFieldSetViolations(text string) (map[string]sets.Set[string], error) {
 	out := map[string]sets.Set[string]{}
 	for i, line := range strings.Split(text, "\n") {
 		line = strings.TrimSpace(line)
@@ -72,11 +58,15 @@ func ParseKnownFieldSetViolations(text string) (map[string]sets.Set[string], err
 	return out, nil
 }
 
-// loadKnownFieldSetViolations is replaced by tests.
-var loadKnownFieldSetViolations = KnownFieldSetViolations
+// loadKnownFieldSetViolations returns the grandfathered violations, by fuzzer
+// ID, as sets of FieldSetViolation.Key(). Tests replace it.
+var loadKnownFieldSetViolations = sync.OnceValues(func() (map[string]sets.Set[string], error) {
+	return parseKnownFieldSetViolations(knownFieldSetViolationsText)
+})
 
 // knownViolationsFor returns the grandfathered violation keys of a fuzzer. A
-// malformed file grandfathers nothing (and TestFuzzerFieldSets reports it).
+// malformed file grandfathers nothing (and
+// TestEmbeddedKnownFieldSetViolations reports it).
 func knownViolationsFor(fuzzerID string) sets.Set[string] {
 	known, err := loadKnownFieldSetViolations()
 	if err != nil || known[fuzzerID] == nil {
@@ -95,4 +85,82 @@ func unknownViolations(fuzzerID string, violations []FieldSetViolation) []FieldS
 		}
 	}
 	return out
+}
+
+// fieldSetResults caches ValidateFieldSets per registered fuzzer.
+var fieldSetResults sync.Map // FieldSetValidator -> []FieldSetViolation
+
+func cachedFieldSetViolations(v FieldSetValidator) []FieldSetViolation {
+	if cached, ok := fieldSetResults.Load(v); ok {
+		return cached.([]FieldSetViolation)
+	}
+	violations := v.ValidateFieldSets()
+	fieldSetResults.Store(v, violations)
+	return violations
+}
+
+// FieldSetFailure returns the report FuzzSpec / FuzzStatus fail with, or ""
+// if the fuzzer has no relevant field-set violation. Unless strict is set,
+// violations grandfathered in known_fieldset_violations.txt are accepted.
+func FieldSetFailure(v FieldSetValidator, strict bool) string {
+	violations := cachedFieldSetViolations(v)
+	if !strict {
+		violations = unknownViolations(v.FuzzerID(), violations)
+	}
+	if len(violations) == 0 {
+		return ""
+	}
+	return v.ExplainFieldSetViolations(violations)
+}
+
+// staleKnownViolations caches StaleKnownViolations per fuzzer.
+var staleKnownViolations sync.Map // FieldSetValidator -> []string
+
+// StaleKnownViolations returns the entries of known_fieldset_violations.txt
+// for the fuzzer that no longer occur, sorted.
+func StaleKnownViolations(v FieldSetValidator) []string {
+	if cached, ok := staleKnownViolations.Load(v); ok {
+		return cached.([]string)
+	}
+	id := v.FuzzerID()
+	stale := knownViolationsFor(id).Clone()
+	// Two API versions of a resource share an ID.
+	validators := []FieldSetValidator{v}
+	for _, other := range GetRegisteredFuzzers() {
+		if o, ok := other.(FieldSetValidator); ok && o != v && stale.Len() > 0 && o.FuzzerID() == id {
+			validators = append(validators, o)
+		}
+	}
+	for _, v := range validators {
+		for _, violation := range cachedFieldSetViolations(v) {
+			stale.Delete(violation.Key())
+		}
+	}
+	var out []string
+	for _, key := range sets.List(stale) {
+		out = append(out, id+" "+key)
+	}
+	staleKnownViolations.Store(v, out)
+	return out
+}
+
+// StaleKnownViolationsMessage tells how to remove stale entries.
+func StaleKnownViolationsMessage(stale []string) string {
+	return fmt.Sprintf("%d entries of %s are no longer needed (fixed). Remove them, by hand or with WRITE_GOLDEN_OUTPUT=1 go test ./pkg/fuzztesting/fuzztests/ -run '^TestFuzzerFieldSets$', so that the field cannot be hidden again:\n  %s",
+		len(stale), KnownFieldSetViolationsFile, strings.Join(stale, "\n  "))
+}
+
+// requireValidFieldSets fails the test if the fuzzer's field declarations
+// hide proto fields from fuzzing (see FieldSetFailure), or if its entries in
+// known_fieldset_violations.txt are stale. Checking staleness here, and not
+// only in TestFuzzerFieldSets, makes the change that fixes a resource fail:
+// presubmits scoped to one service run the fuzzers but not that test.
+func requireValidFieldSets(t *testing.T, v FieldSetValidator) {
+	t.Helper()
+	if stale := StaleKnownViolations(v); len(stale) > 0 {
+		t.Fatal(StaleKnownViolationsMessage(stale))
+	}
+	if report := FieldSetFailure(v, StrictFieldSets()); report != "" {
+		t.Fatal(report)
+	}
 }

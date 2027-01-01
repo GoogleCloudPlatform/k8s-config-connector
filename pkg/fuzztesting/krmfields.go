@@ -42,10 +42,10 @@ import (
 //     a field with that name (source_image_id does not match SourceImageRef
 //     when source_image exists): the reference stands for the sibling.
 //
-// Embedded structs and `json:",inline"` fields are searched as if their fields
-// were declared in the parent. Paths that continue into a non-struct KRM type
-// (a string, map, apiextensionsv1.JSON, ...) do not match. md may be nil, in
-// which case the sibling check is skipped.
+// Embedded structs without a JSON name and `json:",inline"` fields are searched
+// as if their fields were declared in the parent. Paths that continue into a
+// non-struct KRM type (a string, map, apiextensionsv1.JSON, ...) do not match.
+// md may be nil, in which case the sibling check is skipped.
 func resolveKRMField(root reflect.Type, md protoreflect.MessageDescriptor, protoPath string) (string, reflect.Type, bool) {
 	segments := protoPathSegments(protoPath)
 	if root == nil || len(segments) == 0 {
@@ -91,8 +91,7 @@ func protoSiblings(md protoreflect.MessageDescriptor, name string) sets.Set[stri
 	return out
 }
 
-// protoChildMessage returns the message type of field name of md (the value
-// type for maps), or nil.
+// protoChildMessage returns the message type of field name of md, or nil.
 func protoChildMessage(md protoreflect.MessageDescriptor, name string) protoreflect.MessageDescriptor {
 	if md == nil {
 		return nil
@@ -101,6 +100,12 @@ func protoChildMessage(md protoreflect.MessageDescriptor, name string) protorefl
 	if fd == nil {
 		return nil
 	}
+	return valueMessage(fd)
+}
+
+// valueMessage returns the message type of the values of fd (the map values for
+// maps, the elements for lists), or nil if they are not messages.
+func valueMessage(fd protoreflect.FieldDescriptor) protoreflect.MessageDescriptor {
 	if fd.IsMap() {
 		return fd.MapValue().Message()
 	}

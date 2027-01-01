@@ -178,8 +178,7 @@ func TestDescribeProbes(t *testing.T) {
 	sides := []probeSide{{
 		name:    "spec",
 		mappers: funcName(m.specFromProto) + "/" + funcName(m.specToProto),
-		krmType: reflect.TypeFor[testServiceSpec](),
-		prefix:  "spec",
+		roots:   []krmRoot{{reflect.TypeFor[testServiceSpec](), "spec"}},
 		runProbe: func(leaf probeLeaf) probeResult {
 			return runProbe(&descriptorpb.ServiceDescriptorProto{}, m.specFromProto, m.specToProto, nil, leaf)
 		},
