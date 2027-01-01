@@ -133,3 +133,10 @@ entries:
     status: resolved
     resolution: accepted
     note: kept location as required string field since parent is organizations/{organization}/locations/{location} and no shared reference type covers it yet
+  - kind: IAMWorkloadIdentityPool
+    group: iam.cnrm.cloud.google.com
+    reason: identity-server-generated-id
+    detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
+    status: resolved
+    resolution: accepted
+    note: CreateWorkloadIdentityPoolRequest supports client-specified workload_identity_pool_id; implements IdentityV2
