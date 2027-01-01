@@ -8537,7 +8537,7 @@
 [missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.queueingPolicy.validInterval.startTime" is not set in unstructured objects
 [missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.queueingPolicy.validUntilDuration" is not set in unstructured objects
 [missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.queueingPolicy.validUntilTime" is not set in unstructured objects
-[missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservationName" is not set in unstructured objects
+[missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.reservationRef" is not set; neither 'external' nor 'name' are set
 [missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.spot" is not set in unstructured objects
 [missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.tpu.nodeSpec[].multisliceParams.nodeCount" is not set in unstructured objects
 [missing_field] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.tpu.nodeSpec[].multisliceParams.nodeIDPrefix" is not set in unstructured objects

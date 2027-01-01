@@ -720,6 +720,7 @@ func TPUQueuedResourceObservedState_FromProto(mapCtx *direct.MapContext, in *tpu
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.Tpu = QueuedResource_TpuObservedState_FromProto(mapCtx, in.GetTpu())
 	out.State = QueuedResourceStateObservedState_FromProto(mapCtx, in.GetState())
+	// MISSING: ReservationName
 	return out
 }
 func TPUQueuedResourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.TPUQueuedResourceObservedState) *tpupb.QueuedResource {
@@ -733,6 +734,7 @@ func TPUQueuedResourceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.T
 		out.Resource = &tpupb.QueuedResource_Tpu_{Tpu: oneof}
 	}
 	out.State = QueuedResourceStateObservedState_ToProto(mapCtx, in.State)
+	// MISSING: ReservationName
 	return out
 }
 func TPUQueuedResourceSpec_FromProto(mapCtx *direct.MapContext, in *tpupb.QueuedResource) *krm.TPUQueuedResourceSpec {
@@ -745,7 +747,7 @@ func TPUQueuedResourceSpec_FromProto(mapCtx *direct.MapContext, in *tpupb.Queued
 	out.Spot = QueuedResource_Spot_FromProto(mapCtx, in.GetSpot())
 	out.Guaranteed = QueuedResource_Guaranteed_FromProto(mapCtx, in.GetGuaranteed())
 	out.QueueingPolicy = QueuedResource_QueueingPolicy_FromProto(mapCtx, in.GetQueueingPolicy())
-	out.ReservationName = direct.LazyPtr(in.GetReservationName())
+	// MISSING: ReservationName
 	return out
 }
 func TPUQueuedResourceSpec_ToProto(mapCtx *direct.MapContext, in *krm.TPUQueuedResourceSpec) *tpupb.QueuedResource {
@@ -764,7 +766,7 @@ func TPUQueuedResourceSpec_ToProto(mapCtx *direct.MapContext, in *krm.TPUQueuedR
 		out.Tier = &tpupb.QueuedResource_Guaranteed_{Guaranteed: oneof}
 	}
 	out.QueueingPolicy = QueuedResource_QueueingPolicy_ToProto(mapCtx, in.QueueingPolicy)
-	out.ReservationName = direct.ValueOf(in.ReservationName)
+	// MISSING: ReservationName
 	return out
 }
 func TPUVirtualMachineObservedState_FromProto(mapCtx *direct.MapContext, in *tpupb.Node) *krm.TPUVirtualMachineObservedState {

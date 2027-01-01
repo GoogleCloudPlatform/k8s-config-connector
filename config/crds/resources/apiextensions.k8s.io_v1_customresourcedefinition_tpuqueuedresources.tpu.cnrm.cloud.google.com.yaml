@@ -71,10 +71,13 @@ spec:
                     type: string
                 type: object
               location:
-                description: The location of this resource.
+                description: The location that this resource belongs to.
                 type: string
+                x-kubernetes-validations:
+                - message: Location is immutable.
+                  rule: self == oldSelf
               projectRef:
-                description: The project that this resource belongs to.
+                description: The Project that this resource belongs to.
                 oneOf:
                 - not:
                     required:
@@ -146,10 +149,35 @@ spec:
                       this time the request will be failed.
                     type: string
                 type: object
-              reservationName:
+              reservationRef:
                 description: 'Optional. Name of the reservation in which the resource
                   should be provisioned. Format: projects/{project}/locations/{zone}/reservations/{reservation}'
-                type: string
+                oneOf:
+                - not:
+                    required:
+                    - external
+                  required:
+                  - name
+                - not:
+                    anyOf:
+                    - required:
+                      - name
+                    - required:
+                      - namespace
+                  required:
+                  - external
+                properties:
+                  external:
+                    description: A reference to an externally managed ComputeReservation
+                      resource. Should be in the format "projects/{project}/zones/{zone}/reservations/{reservation}".
+                    type: string
+                  name:
+                    description: The name of a ComputeReservation resource.
+                    type: string
+                  namespace:
+                    description: The namespace of a ComputeReservation resource.
+                    type: string
+                type: object
               resourceID:
                 description: The TPUQueuedResource name. If not given, the metadata.name
                   will be used.

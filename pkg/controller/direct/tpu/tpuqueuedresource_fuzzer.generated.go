@@ -42,7 +42,6 @@ func tpuQueuedResourceFuzzer() fuzztesting.KRMFuzzer {
 	// Spec fields
 	f.SpecField(".guaranteed")
 	f.SpecField(".queueing_policy")
-	f.SpecField(".reservation_name")
 	f.SpecField(".spot")
 	f.SpecField(".tpu.node_spec[].multislice_params")
 	f.SpecField(".tpu.node_spec[].node.accelerator_config")
@@ -80,6 +79,7 @@ func tpuQueuedResourceFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_Identity(".name")
 
 	// Unimplemented / Not Yet Triaged fields
+	f.Unimplemented_NotYetTriaged(".reservation_name")
 	f.Unimplemented_NotYetTriaged(".state.failed_data.error.details")
 	f.Unimplemented_NotYetTriaged(".tpu.node_spec[].node.network_endpoints[].ip_address")
 	f.Unimplemented_NotYetTriaged(".tpu.node_spec[].node.network_endpoints[].port")
