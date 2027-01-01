@@ -442,6 +442,10 @@ spec:
                   for a read-modify-write operation. An empty etag will cause an update
                   to overwrite other changes.
                 type: string
+              externalRef:
+                description: A unique specifier for the BillingBudgetsBudget resource
+                  in GCP.
+                type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.

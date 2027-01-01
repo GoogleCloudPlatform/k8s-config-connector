@@ -246,6 +246,9 @@ func BillingBudgetsBudgetStatus_FromProto(mapCtx *direct.MapContext, in *pb.Budg
 		return nil
 	}
 	out := &krm.BillingBudgetsBudgetStatus{}
+	if in.Name != "" {
+		out.ExternalRef = &in.Name
+	}
 	if in.Etag != "" {
 		out.Etag = &in.Etag
 	}

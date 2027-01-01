@@ -98,7 +98,23 @@ func (obj *BillingBudgetsBudget) GetIdentity(ctx context.Context, reader client.
 		return nil, err
 	}
 
-	// BillingBudgetsBudget does not support status.externalRef or status.name.
-	// Therefore, no status check is performed.
+	externalRef := common.ValueOf(obj.Status.ExternalRef)
+	if externalRef != "" {
+		statusIdentity := &BillingBudgetsBudgetIdentity{}
+		if err := statusIdentity.FromExternal(externalRef); err != nil {
+			return nil, err
+		}
+
+		if statusIdentity.BillingAccount != specIdentity.BillingAccount {
+			return nil, fmt.Errorf("cannot change BillingBudgetsBudget identity (old=%q, new billingAccount=%q)", externalRef, specIdentity.BillingAccount)
+		}
+
+		if specIdentity.Budget == "" {
+			specIdentity.Budget = statusIdentity.Budget
+		} else if specIdentity.Budget != statusIdentity.Budget {
+			return nil, fmt.Errorf("cannot change BillingBudgetsBudget identity (old=%q, new=%q)", statusIdentity.String(), specIdentity.String())
+		}
+	}
+
 	return specIdentity, nil
 }

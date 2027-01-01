@@ -164,10 +164,6 @@ func (a *BillingBudgetsBudgetAdapter) Create(ctx context.Context, createOp *dire
 	if err := parsedID.FromExternal(created.GetName()); err != nil {
 		return err
 	}
-	resourceID := parsedID.Budget
-	if err := createOp.SetSpecResourceID(ctx, resourceID); err != nil {
-		return err
-	}
 	a.id = parsedID
 	a.actual = created
 

@@ -133,6 +133,47 @@ func TestBillingBudgetsBudget_GetIdentity(t *testing.T) {
 			wantIdentitySpecified: true,
 		},
 		{
+			name: "server-generated ID populated in status.externalRef",
+			budget: &BillingBudgetsBudget{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-budget",
+					Namespace: "default",
+				},
+				Spec: BillingBudgetsBudgetSpec{
+					BillingAccountRef: &refs.BillingAccountRef{
+						External: "billingAccounts/123456-789012-345678",
+					},
+				},
+				Status: BillingBudgetsBudgetStatus{
+					ExternalRef: ptr.To("billingAccounts/123456-789012-345678/budgets/generated-uuid-123"),
+				},
+			},
+			want: &BillingBudgetsBudgetIdentity{
+				BillingAccount: "123456-789012-345678",
+				Budget:         "generated-uuid-123",
+			},
+			wantIdentitySpecified: true,
+		},
+		{
+			name: "conflict between spec.resourceID and status.externalRef",
+			budget: &BillingBudgetsBudget{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      "test-budget",
+					Namespace: "default",
+				},
+				Spec: BillingBudgetsBudgetSpec{
+					BillingAccountRef: &refs.BillingAccountRef{
+						External: "billingAccounts/123456-789012-345678",
+					},
+					ResourceID: ptr.To("user-specified-id"),
+				},
+				Status: BillingBudgetsBudgetStatus{
+					ExternalRef: ptr.To("billingAccounts/123456-789012-345678/budgets/generated-uuid-123"),
+				},
+			},
+			wantErr: true,
+		},
+		{
 			name: "missing billingAccountRef",
 			budget: &BillingBudgetsBudget{
 				ObjectMeta: metav1.ObjectMeta{
