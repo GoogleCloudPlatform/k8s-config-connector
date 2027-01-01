@@ -1203,6 +1203,74 @@ func ResourceContainerCluster() *schema.Resource {
 					},
 				},
 			},
+			"user_managed_keys_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				MaxItems:    1,
+				Description: `The custom keys configuration of the cluster.`,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"cluster_ca": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The Certificate Authority Service caPool to use for the cluster CA in this cluster.`,
+						},
+						"etcd_api_ca": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The Certificate Authority Service caPool to use for the etcd API CA in this cluster.`,
+						},
+						"etcd_peer_ca": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The Certificate Authority Service caPool to use for the etcd peer CA in this cluster.`,
+						},
+						"aggregation_ca": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							ForceNew:    true,
+							Description: `The Certificate Authority Service caPool to use for the aggregation CA in this cluster.`,
+						},
+						"service_account_signing_keys": {
+							Type:        schema.TypeSet,
+							Optional:    true,
+							Description: `The Cloud KMS cryptoKeyVersions to use for signing service account JWTs issued by this cluster.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+						"service_account_verification_keys": {
+							Type:        schema.TypeSet,
+							Optional:    true,
+							Description: `The Cloud KMS cryptoKeyVersions to use for verifying service account JWTs issued by this cluster.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+						"control_plane_disk_encryption_key": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `The Cloud KMS cryptoKey to use for Confidential Hyperdisk on the control plane nodes.`,
+						},
+						"control_plane_disk_encryption_key_versions": {
+							Type:        schema.TypeSet,
+							Computed:    true,
+							Description: `The Cloud KMS cryptoKey versions to use for Confidential Hyperdisk on the control plane nodes.`,
+							Elem: &schema.Schema{
+								Type: schema.TypeString,
+							},
+						},
+						"gkeops_etcd_backup_encryption_key": {
+							Type:        schema.TypeString,
+							Optional:    true,
+							Description: `Resource path of the Cloud KMS cryptoKey to use for encryption of internal etcd backups.`,
+						},
+					},
+				},
+			},
 			"monitoring_config": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -2534,6 +2602,10 @@ func resourceContainerClusterCreate(d *schema.ResourceData, meta interface{}) er
 		cluster.SecurityPostureConfig = expandSecurityPostureConfig(v)
 	}
 
+	if v, ok := d.GetOk("user_managed_keys_config"); ok {
+		cluster.UserManagedKeysConfig = expandUserManagedKeysConfig(v)
+	}
+
 	// For now PSC based cluster don't support `enable_private_endpoint` on `create`, but only on `update` API call.
 	// If cluster is PSC based and enable_private_endpoint is set to true we will ignore it on `create` call and update cluster right after creation.
 	enablePrivateEndpointPSCCluster := isEnablePrivateEndpointPSCCluster(cluster)
@@ -3065,6 +3137,10 @@ func resourceContainerClusterRead(d *schema.ResourceData, meta interface{}) erro
 	}
 
 	if err := d.Set("security_posture_config", flattenSecurityPostureConfig(cluster.SecurityPostureConfig)); err != nil {
+		return err
+	}
+
+	if err := d.Set("user_managed_keys_config", flattenUserManagedKeysConfig(cluster.UserManagedKeysConfig)); err != nil {
 		return err
 	}
 
@@ -4572,6 +4648,21 @@ func resourceContainerClusterUpdate(d *schema.ResourceData, meta interface{}) er
 		log.Printf("[INFO] GKE cluster %s Protect Config has been updated to %#v", d.Id(), req.Update.DesiredProtectConfig)
 	}
 
+	if d.HasChange("user_managed_keys_config") {
+		req := &container.UpdateClusterRequest{
+			Update: &container.ClusterUpdate{
+				DesiredUserManagedKeysConfig: expandUserManagedKeysConfig(d.Get("user_managed_keys_config")),
+			},
+		}
+
+		updateF := updateFunc(req, "updating user managed keys config")
+		if err := transport_tpg.LockedCall(lockKey, updateF); err != nil {
+			return err
+		}
+
+		log.Printf("[INFO] GKE cluster %s user managed keys config has been updated to %#v", d.Id(), req.Update.DesiredUserManagedKeysConfig)
+	}
+
 	return resourceContainerClusterRead(d, meta)
 }
 
@@ -5357,6 +5448,74 @@ func flattenSecurityPostureConfig(spc *container.SecurityPostureConfig) []map[st
 	result["vulnerability_mode"] = spc.VulnerabilityMode
 
 	return []map[string]interface{}{result}
+}
+
+func expandUserManagedKeysConfig(configured interface{}) *container.UserManagedKeysConfig {
+	l := configured.([]interface{})
+	if len(l) == 0 || l[0] == nil {
+		return nil
+	}
+
+	config := l[0].(map[string]interface{})
+	umkc := &container.UserManagedKeysConfig{
+		ClusterCa:                     config["cluster_ca"].(string),
+		EtcdApiCa:                     config["etcd_api_ca"].(string),
+		EtcdPeerCa:                    config["etcd_peer_ca"].(string),
+		AggregationCa:                 config["aggregation_ca"].(string),
+		ControlPlaneDiskEncryptionKey: config["control_plane_disk_encryption_key"].(string),
+		GkeopsEtcdBackupEncryptionKey: config["gkeops_etcd_backup_encryption_key"].(string),
+	}
+	if v, ok := config["service_account_signing_keys"]; ok {
+		sk := v.(*schema.Set)
+		skss := tpgresource.ConvertStringSet(sk)
+		if len(skss) > 0 {
+			umkc.ServiceAccountSigningKeys = skss
+		}
+	}
+	if v, ok := config["service_account_verification_keys"]; ok {
+		vk := v.(*schema.Set)
+		vkss := tpgresource.ConvertStringSet(vk)
+		if len(vkss) > 0 {
+			umkc.ServiceAccountVerificationKeys = vkss
+		}
+	}
+	return umkc
+}
+
+func flattenUserManagedKeysConfig(c *container.UserManagedKeysConfig) []map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	f := map[string]interface{}{
+		"cluster_ca":                        c.ClusterCa,
+		"etcd_api_ca":                       c.EtcdApiCa,
+		"etcd_peer_ca":                      c.EtcdPeerCa,
+		"aggregation_ca":                    c.AggregationCa,
+		"control_plane_disk_encryption_key": c.ControlPlaneDiskEncryptionKey,
+		"gkeops_etcd_backup_encryption_key": c.GkeopsEtcdBackupEncryptionKey,
+	}
+	allEmpty := true
+	for _, v := range f {
+		if v.(string) != "" {
+			allEmpty = false
+		}
+	}
+	if len(c.ServiceAccountSigningKeys) != 0 {
+		f["service_account_signing_keys"] = schema.NewSet(schema.HashString, tpgresource.ConvertStringArrToInterface(c.ServiceAccountSigningKeys))
+		allEmpty = false
+	}
+	if len(c.ServiceAccountVerificationKeys) != 0 {
+		f["service_account_verification_keys"] = schema.NewSet(schema.HashString, tpgresource.ConvertStringArrToInterface(c.ServiceAccountVerificationKeys))
+		allEmpty = false
+	}
+	if len(c.ControlPlaneDiskEncryptionKeyVersions) != 0 {
+		f["control_plane_disk_encryption_key_versions"] = schema.NewSet(schema.HashString, tpgresource.ConvertStringArrToInterface(c.ControlPlaneDiskEncryptionKeyVersions))
+		allEmpty = false
+	}
+	if allEmpty {
+		return nil
+	}
+	return []map[string]interface{}{f}
 }
 
 func flattenAdditionalPodRangesConfig(ipAllocationPolicy *container.IPAllocationPolicy) []map[string]interface{} {

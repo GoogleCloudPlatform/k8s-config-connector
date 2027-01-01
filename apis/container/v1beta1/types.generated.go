@@ -3632,7 +3632,8 @@ type TopologyManager struct {
 }
 */
 
-/* unreachable type UserManagedKeysConfig
+/* found existing non-generated go type "UserManagedKeysConfig", skipping
+
 // +kcc:proto=google.container.v1.UserManagedKeysConfig
 type UserManagedKeysConfig struct {
 	// The Certificate Authority Service caPool to use for the cluster CA in this
