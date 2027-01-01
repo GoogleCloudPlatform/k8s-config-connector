@@ -162,7 +162,6 @@ BLOCKED_KINDS=(
     "StorageBatchOperationsJob"
     "StorageRapidCache"
     "TestingDeviceSession"
-    "TPUQueuedResource"
     "TranscoderJob"
     "TranslateGlossaryEntry"
     "VertexAICachedContent"

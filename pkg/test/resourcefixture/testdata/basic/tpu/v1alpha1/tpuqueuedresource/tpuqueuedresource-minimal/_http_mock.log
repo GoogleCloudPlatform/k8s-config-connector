@@ -1,0 +1,168 @@
+# Phase: CREATE
+GRPC /google.cloud.tpu.v2.Tpu/GetQueuedResource
+
+{
+  "name": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}"
+}
+
+error: rpc error: code = NotFound desc = QueuedResource "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}" not found
+
+{}
+
+---
+
+GRPC /google.cloud.tpu.v2.Tpu/CreateQueuedResource
+
+{
+  "parent": "projects/${projectId}/locations/us-central1-a",
+  "queuedResource": {
+    "tpu": {
+      "nodeSpec": [
+        {
+          "node": {
+            "acceleratorType": "v2-8",
+            "runtimeVersion": "v2-alpha"
+          },
+          "parent": "projects/${projectId}/locations/us-central1-a"
+        }
+      ]
+    }
+  },
+  "queuedResourceId": "tpuqueuedresource-min-${uniqueId}"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
+    "apiVersion": "v2",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
+    "apiVersion": "v2",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}",
+    "verb": "create"
+  },
+  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.cloud.tpu.v2.QueuedResource",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}",
+    "state": {
+      "activeData": {},
+      "state": "ACTIVE",
+      "stateInitiator": "SERVICE"
+    },
+    "tpu": {
+      "nodeSpec": [
+        {
+          "node": {
+            "acceleratorType": "v2-8",
+            "runtimeVersion": "v2-alpha"
+          },
+          "parent": "projects/${projectId}/locations/us-central1-a"
+        }
+      ]
+    }
+  }
+}
+
+---
+
+GRPC /google.cloud.tpu.v2.Tpu/GetQueuedResource
+
+{
+  "name": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}"
+}
+
+OK
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}",
+  "state": {
+    "activeData": {},
+    "state": "ACTIVE",
+    "stateInitiator": "SERVICE"
+  },
+  "tpu": {
+    "nodeSpec": [
+      {
+        "node": {
+          "acceleratorType": "v2-8",
+          "runtimeVersion": "v2-alpha"
+        },
+        "parent": "projects/${projectId}/locations/us-central1-a"
+      }
+    ]
+  }
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.cloud.tpu.v2.Tpu/DeleteQueuedResource
+
+{
+  "name": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
+    "apiVersion": "v2",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.cloud.common.OperationMetadata",
+    "apiVersion": "v2",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "endTime": "2024-04-01T12:34:56.123456Z",
+    "target": "projects/${projectId}/locations/us-central1-a/queuedResources/tpuqueuedresource-min-${uniqueId}",
+    "verb": "delete"
+  },
+  "name": "projects/${projectId}/locations/us-central1-a/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.protobuf.Empty"
+  }
+}
