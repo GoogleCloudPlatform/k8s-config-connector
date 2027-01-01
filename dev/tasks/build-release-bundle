@@ -168,7 +168,6 @@ BLOCKED_KINDS=(
     "TPUQueuedResource"
     "TranscoderJob"
     "TranslateGlossaryEntry"
-    "TranslateModel"
     "VertexAICachedContent"
     "VertexAIExampleStore"
     "VertexAIHyperparameterTuningJob"
