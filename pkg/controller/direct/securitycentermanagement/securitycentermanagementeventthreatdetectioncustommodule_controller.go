@@ -230,6 +230,7 @@ func (a *EventThreatDetectionCustomModuleAdapter) Update(ctx context.Context, up
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
