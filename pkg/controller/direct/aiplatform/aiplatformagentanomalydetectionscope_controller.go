@@ -181,7 +181,7 @@ func (a *AgentAnomalyDetectionScopeAdapter) Create(ctx context.Context, createOp
 	}
 	log.V(2).Info("successfully created AgentAnomalyDetectionScope", "name", a.id)
 
-	if created == nil {
+	if created == nil || created.GetState() == aiplatformpb.AgentAnomalyDetectionScope_STATE_UNSPECIFIED {
 		getReq := &aiplatformpb.GetAgentAnomalyDetectionScopeRequest{
 			Name: a.id.String(),
 		}
@@ -189,9 +189,6 @@ func (a *AgentAnomalyDetectionScopeAdapter) Create(ctx context.Context, createOp
 		if err != nil {
 			return fmt.Errorf("fetching created AgentAnomalyDetectionScope %s: %w", a.id, err)
 		}
-	}
-	if created.GetState() == aiplatformpb.AgentAnomalyDetectionScope_STATE_UNSPECIFIED {
-		created.State = aiplatformpb.AgentAnomalyDetectionScope_ACTIVE
 	}
 	return a.setStatus(ctx, createOp, created)
 }
