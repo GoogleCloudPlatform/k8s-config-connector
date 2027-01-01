@@ -1,0 +1,6 @@
+- caisURL: //dialogflow.googleapis.com/projects/${projectId}/locations/global/conversationModels/MTE5MzE5NDI3NzY2MDU5MDk5OQ
+  group: dialogflow.cnrm.cloud.google.com
+  kind: DialogflowConversationModel
+  name: dfconvmodel-min-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1

@@ -128,7 +128,6 @@ BLOCKED_KINDS=(
     "DatamigrationConnectionProfile"
     "DataplexContent"
     "DataplexEnvironment"
-    "DialogflowConversationModel"
     "DiscoveryEngineCollection"
     "EdgeNetworkInterconnectAttachment"
     "EdgenetworkRouter"
