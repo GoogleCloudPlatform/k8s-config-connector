@@ -50,6 +50,13 @@ ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.gkehub.v1beta --api-version gkehub.cnrm.cloud.google.com/v1beta1 \
   --resource GKEHubFeatureMembership:MembershipFeatureSpec
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.gkehub.v1beta1 \
+  --api-version gkehub.cnrm.cloud.google.com/v1beta1 \
+  --include-skipped-output \
+  --allow-non-ga-proto \
+  --resource GKEHubMembership:Membership
+
 # NOTYET - not yet using proto
 # ${CONTROLLERBUILDER} generate-mapper \
 #   --service google.cloud.gkehub.v1beta --api-version gkehub.cnrm.cloud.google.com/v1beta1
