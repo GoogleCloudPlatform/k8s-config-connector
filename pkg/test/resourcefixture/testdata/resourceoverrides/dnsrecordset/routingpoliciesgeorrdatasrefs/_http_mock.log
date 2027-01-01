@@ -840,24 +840,30 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             },
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -887,24 +893,30 @@ X-Xss-Protection: 0
 {
   "additions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             },
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -939,21 +951,26 @@ X-Xss-Protection: 0
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             },
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1009,24 +1026,30 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             },
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"
@@ -1056,24 +1079,30 @@ X-Xss-Protection: 0
 {
   "deletions": [
     {
+      "kind": "dns#resourceRecordSet",
       "name": "cnrm-dns-example-${uniqueId}.com.",
       "routingPolicy": {
         "geo": {
+          "enableFencing": false,
           "items": [
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-central1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             },
             {
+              "kind": "dns#rRSetRoutingPolicyGeoPolicyGeoPolicyItem",
               "location": "us-west1",
               "rrdatas": [
                 "8.8.8.8"
               ]
             }
-          ]
-        }
+          ],
+          "kind": "dns#rRSetRoutingPolicyGeoPolicy"
+        },
+        "kind": "dns#rRSetRoutingPolicy"
       },
       "ttl": 300,
       "type": "A"

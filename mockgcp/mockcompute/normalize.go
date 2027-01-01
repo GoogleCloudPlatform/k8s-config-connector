@@ -389,6 +389,25 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 		}
 	}
 
+	if event.Method() == "POST" && strings.Contains(event.URL(), "/addresses") {
+		name := ""
+		hasExplicitAddress := false
+		event.VisitRequestStringValues(func(path string, value string) {
+			if path == ".name" {
+				name = value
+			}
+			if path == ".address" && value != "" {
+				hasExplicitAddress = true
+			}
+		})
+		if name != "" && !hasExplicitAddress {
+			if s.dynamicAddresses == nil {
+				s.dynamicAddresses = make(map[string]bool)
+			}
+			s.dynamicAddresses[name] = true
+		}
+	}
+
 	if kind == "compute#routeList" {
 		// Sort the items list, because otherwise the order is by name, and the name includes an unpredictable hash.
 		replacements.SortSliceBy(".items", "destRange")
@@ -408,6 +427,30 @@ func (s *MockService) Previsit(event mockgcpregistry.Event, replacements mockgcp
 			}
 		}
 	})
+
+	// Normalize dynamically allocated compute#address IPs (e.g. VPC_PEERING / prefixLength or POST without address).
+	if kind == "compute#address" {
+		var name, address string
+		var isDynamic bool
+		event.VisitResponseStringValues(func(path string, value string) {
+			switch path {
+			case ".name":
+				name = value
+			case ".address":
+				address = value
+			case ".purpose":
+				if value == "VPC_PEERING" {
+					isDynamic = true
+				}
+			}
+		})
+		if name != "" && s.dynamicAddresses != nil && s.dynamicAddresses[name] {
+			isDynamic = true
+		}
+		if isDynamic && address != "" && address != "8.8.8.8" {
+			replacements.ReplaceStringValue(address, "8.8.8.8")
+		}
+	}
 
 }
 
