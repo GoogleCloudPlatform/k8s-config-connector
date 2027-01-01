@@ -188,6 +188,7 @@ var knownKindNames = []struct {
 	{ServicePrefix: "Compute", Message: "SecurityPolicy", Want: "ComputeOrganizationSecurityPolicy"},
 	{ServicePrefix: "Compute", Message: "SecurityPolicyAssociation", Want: "ComputeOrganizationSecurityPolicyAssociation"},
 	{ServicePrefix: "Compute", Message: "Metadata", Want: "ComputeProjectMetadata"},
+	{ServicePrefix: "Compute", Message: "NetworkEndpointGroup", Want: "ComputeRegionNetworkEndpointGroup"},
 	{ServicePrefix: "Compute", Message: "Autoscaler", Want: "ComputeRegionAutoscaler"},
 	{ServicePrefix: "Compute", Message: "PerInstanceConfig", Want: "ComputeRegionPerInstanceConfig"},
 	{ServicePrefix: "Compute", Message: "SslPolicy", Want: "ComputeRegionSSLPolicy"},

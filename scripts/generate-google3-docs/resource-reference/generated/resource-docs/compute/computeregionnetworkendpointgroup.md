@@ -112,8 +112,7 @@ subnetworkRef:
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. Only valid when networkEndpointType is "SERVERLESS".
-Only one of cloud_run, app_engine, cloud_function or serverless_deployment may be set.</p>
+            <p>Immutable. Only valid when networkEndpointType is "SERVERLESS". Only one of cloud_run, app_engine, cloud_function or serverless_deployment may be set.</p>
         </td>
     </tr>
     <tr>
@@ -123,9 +122,7 @@ Only one of cloud_run, app_engine, cloud_function or serverless_deployment may b
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. A user-defined name of the Cloud Function.
-The function name is case-sensitive and must be 1-63 characters long.
-Example value: "func1".</p>
+            <p>Immutable. A user-defined name of the Cloud Function. The function name is case-sensitive and must be 1-63 characters long. Example value: "func1".</p>
         </td>
     </tr>
     <tr>
@@ -181,8 +178,7 @@ will parse them to { function = "function1" } and { function = "function2" } res
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. Only valid when networkEndpointType is "SERVERLESS".
-Only one of cloud_run, app_engine, cloud_function or serverless_deployment may be set.</p>
+            <p>Immutable. Only valid when networkEndpointType is "SERVERLESS". Only one of cloud_run, app_engine, cloud_function or serverless_deployment may be set.</p>
         </td>
     </tr>
     <tr>
@@ -192,9 +188,7 @@ Only one of cloud_run, app_engine, cloud_function or serverless_deployment may b
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. Cloud Run service is the main resource of Cloud Run.
-The service must be 1-63 characters long, and comply with RFC1035.
-Example value: "run-service".</p>
+            <p>Immutable. Cloud Run service is the main resource of Cloud Run. The service must be 1-63 characters long, and comply with RFC1035. Example value: "run-service".</p>
         </td>
     </tr>
     <tr>
@@ -234,10 +228,7 @@ Example value: "run-service".</p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. Cloud Run tag represents the "named-revision" to provide
-additional fine-grained traffic routing information.
-The tag must be 1-63 characters long, and comply with RFC1035.
-Example value: "revision-0010".</p>
+            <p>Immutable. Cloud Run tag represents the "named-revision" to provide additional fine-grained traffic routing information. The tag must be 1-63 characters long, and comply with RFC1035. Example value: "revision-0010".</p>
         </td>
     </tr>
     <tr>
@@ -264,8 +255,7 @@ and { service="bar2", tag="foo2" } respectively.</p>
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. An optional description of this resource. Provide this property when
-you create the resource.</p>
+            <p>Immutable. An optional description of this resource. Provide this property when you create the resource.</p>
         </td>
     </tr>
     <tr>
@@ -285,9 +275,7 @@ you create the resource.</p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. This field is only used for PSC.
-The URL of the network to which all network endpoints in the NEG belong. Uses
-"default" project network if unspecified.</p>
+            <p>Immutable. This field is only used for PSC. The URL of the network to which all network endpoints in the NEG belong. Uses "default" project network if unspecified.</p>
         </td>
     </tr>
     <tr>
@@ -297,7 +285,7 @@ The URL of the network to which all network endpoints in the NEG belong. Uses
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Allowed value: The `selfLink` field of a `ComputeNetwork` resource.</p>
+            <p>A reference to an externally managed ComputeNetwork resource. Should be in the format "projects/{{projectID}}/global/networks/{{networkID}}".</p>
         </td>
     </tr>
     <tr>
@@ -307,7 +295,7 @@ The URL of the network to which all network endpoints in the NEG belong. Uses
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>The name of a ComputeNetwork resource.</p>
         </td>
     </tr>
     <tr>
@@ -317,7 +305,7 @@ The URL of the network to which all network endpoints in the NEG belong. Uses
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>The namespace of a ComputeNetwork resource.</p>
         </td>
     </tr>
     <tr>
@@ -327,8 +315,7 @@ The URL of the network to which all network endpoints in the NEG belong. Uses
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Immutable. The target service url used to set up private service connection to
-a Google API or a PSC Producer Service Attachment.</p>
+            <p>Immutable. The target service url used to set up private service connection to a Google API or a PSC Producer Service Attachment.</p>
         </td>
     </tr>
     <tr>
@@ -358,8 +345,7 @@ a Google API or a PSC Producer Service Attachment.</p>
         </td>
         <td>
             <p><code class="apitype">object</code></p>
-            <p>Immutable. This field is only used for PSC.
-Optional URL of the subnetwork to which all network endpoints in the NEG belong.</p>
+            <p>Immutable. This field is only used for PSC. Optional URL of the subnetwork to which all network endpoints in the NEG belong.</p>
         </td>
     </tr>
     <tr>
@@ -369,7 +355,7 @@ Optional URL of the subnetwork to which all network endpoints in the NEG belong.
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Allowed value: The `selfLink` field of a `ComputeSubnetwork` resource.</p>
+            <p>A reference to an externally managed ComputeSubnetwork resource. Should be in the format "projects/{{projectID}}/regions/{{region}}/subnetworks/{{subnetworkID}}".</p>
         </td>
     </tr>
     <tr>
@@ -379,7 +365,7 @@ Optional URL of the subnetwork to which all network endpoints in the NEG belong.
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Name of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#names</p>
+            <p>The name of a ComputeSubnetwork resource.</p>
         </td>
     </tr>
     <tr>
@@ -389,7 +375,7 @@ Optional URL of the subnetwork to which all network endpoints in the NEG belong.
         </td>
         <td>
             <p><code class="apitype">string</code></p>
-            <p>Namespace of the referent. More info: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/</p>
+            <p>The namespace of a ComputeSubnetwork resource.</p>
         </td>
     </tr>
 </tbody>
@@ -404,6 +390,7 @@ conditions:
   reason: string
   status: string
   type: string
+externalRef: string
 observedGeneration: integer
 selfLink: string
 ```
@@ -419,7 +406,7 @@ selfLink: string
         <td><code>conditions</code></td>
         <td>
             <p><code class="apitype">list (object)</code></p>
-            <p>Conditions represent the latest available observation of the resource's current state.</p>
+            <p>Conditions represent the latest available observations of the ComputeRegionNetworkEndpointGroup's current state.</p>
         </td>
     </tr>
     <tr>
@@ -462,6 +449,13 @@ selfLink: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Type is the type of the condition.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>externalRef</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>A unique specifier for the ComputeRegionNetworkEndpointGroup resource in GCP.</p>
         </td>
     </tr>
     <tr>
