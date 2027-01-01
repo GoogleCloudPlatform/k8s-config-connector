@@ -161,12 +161,22 @@ func (a *FolderAdapter) Create(ctx context.Context, createOp *directbase.CreateO
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
 func (a *FolderAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating SQLInstance", "desired", a.desired)
+	log.V(2).Info("updating Folder", "desired", a.desired)
 
+	if a.actual == nil {
+		return fmt.Errorf("Find() not called")
+	}
+
+	mapCtx := &direct.MapContext{}
 	status := &krm.StorageFolderStatus{}
+	status.ObservedState = StorageFolderObservedState_FromProto(mapCtx, a.actual)
+	if mapCtx.Err() != nil {
+		return mapCtx.Err()
+	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
