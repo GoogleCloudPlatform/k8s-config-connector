@@ -280,6 +280,7 @@ func (a *tagAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOper
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(tagName)
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
