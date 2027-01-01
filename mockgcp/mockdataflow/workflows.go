@@ -94,10 +94,22 @@ func (r *MockService) StartJob(fqn string, project *projects.ProjectData, req *p
 				}
 			}
 			if jobKey == "Cloud_PubSub_to_GCS_Text_Flex" {
+				templateVersion := "2024-07-23-00_rc00"
+				if strings.Contains(containerSpecGCSPath, "2024-08-06") {
+					templateVersion = "2024-08-06-00_rc00"
+				}
 				job.Labels = map[string]string{
 					"goog-dataflow-provided-template-name":    "cloud_pubsub_to_gcs_text_flex",
 					"goog-dataflow-provided-template-type":    "flex",
-					"goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
+					"goog-dataflow-provided-template-version": templateVersion,
+				}
+			}
+			if env := req.GetLaunchParameter().GetEnvironment(); env != nil {
+				if job.Labels == nil {
+					job.Labels = make(map[string]string)
+				}
+				for k, v := range env.GetAdditionalUserLabels() {
+					job.Labels[k] = v
 				}
 			}
 
@@ -117,6 +129,20 @@ func (r *MockService) StartJob(fqn string, project *projects.ProjectData, req *p
 			switch jobKey {
 			case "Cloud_PubSub_to_GCS_Text_Flex":
 				job.Type = pb.JobType_JOB_TYPE_STREAMING
+				workerZone := req.GetLaunchParameter().GetEnvironment().GetWorkerZone()
+				if workerZone == "" {
+					workerZone = "us-central1-a"
+				}
+				templateVersion := "2024-07-23-00_rc00"
+				if strings.Contains(containerSpecGCSPath, "2024-08-06") {
+					templateVersion = "2024-08-06-00_rc00"
+				}
+				if job.Labels == nil {
+					job.Labels = make(map[string]string)
+				}
+				job.Labels["goog-dataflow-provided-template-name"] = "cloud_pubsub_to_gcs_text_flex"
+				job.Labels["goog-dataflow-provided-template-type"] = "flex"
+				job.Labels["goog-dataflow-provided-template-version"] = templateVersion
 			case "PubSub_Avro_to_BigQuery":
 				job.Type = pb.JobType_JOB_TYPE_STREAMING
 			case "File_Format_Conversion":
@@ -131,6 +157,14 @@ func (r *MockService) StartJob(fqn string, project *projects.ProjectData, req *p
 				job.Labels = map[string]string{
 					"goog-dataflow-provided-template-name": "pubsub_avro_to_bigquery",
 					"goog-dataflow-provided-template-type": "flex",
+				}
+			}
+			if env := req.GetLaunchParameter().GetEnvironment(); env != nil {
+				if job.Labels == nil {
+					job.Labels = make(map[string]string)
+				}
+				for k, v := range env.GetAdditionalUserLabels() {
+					job.Labels[k] = v
 				}
 			}
 

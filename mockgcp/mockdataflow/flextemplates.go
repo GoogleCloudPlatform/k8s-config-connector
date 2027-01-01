@@ -73,7 +73,29 @@ func (r *flexTemplatesServer) LaunchFlexTemplate(ctx context.Context, req *pb.La
 			return nil, fmt.Errorf("existing job not found")
 		}
 		job.ReplaceJobId = existingJob.GetId()
-		// job.CurrentState = pb.JobState_JOB_STATE_QUEUED
+		existingJob.CurrentState = pb.JobState_JOB_STATE_UPDATED
+		existingJob.ReplacedByJobId = job.Id
+		existingFqn := fmt.Sprintf("projects/%s/locations/%s/jobs/%s", name.Project.ID, name.Location, existingJob.GetId())
+		if err := r.storage.Update(ctx, existingFqn, existingJob); err != nil {
+			return nil, err
+		}
+	}
+
+	job.Labels = make(map[string]string)
+	if env := req.GetLaunchParameter().GetEnvironment(); env != nil {
+		for k, v := range env.GetAdditionalUserLabels() {
+			job.Labels[k] = v
+		}
+	}
+	jobKey := lastComponent(req.GetLaunchParameter().GetContainerSpecGcsPath())
+	switch jobKey {
+	case "Cloud_PubSub_to_GCS_Text_Flex":
+		job.Labels["goog-dataflow-provided-template-name"] = "cloud_pubsub_to_gcs_text_flex"
+		job.Labels["goog-dataflow-provided-template-type"] = "flex"
+		job.Labels["goog-dataflow-provided-template-version"] = "2024-07-23-00_rc00"
+	}
+	if len(job.Labels) == 0 {
+		job.Labels = nil
 	}
 
 	if err := r.storage.Create(ctx, fqn, job); err != nil {
@@ -91,6 +113,7 @@ func (r *flexTemplatesServer) LaunchFlexTemplate(ctx context.Context, req *pb.La
 	}
 	retVal = proto.CloneOf(retVal)
 	retVal.Job.ReplaceJobId = ""
+	retVal.Job.Labels = nil
 	return retVal, nil
 }
 

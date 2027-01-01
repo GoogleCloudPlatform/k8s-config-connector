@@ -1,3 +1,4 @@
+# Phase: CREATE
 GET https://pubsub.googleapis.com/v1/projects/${projectId}/topics/pubsubtopic0-${uniqueId}?alt=json
 Content-Type: application/json
 
@@ -200,6 +201,9 @@ Content-Type: application/json
   "launchParameter": {
     "containerSpecGcsPath": "gs://dataflow-templates-us-central1/2024-07-23-00_RC00/flex/Cloud_PubSub_to_GCS_Text_Flex",
     "environment": {
+      "additionalUserLabels": {
+        "user-label-key": "user-label-val1"
+      },
       "workerZone": "us-central1-a"
     },
     "jobName": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -260,7 +264,8 @@ X-Xss-Protection: 0
   "labels": {
     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
     "goog-dataflow-provided-template-type": "flex",
-    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
+    "user-label-key": "user-label-val1"
   },
   "location": "us-central1",
   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -456,7 +461,8 @@ X-Xss-Protection: 0
   "labels": {
     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
     "goog-dataflow-provided-template-type": "flex",
-    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00",
+    "user-label-key": "user-label-val1"
   },
   "location": "us-central1",
   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -472,6 +478,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: UPDATE
 POST https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/flexTemplates:launch?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -479,6 +486,9 @@ Content-Type: application/json
   "launchParameter": {
     "containerSpecGcsPath": "gs://dataflow-templates-us-central1/2024-08-06-00_RC00/flex/Cloud_PubSub_to_GCS_Text_Flex",
     "environment": {
+      "additionalUserLabels": {
+        "user-label-key": "user-label-val2"
+      },
       "workerZone": "us-central1-a"
     },
     "jobName": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -540,7 +550,8 @@ X-Xss-Protection: 0
   "labels": {
     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
     "goog-dataflow-provided-template-type": "flex",
-    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+    "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
+    "user-label-key": "user-label-val2"
   },
   "location": "us-central1",
   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -738,7 +749,8 @@ X-Xss-Protection: 0
   "labels": {
     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
     "goog-dataflow-provided-template-type": "flex",
-    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+    "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
+    "user-label-key": "user-label-val2"
   },
   "location": "us-central1",
   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -755,6 +767,7 @@ X-Xss-Protection: 0
 
 ---
 
+# Phase: DELETE
 PUT https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
 Content-Type: application/json
 
@@ -967,7 +980,8 @@ X-Xss-Protection: 0
   "labels": {
     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
     "goog-dataflow-provided-template-type": "flex",
-    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+    "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
+    "user-label-key": "user-label-val2"
   },
   "location": "us-central1",
   "name": "streamingdataflowflextemplatejob2-${uniqueId}",
@@ -1169,7 +1183,8 @@ X-Xss-Protection: 0
   "labels": {
     "goog-dataflow-provided-template-name": "cloud_pubsub_to_gcs_text_flex",
     "goog-dataflow-provided-template-type": "flex",
-    "goog-dataflow-provided-template-version": "2024-07-23-00_rc00"
+    "goog-dataflow-provided-template-version": "2024-08-06-00_rc00",
+    "user-label-key": "user-label-val2"
   },
   "location": "us-central1",
   "name": "streamingdataflowflextemplatejob2-${uniqueId}",

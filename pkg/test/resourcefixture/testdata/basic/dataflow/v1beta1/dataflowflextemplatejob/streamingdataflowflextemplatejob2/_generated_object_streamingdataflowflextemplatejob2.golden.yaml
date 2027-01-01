@@ -11,10 +11,12 @@ metadata:
   generation: 2
   labels:
     cnrm-test: "true"
-    label-one: value-two
+    label-one: value-one
   name: streamingdataflowflextemplatejob2-${uniqueId}
   namespace: ${uniqueId}
 spec:
+  additionalUserLabels:
+    user-label-key: user-label-val2
   containerSpecGcsPath: gs://dataflow-templates-us-central1/2024-08-06-00_RC00/flex/Cloud_PubSub_to_GCS_Text_Flex
   parameters:
     inputSubscription: projects/${projectId}/subscriptions/pubsubsubscription-${uniqueId}

@@ -180,6 +180,13 @@ func (in *DataflowFlexTemplateJobSpec) DeepCopyInto(out *DataflowFlexTemplateJob
 		*out = new(computev1beta1.ComputeSubnetworkRef)
 		**out = **in
 	}
+	if in.AdditionalUserLabels != nil {
+		in, out := &in.AdditionalUserLabels, &out.AdditionalUserLabels
+		*out = make(map[string]string, len(*in))
+		for key, val := range *in {
+			(*out)[key] = val
+		}
+	}
 	if in.KMSKeyNameRef != nil {
 		in, out := &in.KMSKeyNameRef, &out.KMSKeyNameRef
 		*out = new(kmsv1beta1.KMSCryptoKeyRef)

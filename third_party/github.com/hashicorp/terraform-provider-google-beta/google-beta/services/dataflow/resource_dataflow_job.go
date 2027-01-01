@@ -43,13 +43,41 @@ var activeJobNotFoundError = errors.New("active job not found")
 
 func resourceDataflowJobLabelDiffSuppress(k, old, new string, d *schema.ResourceData) bool {
 	// Example Diff: "labels.goog-dataflow-provided-template-version": "word_count" => ""
-	if strings.HasPrefix(k, resourceDataflowJobGoogleProvidedLabelPrefix) && new == "" {
+	if (strings.HasPrefix(k, resourceDataflowJobGoogleProvidedLabelPrefix) || strings.HasPrefix(k, "additional_user_labels.goog-dataflow-provided")) && new == "" {
 		// Suppress diff if field is a Google Dataflow-provided label key and has no explicitly set value in Config.
 		return true
 	}
 
+	// Suppress removal diff if additional_user_labels key is not set in config
+	if strings.HasPrefix(k, "additional_user_labels.") && new == "" {
+		if raw, ok := d.GetOk("additional_user_labels"); ok {
+			if configured, ok := raw.(map[string]interface{}); ok {
+				key := strings.TrimPrefix(k, "additional_user_labels.")
+				if _, configuredKey := configured[key]; !configuredKey {
+					return true
+				}
+			}
+		} else {
+			return true
+		}
+	}
+
+	// Suppress removal diff if labels key is not set in config
+	if strings.HasPrefix(k, "labels.") && new == "" {
+		if raw, ok := d.GetOk("labels"); ok {
+			if configured, ok := raw.(map[string]interface{}); ok {
+				key := strings.TrimPrefix(k, "labels.")
+				if _, configuredKey := configured[key]; !configuredKey {
+					return true
+				}
+			}
+		} else {
+			return true
+		}
+	}
+
 	// Let diff be determined by labels (above)
-	if strings.HasPrefix(k, "labels.%") {
+	if strings.HasPrefix(k, "labels.%") || strings.HasPrefix(k, "additional_user_labels.%") {
 		return true
 	}
 
