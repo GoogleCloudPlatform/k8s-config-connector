@@ -82,7 +82,7 @@ cleanup() {
   code="$(mv_rest cleanup leakcheck-list GET "${LIST_URL}")"
   if [[ "${code}" == "200" ]]; then
     local leaked
-    leaked="$(jq -r --arg uid "${MV_UNIQUE_ID}" '[.resources[]? | select(.name | contains($uid))] | length' "${MV_RUN_DIR}/cloud/cleanup-leakcheck-list.json" 2>/dev/null || echo 0)"
+    leaked="$(jq -r --arg uid "${MV_UNIQUE_ID}" '[.connectivityTests[]? | select(.name | contains($uid))] | length' "${MV_RUN_DIR}/cloud/cleanup-leakcheck-list.json")"
     if [[ "${leaked}" == "0" ]]; then
       mv_record cleanup "no leaked GCP resources (no tests with uniqueId in name)" PASS cloud/cleanup-leakcheck-list.json "none found"
     else
