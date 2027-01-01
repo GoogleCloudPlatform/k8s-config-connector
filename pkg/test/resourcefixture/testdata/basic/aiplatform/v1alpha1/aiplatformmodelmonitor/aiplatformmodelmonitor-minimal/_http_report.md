@@ -4,7 +4,7 @@
 - **Resource Name:** `modelmonitor-min-${uniqueId}`
 - **Source Log:** `_http.log` (14 total HTTP entries, 6 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:65e2ecd8b9b4b5fd`
+- **Integrity Hash:** `sha256:bf328d60a145a85a`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 

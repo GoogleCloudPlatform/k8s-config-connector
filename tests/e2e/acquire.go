@@ -119,8 +119,6 @@ var acquireExceptions = map[string]string{
 	"AIPlatformAgentAnomalyDetectionScope": "status.observedState.state populated after acquire",
 	"AIPlatformHyperparameterTuningJob":    "asynchronous job; status.observedState.startTime populated after start",
 	"AIPlatformModel":                      "status.observedState version fields populated after acquire",
-	"AIPlatformModelMonitor":               "status.observedState populated after acquire",
-	"AIPlatformRAGCorpus":                  "status.observedState populated after acquire",
 	"APIGatewayAPIConfig":                  "status.name uses project ID on create vs project number on acquire",
 	"BigLakeHiveCatalog":                   "status.observedState.replicas populated on acquire",
 	"BigLakeIcebergCatalog":                "status.observedState options and replicas populated on acquire",
