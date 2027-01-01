@@ -30,7 +30,6 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
-	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pb "cloud.google.com/go/accesscontextmanager/apiv1/accesscontextmanagerpb"
 	longrunningpb "google.golang.org/genproto/googleapis/longrunning"
@@ -123,7 +122,6 @@ func (s *AccessContextManagerV1) UpdateAccessPolicy(ctx context.Context, req *pb
 		}
 	}
 
-	updated.UpdateTime = timestamppb.Now()
 	updated.Etag = computeEtag(updated)
 
 	if err := s.storage.Update(ctx, fqn, updated); err != nil {
