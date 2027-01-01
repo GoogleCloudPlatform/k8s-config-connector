@@ -133,7 +133,6 @@ BLOCKED_KINDS=(
     "EdgeNetworkInterconnectAttachment"
     "EdgenetworkRouter"
     "EnterpriseKnowledgeGraphEntityReconciliationJob"
-    "EventarcChannelConnection"
     "FinancialServicesBacktestResult"
     "FinancialServicesDataset"
     "FinancialServicesEngineConfig"

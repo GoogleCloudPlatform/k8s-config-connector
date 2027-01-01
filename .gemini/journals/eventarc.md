@@ -23,4 +23,9 @@
 - **Solution**: Implemented `populateDefaults` inside `compareEventarcPipeline` in `eventarcpipeline_controller.go` to populate the default retry policy values on both desired and actual before computing top-level field diffs.
 - **Impact**: Prevents false positive update loops during re-reconciliation for resources where optional retry policy fields are server-defaulted by GCP.
 
+### [2026-12-30] EventarcChannelConnection Mock-Only Release
+- **Context**: Greenfield mock-only release of `EventarcChannelConnection` (Issue #20267).
+- **Details**: `EventarcChannelConnection` requires a third-party Eventarc publisher allowlist on real GCP, making live GCP recording non-viable. The resource is immutable in GCP (no Update RPC exists). Reconciled via MockGCP with experimental CRD marking (`cnrm.cloud.google.com/experimental: "true"`) and mock-only E2E fixtures.
+
+
 
