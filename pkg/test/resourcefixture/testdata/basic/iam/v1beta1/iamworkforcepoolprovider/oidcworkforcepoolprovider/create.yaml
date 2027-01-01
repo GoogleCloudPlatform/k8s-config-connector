@@ -23,19 +23,26 @@ spec:
   attributeMapping:
     google.subject: "assertion.sub"
   oidc:
-    issuerUri: "https://example.com"
+    issuerUri: "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0"
     clientId: "client-id"
     clientSecret:
       value:
         plainText:
           value: "client-secret"
-    jwksJson: "{\"keys\":[{\"kty\":\"RSA\",\"e\":\"AQAB\",\"use\":\"sig\",\"kid\"\
-      :\"1i-PmZZrF1j2rOUAxkcQaaz3MnOXcwwziuch_XWjvqI\",\"alg\":\"RS256\",\"n\":\"\
-      kFpYE2Zm32y--cnUiFLm4cYmFO8tR4-5KU5-aqhRwiHPP0FkgdQZSoSyp_1DO6PruYfluRMviwOpbmM6LH7KemxVdxLKqLDkHSG0XC3dZkACRFNvBBOdFrvJ0ABXv3vVx592lFE0m-Je5-FerRSQCml6E7icNiTSxizEmvDsTIe8mvArjsODDrgWP25bEFwDPBd5cCl3_2gtW6YdaCRewLXdzuB5Wmp_vOu6trTUzEKbnQlWFtDDCPfOpywYXF8dY1Lbwas5iwwIZozwD2_CuTiyXa3T2_4oa119_rQrIC2BAv7q_S1Xoa2lk3q2GZUSVQ5i3gIbJuDHmp-6yh3k4w\"\
-      }]}"
+    jwksJson: "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"Xqtg30yHerhLh5UO88-4NMblzWA\",\"n\":\"xflocHUZsXw2AtYn8c9p13rdWAI2xNmy_RuUc_fxd-mWO_U5ApmDsW4qmtLHNQloHWL77UMi8o5qfilwBYOjRT4DrUqTk_4yWgCZwfIJZOT2UIF2QJwYG-QcwWkFTPCKSR83DSUXDMjPhItsbX8O2fD1wYKws3u8Sy97Tj-BdezTGOen5OF9XRmp6EUffDHd22r0PBACrgLnj7gYLL5j-aLKOhXBX6wfJyCeF_G6vnrXh3vueUiNL_eVgxu88uoxEvngdn779bbUoIZAh8cAKIyKXZ4KrmSO_pyrTXDP6w1ygejgWb0ZKnhO7oshxr0C6oYw3Qm1WDtmFrEumXZOyw\",\"e\":\"AQAB\"}]}"
     webSsoConfig:
       responseType: "CODE"
       assertionClaimsBehavior: "MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS"
       additionalScopes:
       - "groups"
       - "photos"
+  extraAttributesOauth2Client:
+    issuerUri: "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0"
+    clientId: "extra-client-id"
+    clientSecret:
+      value:
+        plainText:
+          value: "extra-client-secret"
+    attributesType: "AZURE_AD_GROUPS_MAIL"
+    queryParameters:
+      filter: "startswith(displayName, 'test')"

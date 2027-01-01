@@ -1,0 +1,505 @@
+# Phase: CREATE
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Identity namespace data was not found or invalid from index query: go/debugproto   domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Identity namespace data was not found or invalid from index query: go/debugstr    domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "Identity namespace data was not found or invalid from index query: go/debugstr   domain: \"/namespaces/locations/global/workforcePools/iamworkforcepool-${uniqueId}\" include_purged: true",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v1/locations/global/workforcePools?alt=json&workforcePoolId=iamworkforcepool-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "description": "A sample workforce pool.",
+  "disabled": false,
+  "displayName": "Display name",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "7200s"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}",
+  "response": {}
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "A sample workforce pool.",
+  "displayName": "Display name",
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "7200s",
+  "state": "ACTIVE"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "error": {
+    "code": 404,
+    "message": "The pool resource name is invalid or the pool does not exist.",
+    "status": "NOT_FOUND"
+  }
+}
+
+---
+
+POST https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers?alt=json&workforcePoolProviderId=iamwfpp-${uniqueId}
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "attributeMapping": {
+    "google.subject": "assertion.sub"
+  },
+  "extraAttributesOauth2Client": {
+    "attributesType": "AZURE_AD_GROUPS_MAIL",
+    "clientId": "extra-client-id",
+    "clientSecret": {
+      "value": {
+        "plainText": "extra-client-secret"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "queryParameters": {
+      "filter": "startswith(displayName, 'test')"
+    }
+  },
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}",
+  "oidc": {
+    "clientId": "client-id",
+    "clientSecret": {
+      "value": {
+        "plainText": "client-secret"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "jwksJson": "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"Xqtg30yHerhLh5UO88-4NMblzWA\",\"n\":\"xflocHUZsXw2AtYn8c9p13rdWAI2xNmy_RuUc_fxd-mWO_U5ApmDsW4qmtLHNQloHWL77UMi8o5qfilwBYOjRT4DrUqTk_4yWgCZwfIJZOT2UIF2QJwYG-QcwWkFTPCKSR83DSUXDMjPhItsbX8O2fD1wYKws3u8Sy97Tj-BdezTGOen5OF9XRmp6EUffDHd22r0PBACrgLnj7gYLL5j-aLKOhXBX6wfJyCeF_G6vnrXh3vueUiNL_eVgxu88uoxEvngdn779bbUoIZAh8cAKIyKXZ4KrmSO_pyrTXDP6w1ygejgWb0ZKnhO7oshxr0C6oYw3Qm1WDtmFrEumXZOyw\",\"e\":\"AQAB\"}]}",
+    "webSsoConfig": {
+      "additionalScopes": [
+        "groups",
+        "photos"
+      ],
+      "assertionClaimsBehavior": "MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS",
+      "responseType": "CODE"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}",
+  "response": {}
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attributeMapping": {
+    "google.subject": "assertion.sub"
+  },
+  "extraAttributesOauth2Client": {
+    "attributesType": "AZURE_AD_GROUPS_MAIL",
+    "clientId": "extra-client-id",
+    "clientSecret": {
+      "value": {
+        "thumbprint": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "queryParameters": {
+      "filter": "startswith(displayName, 'test')"
+    }
+  },
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}",
+  "oidc": {
+    "clientId": "client-id",
+    "clientSecret": {
+      "value": {
+        "thumbprint": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "jwksJson": "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"Xqtg30yHerhLh5UO88-4NMblzWA\",\"n\":\"xflocHUZsXw2AtYn8c9p13rdWAI2xNmy_RuUc_fxd-mWO_U5ApmDsW4qmtLHNQloHWL77UMi8o5qfilwBYOjRT4DrUqTk_4yWgCZwfIJZOT2UIF2QJwYG-QcwWkFTPCKSR83DSUXDMjPhItsbX8O2fD1wYKws3u8Sy97Tj-BdezTGOen5OF9XRmp6EUffDHd22r0PBACrgLnj7gYLL5j-aLKOhXBX6wfJyCeF_G6vnrXh3vueUiNL_eVgxu88uoxEvngdn779bbUoIZAh8cAKIyKXZ4KrmSO_pyrTXDP6w1ygejgWb0ZKnhO7oshxr0C6oYw3Qm1WDtmFrEumXZOyw\",\"e\":\"AQAB\"}]}",
+    "webSsoConfig": {
+      "additionalScopes": [
+        "groups",
+        "photos"
+      ],
+      "assertionClaimsBehavior": "MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS",
+      "responseType": "CODE"
+    }
+  },
+  "state": "ACTIVE",
+  "vendorType": "ENTRA_ID"
+}
+
+---
+
+# Phase: UPDATE
+PATCH https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}?alt=json&updateMask=attributeMapping%2CextraAttributesOauth2Client.attributesType%2CextraAttributesOauth2Client.queryParameters.filter%2Coidc.clientId%2Coidc.clientSecret.value.plainText%2Coidc.jwksJson%2Coidc.webSsoConfig.additionalScopes%2Coidc.webSsoConfig.assertionClaimsBehavior%2Coidc.webSsoConfig.responseType
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+{
+  "attributeMapping": {
+    "google.subject": "false"
+  },
+  "extraAttributesOauth2Client": {
+    "attributesType": "AZURE_AD_GROUPS_ID",
+    "clientId": "extra-client-id",
+    "clientSecret": {
+      "value": {
+        "plainText": "extra-client-secret-updated"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "queryParameters": {
+      "filter": "startswith(displayName, 'updated')"
+    }
+  },
+  "oidc": {
+    "clientId": "new-client-id",
+    "clientSecret": {
+      "value": {
+        "plainText": "new-client-secret"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "jwksJson": "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"xH9DJH3N086Ags8JL6IQzeQh1p8\",\"n\":\"kb4gbJTXZw_YSZgWV56WlWs08NZA92CwmXl_i21SrLdik93Si50VhmmNq5NsFVVQSiZGfEIILg-R_QN1WCYl6AJM8qIBKw-LbY8cD6_Fqijuzj8zxZ7DS-xaietTU5YO6ic5y9_rufRoBbiJB0i65u6ST7j5QQcOa2yXMoV2MN473D-0SPc4FQchrIHEvbbiPvsVFqB_p1WVvoiP5zs_QRWErQh14ngxnEq1-gUOwPawR1GCQeqpPNkiY_EnlJBQaEz53lVt8ka1UiDcq9YWE78tsiJBmkRdp_Qrn8ysZhNQVtB4R11lWpdrzLzW9EuX1quVpA2j67LewesgsxQu4Q\",\"e\":\"AQAB\"}]}",
+    "webSsoConfig": {
+      "additionalScopes": [
+        "roles"
+      ],
+      "assertionClaimsBehavior": "ONLY_ID_TOKEN_CLAIMS",
+      "responseType": "ID_TOKEN"
+    }
+  }
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "done": true,
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}",
+  "response": {}
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "attributeMapping": {
+    "google.subject": "false"
+  },
+  "extraAttributesOauth2Client": {
+    "attributesType": "AZURE_AD_GROUPS_ID",
+    "clientId": "extra-client-id",
+    "clientSecret": {
+      "value": {
+        "thumbprint": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "queryParameters": {
+      "filter": "startswith(displayName, 'updated')"
+    }
+  },
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}",
+  "oidc": {
+    "clientId": "new-client-id",
+    "clientSecret": {
+      "value": {
+        "thumbprint": "00000000-0000-0000-0000-000000000001"
+      }
+    },
+    "issuerUri": "https://login.microsoftonline.com/9122454f-c0c1-4f39-991b-176324932492/v2.0",
+    "jwksJson": "{\"keys\":[{\"kty\":\"RSA\",\"alg\":\"RS256\",\"use\":\"sig\",\"kid\":\"xH9DJH3N086Ags8JL6IQzeQh1p8\",\"n\":\"kb4gbJTXZw_YSZgWV56WlWs08NZA92CwmXl_i21SrLdik93Si50VhmmNq5NsFVVQSiZGfEIILg-R_QN1WCYl6AJM8qIBKw-LbY8cD6_Fqijuzj8zxZ7DS-xaietTU5YO6ic5y9_rufRoBbiJB0i65u6ST7j5QQcOa2yXMoV2MN473D-0SPc4FQchrIHEvbbiPvsVFqB_p1WVvoiP5zs_QRWErQh14ngxnEq1-gUOwPawR1GCQeqpPNkiY_EnlJBQaEz53lVt8ka1UiDcq9YWE78tsiJBmkRdp_Qrn8ysZhNQVtB4R11lWpdrzLzW9EuX1quVpA2j67LewesgsxQu4Q\",\"e\":\"AQAB\"}]}",
+    "webSsoConfig": {
+      "additionalScopes": [
+        "roles"
+      ],
+      "assertionClaimsBehavior": "ONLY_ID_TOKEN_CLAIMS",
+      "responseType": "ID_TOKEN"
+    }
+  },
+  "state": "ACTIVE",
+  "vendorType": "ENTRA_ID"
+}
+
+---
+
+# Phase: DELETE
+DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/providers/iamwfpp-${uniqueId}/operations/${operationID}"
+}
+
+---
+
+GET https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "description": "A sample workforce pool.",
+  "displayName": "Display name",
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}",
+  "parent": "organizations/${organizationID}",
+  "sessionDuration": "7200s",
+  "state": "ACTIVE"
+}
+
+---
+
+DELETE https://iam.googleapis.com/v1/locations/global/workforcePools/iamworkforcepool-${uniqueId}?alt=json
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} DeclarativeClientLib/0.0.1
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "name": "locations/global/workforcePools/iamworkforcepool-${uniqueId}/operations/${operationID}"
+}

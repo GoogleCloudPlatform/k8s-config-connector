@@ -62,6 +62,20 @@ attributeMapping:
 description: string
 disabled: boolean
 displayName: string
+extraAttributesOauth2Client:
+  attributesType: string
+  clientId: string
+  clientSecret:
+    value:
+      plainText:
+        value: string
+        valueFrom:
+          secretKeyRef:
+            key: string
+            name: string
+  issuerUri: string
+  queryParameters:
+    filter: string
 location: string
 oidc:
   clientId: string
@@ -144,6 +158,146 @@ workforcePoolRef:
         <td>
             <p><code class="apitype">string</code></p>
             <p>A user-specified display name for the provider. Cannot exceed 32 characters.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The OAuth 2.0 client configuration for retrieving additional user attributes from the identity provider.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.attributesType</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. Specifies the IdP and the type of claims to be fetched. Possible values: ATTRIBUTES_TYPE_UNSPECIFIED, AZURE_AD_GROUPS_MAIL, AZURE_AD_GROUPS_ID, AZURE_AD_GROUPS_DISPLAY_NAME</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientId</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. The OAuth 2.0 client ID used to retrieve extra attributes.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Required. The OAuth 2.0 client secret for retrieving extra attributes from the identity provider.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>The value of the client secret.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value.plainText</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Input only. The plain text of the client secret value.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value.plainText.value</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Value of the field. Cannot be used if 'valueFrom' is specified.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value.plainText.valueFrom</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Source for the field's value. Cannot be used if 'value' is specified.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value.plainText.valueFrom.secretKeyRef</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Reference to a value with the given key in the given Secret in the resource's namespace.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value.plainText.valueFrom.secretKeyRef.key</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Key that identifies the value to be extracted.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.clientSecret.value.plainText.valueFrom.secretKeyRef.name</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Name of the Secret to extract a value from.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.issuerUri</code></p>
+            <p><i>Required*</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. The OIDC identity provider's issuer URI. Must be a valid URI using the 'https' scheme.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.queryParameters</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The query parameters to include in the request for extra attributes.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>extraAttributesOauth2Client.queryParameters.filter</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Optional. The filter used to request specific records from IdP. In case of Microsoft Entra ID, it is used to filter groups based on 'displayName'.</p>
         </td>
     </tr>
     <tr>
@@ -412,6 +566,10 @@ conditions:
   reason: string
   status: string
   type: string
+extraAttributesOauth2Client:
+  clientSecret:
+    value:
+      thumbprint: string
 observedGeneration: integer
 oidc:
   clientSecret:
@@ -474,6 +632,34 @@ state: string
         <td>
             <p><code class="apitype">string</code></p>
             <p>Type is the type of the condition.</p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>extraAttributesOauth2Client</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>extraAttributesOauth2Client.clientSecret</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>extraAttributesOauth2Client.clientSecret.value</code></td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p></p>
+        </td>
+    </tr>
+    <tr>
+        <td><code>extraAttributesOauth2Client.clientSecret.value.thumbprint</code></td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Output only. A thumbprint to represent the current client secret value.</p>
         </td>
     </tr>
     <tr>

@@ -26,3 +26,4 @@ spec:
   description: "A sample workforce pool."
   disabled: false
   sessionDuration: "7200s"
+

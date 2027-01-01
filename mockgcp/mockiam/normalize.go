@@ -40,7 +40,9 @@ func (s *MockService) ConfigureVisitor(url string, replacements mockgcpregistry.
 	replacements.ReplacePath(".publicKeyData", DummyPublicKeyData)
 	replacements.ReplacePath(".keys[].publicKeyData", DummyPublicKeyData)
 
-	// Deny Policies
+	// WorkforcePoolProviders
+	replacements.ReplacePath(".oidc.clientSecret.value.thumbprint", "00000000-0000-0000-0000-000000000001")
+	replacements.ReplacePath(".extraAttributesOauth2Client.clientSecret.value.thumbprint", "00000000-0000-0000-0000-000000000001")
 	replacements.ReplacePath(".policy.etag", EtagPlaceholder)
 	replacements.ReplacePath(".policies[].etag", EtagPlaceholder)
 	replacements.ReplacePath(".policies[].createTime", mockgcpregistry.PlaceholderTimestamp)

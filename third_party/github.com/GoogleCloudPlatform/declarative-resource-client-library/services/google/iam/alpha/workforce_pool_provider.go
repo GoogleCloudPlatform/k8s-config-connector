@@ -31,8 +31,9 @@ type WorkforcePoolProvider struct {
 	State              *WorkforcePoolProviderStateEnum `json:"state"`
 	Disabled           *bool                           `json:"disabled"`
 	AttributeMapping   map[string]string               `json:"attributeMapping"`
-	AttributeCondition *string                         `json:"attributeCondition"`
-	Saml               *WorkforcePoolProviderSaml      `json:"saml"`
+	AttributeCondition *string                                           `json:"attributeCondition"`
+	ExtraAttributesOAuth2Client *WorkforcePoolProviderExtraAttributesOAuth2Client `json:"extraAttributesOauth2Client"`
+	Saml               *WorkforcePoolProviderSaml                        `json:"saml"`
 	Oidc               *WorkforcePoolProviderOidc      `json:"oidc"`
 	Location           *string                         `json:"location"`
 	WorkforcePool      *string                         `json:"workforcePool"`
@@ -395,14 +396,228 @@ func (r *WorkforcePoolProvider) ID() (string, error) {
 		"description":         dcl.ValueOrEmptyString(nr.Description),
 		"state":               dcl.ValueOrEmptyString(nr.State),
 		"disabled":            dcl.ValueOrEmptyString(nr.Disabled),
-		"attribute_mapping":   dcl.ValueOrEmptyString(nr.AttributeMapping),
-		"attribute_condition": dcl.ValueOrEmptyString(nr.AttributeCondition),
-		"saml":                dcl.ValueOrEmptyString(nr.Saml),
-		"oidc":                dcl.ValueOrEmptyString(nr.Oidc),
-		"location":            dcl.ValueOrEmptyString(nr.Location),
-		"workforce_pool":      dcl.ValueOrEmptyString(nr.WorkforcePool),
+		"attribute_mapping":                 dcl.ValueOrEmptyString(nr.AttributeMapping),
+		"attribute_condition":               dcl.ValueOrEmptyString(nr.AttributeCondition),
+		"extra_attributes_oauth2_client":    dcl.ValueOrEmptyString(nr.ExtraAttributesOAuth2Client),
+		"saml":                              dcl.ValueOrEmptyString(nr.Saml),
+		"oidc":                              dcl.ValueOrEmptyString(nr.Oidc),
+		"location":                          dcl.ValueOrEmptyString(nr.Location),
+		"workforce_pool":                    dcl.ValueOrEmptyString(nr.WorkforcePool),
 	}
 	return dcl.Nprintf("locations/{{location}}/workforcePools/{{workforce_pool}}/providers/{{name}}", params), nil
+}
+
+// The enum WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum.
+type WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum string
+
+// WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnumRef returns a *WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum with the value of string s
+// If the empty string is provided, nil is returned.
+func WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnumRef(s string) *WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum {
+	v := WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum(s)
+	return &v
+}
+
+func (v WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum) Validate() error {
+	if string(v) == "" {
+		// Empty enum is okay.
+		return nil
+	}
+	for _, s := range []string{"ATTRIBUTES_TYPE_UNSPECIFIED", "AZURE_AD_GROUPS_MAIL", "AZURE_AD_GROUPS_ID", "AZURE_AD_GROUPS_DISPLAY_NAME"} {
+		if string(v) == s {
+			return nil
+		}
+	}
+	return &dcl.EnumInvalidError{
+		Enum:  "WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum",
+		Value: string(v),
+		Valid: []string{},
+	}
+}
+
+type WorkforcePoolProviderExtraAttributesOAuth2Client struct {
+	empty           bool                                                                 `json:"-"`
+	AttributesType  *WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnum `json:"attributesType"`
+	ClientId        *string                                                              `json:"clientId"`
+	ClientSecret    *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret        `json:"clientSecret"`
+	IssuerUri       *string                                                              `json:"issuerUri"`
+	QueryParameters *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters     `json:"queryParameters"`
+}
+
+type jsonWorkforcePoolProviderExtraAttributesOAuth2Client WorkforcePoolProviderExtraAttributesOAuth2Client
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2Client) UnmarshalJSON(data []byte) error {
+	var res jsonWorkforcePoolProviderExtraAttributesOAuth2Client
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyWorkforcePoolProviderExtraAttributesOAuth2Client
+	} else {
+		r.AttributesType = res.AttributesType
+		r.ClientId = res.ClientId
+		r.ClientSecret = res.ClientSecret
+		r.IssuerUri = res.IssuerUri
+		r.QueryParameters = res.QueryParameters
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this WorkforcePoolProviderExtraAttributesOAuth2Client is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyWorkforcePoolProviderExtraAttributesOAuth2Client *WorkforcePoolProviderExtraAttributesOAuth2Client = &WorkforcePoolProviderExtraAttributesOAuth2Client{empty: true}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2Client) Empty() bool {
+	return r.empty
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2Client) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2Client) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
+}
+
+type WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret struct {
+	empty bool                                                               `json:"-"`
+	Value *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue `json:"value"`
+}
+
+type jsonWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) UnmarshalJSON(data []byte) error {
+	var res jsonWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret
+	} else {
+		r.Value = res.Value
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret = &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret{empty: true}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) Empty() bool {
+	return r.empty
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
+}
+
+type WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue struct {
+	empty      bool    `json:"-"`
+	PlainText  *string `json:"plainText"`
+	Thumbprint *string `json:"thumbprint"`
+}
+
+type jsonWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) UnmarshalJSON(data []byte) error {
+	var res jsonWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue
+	} else {
+		r.PlainText = res.PlainText
+		r.Thumbprint = res.Thumbprint
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue = &WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue{empty: true}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) Empty() bool {
+	return r.empty
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
+}
+
+type WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters struct {
+	empty  bool    `json:"-"`
+	Filter *string `json:"filter"`
+}
+
+type jsonWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) UnmarshalJSON(data []byte) error {
+	var res jsonWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters
+	} else {
+		r.Filter = res.Filter
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters = &WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters{empty: true}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) Empty() bool {
+	return r.empty
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
 }
 
 const WorkforcePoolProviderMaxPage = -1

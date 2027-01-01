@@ -57,6 +57,40 @@ func WorkforcePoolProviderToUnstructured(r *dclService.WorkforcePoolProvider) *u
 	if r.Name != nil {
 		u.Object["name"] = *r.Name
 	}
+	if r.ExtraAttributesOAuth2Client != nil && r.ExtraAttributesOAuth2Client != dclService.EmptyWorkforcePoolProviderExtraAttributesOAuth2Client {
+		rExtraAttributesOAuth2Client := make(map[string]interface{})
+		if r.ExtraAttributesOAuth2Client.AttributesType != nil {
+			rExtraAttributesOAuth2Client["attributesType"] = string(*r.ExtraAttributesOAuth2Client.AttributesType)
+		}
+		if r.ExtraAttributesOAuth2Client.ClientId != nil {
+			rExtraAttributesOAuth2Client["clientId"] = *r.ExtraAttributesOAuth2Client.ClientId
+		}
+		if r.ExtraAttributesOAuth2Client.ClientSecret != nil && r.ExtraAttributesOAuth2Client.ClientSecret != dclService.EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret {
+			rExtraAttributesOAuth2ClientClientSecret := make(map[string]interface{})
+			if r.ExtraAttributesOAuth2Client.ClientSecret.Value != nil && r.ExtraAttributesOAuth2Client.ClientSecret.Value != dclService.EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue {
+				rExtraAttributesOAuth2ClientClientSecretValue := make(map[string]interface{})
+				if r.ExtraAttributesOAuth2Client.ClientSecret.Value.PlainText != nil {
+				rExtraAttributesOAuth2ClientClientSecretValue["plainText"] = *r.ExtraAttributesOAuth2Client.ClientSecret.Value.PlainText
+				}
+				if r.ExtraAttributesOAuth2Client.ClientSecret.Value.Thumbprint != nil {
+				rExtraAttributesOAuth2ClientClientSecretValue["thumbprint"] = *r.ExtraAttributesOAuth2Client.ClientSecret.Value.Thumbprint
+				}
+				rExtraAttributesOAuth2ClientClientSecret["value"] = rExtraAttributesOAuth2ClientClientSecretValue
+			}
+			rExtraAttributesOAuth2Client["clientSecret"] = rExtraAttributesOAuth2ClientClientSecret
+		}
+		if r.ExtraAttributesOAuth2Client.IssuerUri != nil {
+			rExtraAttributesOAuth2Client["issuerUri"] = *r.ExtraAttributesOAuth2Client.IssuerUri
+		}
+		if r.ExtraAttributesOAuth2Client.QueryParameters != nil && r.ExtraAttributesOAuth2Client.QueryParameters != dclService.EmptyWorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters {
+			rExtraAttributesOAuth2ClientQueryParameters := make(map[string]interface{})
+			if r.ExtraAttributesOAuth2Client.QueryParameters.Filter != nil {
+				rExtraAttributesOAuth2ClientQueryParameters["filter"] = *r.ExtraAttributesOAuth2Client.QueryParameters.Filter
+			}
+			rExtraAttributesOAuth2Client["queryParameters"] = rExtraAttributesOAuth2ClientQueryParameters
+		}
+		u.Object["extraAttributesOauth2Client"] = rExtraAttributesOAuth2Client
+	}
 	if r.Oidc != nil && r.Oidc != dclService.EmptyWorkforcePoolProviderOidc {
 		rOidc := make(map[string]interface{})
 		if r.Oidc.ClientId != nil {
@@ -170,6 +204,76 @@ func UnstructuredToWorkforcePoolProvider(u *unstructured.Resource) (*dclService.
 			r.Name = dcl.String(s)
 		} else {
 			return nil, fmt.Errorf("r.Name: expected string")
+		}
+	}
+	if _, ok := u.Object["extraAttributesOauth2Client"]; ok {
+		if rExtraAttributesOAuth2Client, ok := u.Object["extraAttributesOauth2Client"].(map[string]interface{}); ok {
+			r.ExtraAttributesOAuth2Client = &dclService.WorkforcePoolProviderExtraAttributesOAuth2Client{}
+			if _, ok := rExtraAttributesOAuth2Client["attributesType"]; ok {
+				if s, ok := rExtraAttributesOAuth2Client["attributesType"].(string); ok {
+					r.ExtraAttributesOAuth2Client.AttributesType = dclService.WorkforcePoolProviderExtraAttributesOAuth2ClientAttributesTypeEnumRef(s)
+				} else {
+					return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.AttributesType: expected string")
+				}
+			}
+			if _, ok := rExtraAttributesOAuth2Client["clientId"]; ok {
+				if s, ok := rExtraAttributesOAuth2Client["clientId"].(string); ok {
+					r.ExtraAttributesOAuth2Client.ClientId = dcl.String(s)
+				} else {
+					return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.ClientId: expected string")
+				}
+			}
+			if _, ok := rExtraAttributesOAuth2Client["clientSecret"]; ok {
+				if rExtraAttributesOAuth2ClientClientSecret, ok := rExtraAttributesOAuth2Client["clientSecret"].(map[string]interface{}); ok {
+					r.ExtraAttributesOAuth2Client.ClientSecret = &dclService.WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecret{}
+					if _, ok := rExtraAttributesOAuth2ClientClientSecret["value"]; ok {
+						if rExtraAttributesOAuth2ClientClientSecretValue, ok := rExtraAttributesOAuth2ClientClientSecret["value"].(map[string]interface{}); ok {
+							r.ExtraAttributesOAuth2Client.ClientSecret.Value = &dclService.WorkforcePoolProviderExtraAttributesOAuth2ClientClientSecretValue{}
+							if _, ok := rExtraAttributesOAuth2ClientClientSecretValue["plainText"]; ok {
+								if s, ok := rExtraAttributesOAuth2ClientClientSecretValue["plainText"].(string); ok {
+									r.ExtraAttributesOAuth2Client.ClientSecret.Value.PlainText = dcl.String(s)
+								} else {
+									return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.ClientSecret.Value.PlainText: expected string")
+								}
+							}
+							if _, ok := rExtraAttributesOAuth2ClientClientSecretValue["thumbprint"]; ok {
+								if s, ok := rExtraAttributesOAuth2ClientClientSecretValue["thumbprint"].(string); ok {
+									r.ExtraAttributesOAuth2Client.ClientSecret.Value.Thumbprint = dcl.String(s)
+								} else {
+									return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.ClientSecret.Value.Thumbprint: expected string")
+								}
+							}
+						} else {
+							return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.ClientSecret.Value: expected map[string]interface{}")
+						}
+					}
+				} else {
+					return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.ClientSecret: expected map[string]interface{}")
+				}
+			}
+			if _, ok := rExtraAttributesOAuth2Client["issuerUri"]; ok {
+				if s, ok := rExtraAttributesOAuth2Client["issuerUri"].(string); ok {
+					r.ExtraAttributesOAuth2Client.IssuerUri = dcl.String(s)
+				} else {
+					return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.IssuerUri: expected string")
+				}
+			}
+			if _, ok := rExtraAttributesOAuth2Client["queryParameters"]; ok {
+				if rExtraAttributesOAuth2ClientQueryParameters, ok := rExtraAttributesOAuth2Client["queryParameters"].(map[string]interface{}); ok {
+					r.ExtraAttributesOAuth2Client.QueryParameters = &dclService.WorkforcePoolProviderExtraAttributesOAuth2ClientQueryParameters{}
+					if _, ok := rExtraAttributesOAuth2ClientQueryParameters["filter"]; ok {
+						if s, ok := rExtraAttributesOAuth2ClientQueryParameters["filter"].(string); ok {
+							r.ExtraAttributesOAuth2Client.QueryParameters.Filter = dcl.String(s)
+						} else {
+							return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.QueryParameters.Filter: expected string")
+						}
+					}
+				} else {
+					return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client.QueryParameters: expected map[string]interface{}")
+				}
+			}
+		} else {
+			return nil, fmt.Errorf("r.ExtraAttributesOAuth2Client: expected map[string]interface{}")
 		}
 	}
 	if _, ok := u.Object["oidc"]; ok {
