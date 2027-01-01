@@ -160,7 +160,10 @@ template:
       name: string
       namespace: string
     executionEnvironment: string
+    gpuZonalRedundancyDisabled: boolean
     maxRetries: integer
+    nodeSelector:
+      accelerator: string
     serviceAccountRef:
       external: string
       name: string
@@ -1142,12 +1145,42 @@ template:
     </tr>
     <tr>
         <td>
+            <p><code>template.template.gpuZonalRedundancyDisabled</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">boolean</code></p>
+            <p>Optional. True if GPU zonal redundancy is disabled on this task template.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
             <p><code>template.template.maxRetries</code></p>
             <p><i>Optional</i></p>
         </td>
         <td>
             <p><code class="apitype">integer</code></p>
             <p>Number of retries allowed per Task, before marking this Task failed. Defaults to 3.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.template.nodeSelector</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">object</code></p>
+            <p>Optional. The node selector for the task template.</p>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <p><code>template.template.nodeSelector.accelerator</code></p>
+            <p><i>Optional</i></p>
+        </td>
+        <td>
+            <p><code class="apitype">string</code></p>
+            <p>Required. GPU accelerator type to attach to an instance.</p>
         </td>
     </tr>
     <tr>

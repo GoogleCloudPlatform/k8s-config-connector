@@ -1,0 +1,17 @@
+6d5
+<     cnrm.cloud.google.com/state-into-spec: absent
+10c9
+<   generation: 3
+---
+>   generation: 2
+20d18
+<   resourceID: runjob-${uniqueId}
+46a45,46
+>   externalRef: projects/${projectId}/locations/us-central1/jobs/runjob-${uniqueId}
+>   lastModifiedCookie: normalized-cookie
+48c48,50
+<   observedGeneration: 3
+---
+>   latestCreatedExecution:
+>   - {}
+>   observedGeneration: 2

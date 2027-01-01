@@ -42,6 +42,16 @@
   - Added `runservicegcs` fixture requiring `executionEnvironment: EXECUTION_ENVIRONMENT_GEN2` for GCS FUSE mounting, tested in-place mutation of `readOnly` and `mountOptions` in `update.yaml`, and recorded live GCP traffic with `RECORD_AUDIT_PROBE=1`.
   - Verified MockGCP alignment and passing presubmits across all 26 fixtures for `run`.
 
+### [2026-12-16] TF Field: Add template.template.nodeSelector, template.template.gpuZonalRedundancyDisabled to RunJob
+- **Context**: Adding support for `spec.template.template.nodeSelector` and `spec.template.template.gpuZonalRedundancyDisabled` on `RunJob` (`run.cnrm.cloud.google.com/v1beta1`), which is a dual-controller resource (`DefaultController: Terraform`, `SupportedControllers: [Direct, Terraform]`).
+- **Decisions & Implementation**:
+  - Patched vendored TPG Beta (`third_party/github.com/hashicorp/terraform-provider-google-beta/google-beta/services/cloudrunv2/resource_cloud_run_v2_job.go`) to add `gpu_zonal_redundancy_disabled` (optional boolean) and `node_selector` (optional list with `accelerator` string) under `template.template` schema.
+  - Implemented `flattenCloudRunV2JobTemplateTemplateNodeSelector` and `flattenCloudRunV2JobTemplateTemplateGpuZonalRedundancyDisabled` along with expander functions; ensured nil is returned when accelerator is empty/unset to avoid spurious diffs on upgrade.
+  - Aligned Direct controller: uncommented `NodeSelector` and `GpuZonalRedundancyDisabled` in `apis/run/v1beta1/runjob_types.go`, generated types and mappers via `apis/run/generate.sh`, removed from `runjob_fuzzer.go`'s `Unimplemented_NotYetTriaged`, and verified round-trip fuzzer with `TestFocusedMappers/RunJob`.
+  - Regenerated CRD manifests and docs (`make manifests` and `make resource-docs`).
+  - Added `runjobgpu` fixture with `create.yaml` and `update.yaml` exercising GPU accelerator (`nvidia-l4`), `gpuZonalRedundancyDisabled: true`, and container limits; recorded authentic real GCP golden logs (`_http.log`) and audit probe (`_audit_probe.log`) using `RECORD_AUDIT_PROBE=1 hack/record-gcp`.
+  - Aligned MockGCP via `hack/compare-mock` and verified 100% pass across all 28 `run` fixtures via `dev/ci/presubmits/tests-e2e-fixtures-suite run` and `TestGoldenLogAlignment`.
+
 ### [2026-12-17] TF Field: Add iapEnabled to RunService
 - **Context**: Adding support for `spec.iapEnabled` on `RunService` (`run.cnrm.cloud.google.com/v1beta1`) managed by the Terraform-default controller (`google_cloud_run_v2_service`).
 - **Decisions & Implementation**:

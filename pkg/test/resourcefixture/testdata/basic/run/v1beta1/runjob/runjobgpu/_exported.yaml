@@ -1,0 +1,30 @@
+apiVersion: run.cnrm.cloud.google.com/v1beta1
+kind: RunJob
+metadata:
+  name: runjob-${uniqueId}
+spec:
+  launchStage: GA
+  location: us-central1
+  projectRef:
+    external: ${projectId}
+  template:
+    taskCount: 2
+    template:
+      containers:
+      - env:
+        - name: TEST_ENV
+          value: updated-val
+        image: us-docker.pkg.dev/cloudrun/container/hello
+        resources:
+          limits:
+            cpu: "4"
+            memory: 16Gi
+            nvidia.com/gpu: "1"
+      executionEnvironment: EXECUTION_ENVIRONMENT_GEN2
+      gpuZonalRedundancyDisabled: true
+      maxRetries: 3
+      nodeSelector:
+        accelerator: nvidia-l4
+      serviceAccountRef:
+        external: ${projectNumber}-compute@developer.gserviceaccount.com
+      timeout: 10m0s

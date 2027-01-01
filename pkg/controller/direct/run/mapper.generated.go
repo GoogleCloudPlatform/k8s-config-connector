@@ -1064,6 +1064,22 @@ func NodeSelector_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmrunv1alpha1
 	out.Accelerator = direct.ValueOf(in.Accelerator)
 	return out
 }
+func NodeSelector_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.NodeSelector) *krmrunv1beta1.NodeSelector {
+	if in == nil {
+		return nil
+	}
+	out := &krmrunv1beta1.NodeSelector{}
+	out.Accelerator = direct.LazyPtr(in.GetAccelerator())
+	return out
+}
+func NodeSelector_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.NodeSelector) *pb.NodeSelector {
+	if in == nil {
+		return nil
+	}
+	out := &pb.NodeSelector{}
+	out.Accelerator = direct.ValueOf(in.Accelerator)
+	return out
+}
 func NodeSelectorWithRequired_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.NodeSelector) *krmrunv1alpha1.NodeSelectorWithRequired {
 	if in == nil {
 		return nil
@@ -1955,8 +1971,8 @@ func TaskTemplate_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.TaskTempla
 		out.EncryptionKeyRef = &krmkmsv1beta1.KMSCryptoKeyRef{External: in.GetEncryptionKey()}
 	}
 	out.VPCAccess = VPCAccess_v1beta1_FromProto(mapCtx, in.GetVpcAccess())
-	// MISSING: NodeSelector
-	// MISSING: GpuZonalRedundancyDisabled
+	out.NodeSelector = NodeSelector_v1beta1_FromProto(mapCtx, in.GetNodeSelector())
+	out.GpuZonalRedundancyDisabled = in.GpuZonalRedundancyDisabled
 	// MISSING: WorkloadIdentityConfig
 	return out
 }
@@ -1980,8 +1996,8 @@ func TaskTemplate_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmrunv1beta1.T
 		out.EncryptionKey = in.EncryptionKeyRef.External
 	}
 	out.VpcAccess = VPCAccess_v1beta1_ToProto(mapCtx, in.VPCAccess)
-	// MISSING: NodeSelector
-	// MISSING: GpuZonalRedundancyDisabled
+	out.NodeSelector = NodeSelector_v1beta1_ToProto(mapCtx, in.NodeSelector)
+	out.GpuZonalRedundancyDisabled = in.GpuZonalRedundancyDisabled
 	// MISSING: WorkloadIdentityConfig
 	return out
 }
