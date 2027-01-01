@@ -27,47 +27,39 @@ package iam
 import (
 	pb "cloud.google.com/go/iam/admin/apiv1/adminpb"
 	iampb "cloud.google.com/go/iam/apiv2/iampb"
-	krmiamv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1alpha1"
 	krmiamv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/iam/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
 
-/* found existing non-generated mapping function "DenyRule_v1alpha1_FromProto", skipping
-func DenyRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *iampb.DenyRule) *krmiamv1alpha1.DenyRule {
+func DenyRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *iampb.DenyRule) *krmiamv1beta1.DenyRule {
 	if in == nil {
 		return nil
 	}
-	out := &krmiamv1alpha1.DenyRule{}
+	out := &krmiamv1beta1.DenyRule{}
 	out.DeniedPrincipals = in.DeniedPrincipals
 	out.ExceptionPrincipals = in.ExceptionPrincipals
 	out.DeniedPermissions = in.DeniedPermissions
 	out.ExceptionPermissions = in.ExceptionPermissions
-	out.DenialCondition = Expr_v1alpha1_FromProto(mapCtx, in.GetDenialCondition())
+	out.DenialCondition = Expr_v1beta1_FromProto(mapCtx, in.GetDenialCondition())
 	return out
 }
-*/
-
-/*
-found existing non-generated mapping function "DenyRule_v1alpha1_ToProto", skipping
-
-	func DenyRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmiamv1alpha1.DenyRule) *iampb.DenyRule {
-		if in == nil {
-			return nil
-		}
-		out := &iampb.DenyRule{}
-		out.DeniedPrincipals = in.DeniedPrincipals
-		out.ExceptionPrincipals = in.ExceptionPrincipals
-		out.DeniedPermissions = in.DeniedPermissions
-		out.ExceptionPermissions = in.ExceptionPermissions
-		out.DenialCondition = Expr_v1alpha1_ToProto(mapCtx, in.DenialCondition)
-		return out
-	}
-*/
-func IAMDenyPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *iampb.Policy) *krmiamv1alpha1.IAMDenyPolicySpec {
+func DenyRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.DenyRule) *iampb.DenyRule {
 	if in == nil {
 		return nil
 	}
-	out := &krmiamv1alpha1.IAMDenyPolicySpec{}
+	out := &iampb.DenyRule{}
+	out.DeniedPrincipals = in.DeniedPrincipals
+	out.ExceptionPrincipals = in.ExceptionPrincipals
+	out.DeniedPermissions = in.DeniedPermissions
+	out.ExceptionPermissions = in.ExceptionPermissions
+	out.DenialCondition = Expr_v1beta1_ToProto(mapCtx, in.DenialCondition)
+	return out
+}
+func IAMDenyPolicySpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *iampb.Policy) *krmiamv1beta1.IAMDenyPolicySpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmiamv1beta1.IAMDenyPolicySpec{}
 	// MISSING: Name
 	// MISSING: Uid
 	// MISSING: Kind
@@ -77,11 +69,11 @@ func IAMDenyPolicySpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *iampb.P
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
 	// MISSING: DeleteTime
-	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, PolicyRule_v1alpha1_FromProto)
+	out.Rules = direct.Slice_FromProto(mapCtx, in.Rules, PolicyRule_v1beta1_FromProto)
 	// MISSING: ManagingAuthority
 	return out
 }
-func IAMDenyPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmiamv1alpha1.IAMDenyPolicySpec) *iampb.Policy {
+func IAMDenyPolicySpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.IAMDenyPolicySpec) *iampb.Policy {
 	if in == nil {
 		return nil
 	}
@@ -95,7 +87,7 @@ func IAMDenyPolicySpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmiamv1a
 	// MISSING: CreateTime
 	// MISSING: UpdateTime
 	// MISSING: DeleteTime
-	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, PolicyRule_v1alpha1_ToProto)
+	out.Rules = direct.Slice_ToProto(mapCtx, in.Rules, PolicyRule_v1beta1_ToProto)
 	// MISSING: ManagingAuthority
 	return out
 }
@@ -201,21 +193,21 @@ func IAMServiceAccountSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiam
 	out.Disabled = direct.ValueOf(in.Disabled)
 	return out
 }
-func PolicyRule_v1alpha1_FromProto(mapCtx *direct.MapContext, in *iampb.PolicyRule) *krmiamv1alpha1.PolicyRule {
+func PolicyRule_v1beta1_FromProto(mapCtx *direct.MapContext, in *iampb.PolicyRule) *krmiamv1beta1.PolicyRule {
 	if in == nil {
 		return nil
 	}
-	out := &krmiamv1alpha1.PolicyRule{}
-	out.DenyRule = DenyRule_v1alpha1_FromProto(mapCtx, in.GetDenyRule())
+	out := &krmiamv1beta1.PolicyRule{}
+	out.DenyRule = DenyRule_v1beta1_FromProto(mapCtx, in.GetDenyRule())
 	out.Description = direct.LazyPtr(in.GetDescription())
 	return out
 }
-func PolicyRule_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmiamv1alpha1.PolicyRule) *iampb.PolicyRule {
+func PolicyRule_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmiamv1beta1.PolicyRule) *iampb.PolicyRule {
 	if in == nil {
 		return nil
 	}
 	out := &iampb.PolicyRule{}
-	if oneof := DenyRule_v1alpha1_ToProto(mapCtx, in.DenyRule); oneof != nil {
+	if oneof := DenyRule_v1beta1_ToProto(mapCtx, in.DenyRule); oneof != nil {
 		out.Kind = &iampb.PolicyRule_DenyRule{DenyRule: oneof}
 	}
 	out.Description = direct.ValueOf(in.Description)

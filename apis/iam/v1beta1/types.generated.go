@@ -16,142 +16,131 @@
 // +generated:types
 // krm.group: iam.cnrm.cloud.google.com
 // krm.version: v1beta1
-// proto.service: google.iam.admin.v1
-// resource: IAMServiceAccountKey:ServiceAccountKey
-// resource: IAMServiceAccount:ServiceAccount
+// proto.service: google.iam.v2
+// resource: IAMDenyPolicy:Policy
 
 package v1beta1
 
-/* found existing non-generated go type with proto tag "google.iam.admin.v1.ServiceAccount", skipping
+// +kcc:proto=google.iam.v2.DenyRule
+type DenyRule struct {
+	// The identities that are prevented from using one or more permissions on
+	//  Google Cloud resources. This field can contain the following values:
+	//
+	//  * `principalSet://goog/public:all`: A special identifier that represents
+	//    any principal that is on the internet, even if they do not have a Google
+	//    Account or are not logged in.
+	//
+	//  * `principal://goog/subject/{email_id}`: A specific Google Account.
+	//    Includes Gmail, Cloud Identity, and Google Workspace user accounts. For
+	//    example, `principal://goog/subject/alice@example.com`.
+	//
+	//  * `deleted:principal://goog/subject/{email_id}?uid={uid}`: A specific
+	//    Google Account that was deleted recently. For example,
+	//    `deleted:principal://goog/subject/alice@example.com?uid=1234567890`. If
+	//    the Google Account is recovered, this identifier reverts to the standard
+	//    identifier for a Google Account.
+	//
+	//  * `principalSet://goog/group/{group_id}`: A Google group. For example,
+	//    `principalSet://goog/group/admins@example.com`.
+	//
+	//  * `deleted:principalSet://goog/group/{group_id}?uid={uid}`: A Google group
+	//    that was deleted recently. For example,
+	//    `deleted:principalSet://goog/group/admins@example.com?uid=1234567890`. If
+	//    the Google group is restored, this identifier reverts to the standard
+	//    identifier for a Google group.
+	//
+	//  * `principal://iam.googleapis.com/projects/-/serviceAccounts/{service_account_id}`:
+	//    A Google Cloud service account. For example,
+	//    `principal://iam.googleapis.com/projects/-/serviceAccounts/my-service-account@iam.gserviceaccount.com`.
+	//
+	//  * `deleted:principal://iam.googleapis.com/projects/-/serviceAccounts/{service_account_id}?uid={uid}`:
+	//    A Google Cloud service account that was deleted recently. For example,
+	//    `deleted:principal://iam.googleapis.com/projects/-/serviceAccounts/my-service-account@iam.gserviceaccount.com?uid=1234567890`.
+	//    If the service account is undeleted, this identifier reverts to the
+	//    standard identifier for a service account.
+	//
+	//  * `principalSet://goog/cloudIdentityCustomerId/{customer_id}`: All of the
+	//    principals associated with the specified Google Workspace or Cloud
+	//    Identity customer ID. For example,
+	//    `principalSet://goog/cloudIdentityCustomerId/C01Abc35`.
+	// +kcc:proto:field=google.iam.v2.DenyRule.denied_principals
+	DeniedPrincipals []string `json:"deniedPrincipals,omitempty"`
 
-// +kcc:proto=google.iam.admin.v1.ServiceAccount
-type ServiceAccount struct {
-	// The resource name of the service account.
+	// The identities that are excluded from the deny rule, even if they are
+	//  listed in the `denied_principals`. For example, you could add a Google
+	//  group to the `denied_principals`, then exclude specific users who belong to
+	//  that group.
 	//
-	//  Use one of the following formats:
-	//
-	//  * `projects/{PROJECT_ID}/serviceAccounts/{EMAIL_ADDRESS}`
-	//  * `projects/{PROJECT_ID}/serviceAccounts/{UNIQUE_ID}`
-	//
-	//  As an alternative, you can use the `-` wildcard character instead of the
-	//  project ID:
-	//
-	//  * `projects/-/serviceAccounts/{EMAIL_ADDRESS}`
-	//  * `projects/-/serviceAccounts/{UNIQUE_ID}`
-	//
-	//  When possible, avoid using the `-` wildcard character, because it can cause
-	//  response messages to contain misleading error codes. For example, if you
-	//  try to get the service account
-	//  `projects/-/serviceAccounts/fake@example.com`, which does not exist, the
-	//  response contains an HTTP `403 Forbidden` error instead of a `404 Not
-	//  Found` error.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.name
-	Name *string `json:"name,omitempty"`
+	//  This field can contain the same values as the `denied_principals` field,
+	//  excluding `principalSet://goog/public:all`, which represents all users on
+	//  the internet.
+	// +kcc:proto:field=google.iam.v2.DenyRule.exception_principals
+	ExceptionPrincipals []string `json:"exceptionPrincipals,omitempty"`
 
-	// Optional. A user-specified, human-readable name for the service account. The maximum
-	//  length is 100 UTF-8 bytes.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.display_name
-	DisplayName *string `json:"displayName,omitempty"`
+	// The permissions that are explicitly denied by this rule. Each permission
+	//  uses the format `{service_fqdn}/{resource}.{verb}`, where `{service_fqdn}`
+	//  is the fully qualified domain name for the service. For example,
+	//  `iam.googleapis.com/roles.list`.
+	// +kcc:proto:field=google.iam.v2.DenyRule.denied_permissions
+	DeniedPermissions []string `json:"deniedPermissions,omitempty"`
 
-	// Deprecated. Do not use.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.etag
-	Etag []byte `json:"etag,omitempty"`
+	// Specifies the permissions that this rule excludes from the set of denied
+	//  permissions given by `denied_permissions`. If a permission appears in
+	//  `denied_permissions` _and_ in `exception_permissions` then it will _not_ be
+	//  denied.
+	//
+	//  The excluded permissions can be specified using the same syntax as
+	//  `denied_permissions`.
+	// +kcc:proto:field=google.iam.v2.DenyRule.exception_permissions
+	ExceptionPermissions []string `json:"exceptionPermissions,omitempty"`
 
-	// Optional. A user-specified, human-readable description of the service account. The
-	//  maximum length is 256 UTF-8 bytes.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.description
+	// The condition that determines whether this deny rule applies to a request.
+	//  If the condition expression evaluates to `true`, then the deny rule is
+	//  applied; otherwise, the deny rule is not applied.
+	//
+	//  Each deny rule is evaluated independently. If this deny rule does not apply
+	//  to a request, other deny rules might still apply.
+	//
+	//  The condition can use CEL functions that evaluate
+	//  [resource
+	//  tags](https://cloud.google.com/iam/help/conditions/resource-tags). Other
+	//  functions and operators are not supported.
+	// +kcc:proto:field=google.iam.v2.DenyRule.denial_condition
+	DenialCondition *Expr `json:"denialCondition,omitempty"`
+}
+
+// +kcc:proto=google.iam.v2.PolicyRule
+type PolicyRule struct {
+	// A rule for a deny policy.
+	// +kcc:proto:field=google.iam.v2.PolicyRule.deny_rule
+	DenyRule *DenyRule `json:"denyRule,omitempty"`
+
+	// A user-specified description of the rule. This value can be up to 256
+	//  characters.
+	// +kcc:proto:field=google.iam.v2.PolicyRule.description
 	Description *string `json:"description,omitempty"`
 }
-*/
 
-/* found existing non-generated go type with proto tag "google.iam.admin.v1.ServiceAccountKey", skipping
+// +kcc:proto=google.type.Expr
+type Expr struct {
+	// Textual representation of an expression in Common Expression Language
+	//  syntax.
+	// +kcc:proto:field=google.type.Expr.expression
+	Expression *string `json:"expression,omitempty"`
 
-// +kcc:proto=google.iam.admin.v1.ServiceAccountKey
-type ServiceAccountKey struct {
-	// The resource name of the service account key in the following format
-	//  `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}/keys/{key}`.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.name
-	Name *string `json:"name,omitempty"`
+	// Optional. Title for the expression, i.e. a short string describing
+	//  its purpose. This can be used e.g. in UIs which allow to enter the
+	//  expression.
+	// +kcc:proto:field=google.type.Expr.title
+	Title *string `json:"title,omitempty"`
 
-	// The output format for the private key.
-	//  Only provided in `CreateServiceAccountKey` responses, not
-	//  in `GetServiceAccountKey` or `ListServiceAccountKey` responses.
-	//
-	//  Google never exposes system-managed private keys, and never retains
-	//  user-managed private keys.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.private_key_type
-	PrivateKeyType *string `json:"privateKeyType,omitempty"`
+	// Optional. Description of the expression. This is a longer text which
+	//  describes the expression, e.g. when hovered over it in a UI.
+	// +kcc:proto:field=google.type.Expr.description
+	Description *string `json:"description,omitempty"`
 
-	// Specifies the algorithm (and possibly key size) for the key.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.key_algorithm
-	KeyAlgorithm *string `json:"keyAlgorithm,omitempty"`
-
-	// The private key data. Only provided in `CreateServiceAccountKey`
-	//  responses. Make sure to keep the private key data secure because it
-	//  allows for the assertion of the service account identity.
-	//  When base64 decoded, the private key data can be used to authenticate with
-	//  Google API client libraries and with
-	//  <a href="/sdk/gcloud/reference/auth/activate-service-account">gcloud
-	//  auth activate-service-account</a>.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.private_key_data
-	PrivateKeyData []byte `json:"privateKeyData,omitempty"`
-
-	// The public key data. Only provided in `GetServiceAccountKey` responses.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.public_key_data
-	PublicKeyData []byte `json:"publicKeyData,omitempty"`
-
-	// The key can be used after this timestamp.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.valid_after_time
-	ValidAfterTime *string `json:"validAfterTime,omitempty"`
-
-	// The key can be used before this timestamp.
-	//  For system-managed key pairs, this timestamp is the end time for the
-	//  private key signing operation. The public key could still be used
-	//  for verification for a few hours after this time.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.valid_before_time
-	ValidBeforeTime *string `json:"validBeforeTime,omitempty"`
-
-	// The key origin.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.key_origin
-	KeyOrigin *string `json:"keyOrigin,omitempty"`
-
-	// The key type.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.key_type
-	KeyType *string `json:"keyType,omitempty"`
-
-	// The key status.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccountKey.disabled
-	Disabled *bool `json:"disabled,omitempty"`
+	// Optional. String indicating the location of the expression for error
+	//  reporting, e.g. a file name and a position in the file.
+	// +kcc:proto:field=google.type.Expr.location
+	Location *string `json:"location,omitempty"`
 }
-*/
-
-/* found existing non-generated go type with proto tag "google.iam.admin.v1.ServiceAccount", skipping
-
-// +kcc:observedstate:proto=google.iam.admin.v1.ServiceAccount
-type ServiceAccountObservedState struct {
-	// Output only. The ID of the project that owns the service account.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.project_id
-	ProjectID *string `json:"projectID,omitempty"`
-
-	// Output only. The unique, stable numeric ID for the service account.
-	//
-	//  Each service account retains its unique ID even if you delete the service
-	//  account. For example, if you delete a service account, then create a new
-	//  service account with the same name, the new service account has a different
-	//  unique ID than the deleted service account.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.unique_id
-	UniqueID *string `json:"uniqueID,omitempty"`
-
-	// Output only. The email address of the service account.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.email
-	Email *string `json:"email,omitempty"`
-
-	// Output only. The OAuth 2.0 client ID for the service account.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.oauth2_client_id
-	OAUTH2ClientID *string `json:"oauth2ClientID,omitempty"`
-
-	// Output only. Whether the service account is disabled.
-	// +kcc:proto:field=google.iam.admin.v1.ServiceAccount.disabled
-	Disabled *bool `json:"disabled,omitempty"`
-}
-*/
