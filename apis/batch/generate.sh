@@ -32,6 +32,23 @@ cd ${REPO_ROOT}/dev/tools/controllerbuilder
 ./generate-proto.sh
 
 
+BATCH_API_DIR="${REPO_ROOT}/apis/batch/v1alpha1"
+BATCH_TYPES_BACKUP="${REPO_ROOT}/.build/batch_types.generated.go.bak"
+mkdir -p "${REPO_ROOT}/.build"
+cleanup_batch_types() {
+  if [[ -f "${BATCH_TYPES_BACKUP}" ]]; then
+    mv -f "${BATCH_TYPES_BACKUP}" "${BATCH_API_DIR}/types.generated.go"
+  fi
+}
+trap cleanup_batch_types EXIT
+
+if [[ -f "${BATCH_API_DIR}/types.generated.go" ]]; then
+  cp "${BATCH_API_DIR}/types.generated.go" "${BATCH_TYPES_BACKUP}"
+fi
+if [[ -f "${BATCH_API_DIR}/resourceallowance_types.generated.go" ]]; then
+  cp "${BATCH_API_DIR}/resourceallowance_types.generated.go" "${BATCH_API_DIR}/types.generated.go"
+fi
+
 # Generate ResourceAllowance from v1alpha
 ${CONTROLLERBUILDER} generate-types \
     --service google.cloud.batch.v1alpha \
@@ -39,7 +56,11 @@ ${CONTROLLERBUILDER} generate-types \
     --overlay ${REPO_ROOT}/apis/batch/v1alpha1/overlay.proto \
     --resource CloudBatchResourceAllowance:ResourceAllowance
 
-mv ${REPO_ROOT}/apis/batch/v1alpha1/types.generated.go ${REPO_ROOT}/apis/batch/v1alpha1/resourceallowance_types.generated.go
+mv ${BATCH_API_DIR}/types.generated.go ${BATCH_API_DIR}/resourceallowance_types.generated.go
+
+if [[ -f "${BATCH_TYPES_BACKUP}" ]]; then
+  mv -f "${BATCH_TYPES_BACKUP}" "${BATCH_API_DIR}/types.generated.go"
+fi
 
 # Generate Job and Task from v1
 ${CONTROLLERBUILDER} generate-types \
