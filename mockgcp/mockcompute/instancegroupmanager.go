@@ -78,6 +78,9 @@ func (s *instanceGroupManagers) Insert(ctx context.Context, req *pb.InsertInstan
 	// Fingerprint
 	obj.Fingerprint = PtrTo(computeFingerprint(obj))
 
+	// InstanceLifecyclePolicy server defaults
+	populateInstanceLifecyclePolicyDefaults(obj)
+
 	// Status fields
 	obj.Status = &pb.InstanceGroupManagerStatus{
 		IsStable: PtrTo(true),
@@ -167,7 +170,7 @@ func (s *instanceGroupManagers) Delete(ctx context.Context, req *pb.DeleteInstan
 	op := &pb.Operation{
 		TargetId:      deleted.Id,
 		TargetLink:    deleted.SelfLink,
-		OperationType: PtrTo("delete"),
+		OperationType: PtrTo("compute.instanceGroupManagers.delete"),
 		User:          PtrTo("user@example.com"),
 	}
 	return s.startZonalLRO(ctx, name.Project.ID, name.Zone, op, func() (proto.Message, error) {
@@ -224,6 +227,9 @@ func (s *regionInstanceGroupManagers) Insert(ctx context.Context, req *pb.Insert
 
 	// Fingerprint
 	obj.Fingerprint = PtrTo(computeFingerprint(obj))
+
+	// InstanceLifecyclePolicy server defaults
+	populateInstanceLifecyclePolicyDefaults(obj)
 
 	// Status fields
 	obj.Status = &pb.InstanceGroupManagerStatus{
@@ -327,7 +333,7 @@ func (s *regionInstanceGroupManagers) Delete(ctx context.Context, req *pb.Delete
 	op := &pb.Operation{
 		TargetId:      deleted.Id,
 		TargetLink:    deleted.SelfLink,
-		OperationType: PtrTo("delete"),
+		OperationType: PtrTo("compute.instanceGroupManagers.delete"),
 		User:          PtrTo("user@example.com"),
 	}
 	return s.startRegionalLRO(ctx, name.Project.ID, name.Region, op, func() (proto.Message, error) {
@@ -621,5 +627,21 @@ func (s *MockService) parseRegionalIGMName(name string) (*regionalIGMName, error
 		return name, nil
 	} else {
 		return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+	}
+}
+
+func populateInstanceLifecyclePolicyDefaults(obj *pb.InstanceGroupManager) {
+	if obj.InstanceLifecyclePolicy == nil {
+		obj.InstanceLifecyclePolicy = &pb.InstanceGroupManagerInstanceLifecyclePolicy{
+			DefaultActionOnFailure: PtrTo("REPAIR"),
+			ForceUpdateOnRepair:    PtrTo("NO"),
+		}
+	} else {
+		if obj.InstanceLifecyclePolicy.DefaultActionOnFailure == nil {
+			obj.InstanceLifecyclePolicy.DefaultActionOnFailure = PtrTo("REPAIR")
+		}
+		if obj.InstanceLifecyclePolicy.ForceUpdateOnRepair == nil {
+			obj.InstanceLifecyclePolicy.ForceUpdateOnRepair = PtrTo("NO")
+		}
 	}
 }
