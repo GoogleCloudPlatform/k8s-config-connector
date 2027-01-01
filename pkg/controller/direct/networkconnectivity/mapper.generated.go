@@ -27,6 +27,7 @@ import (
 	krmcomputerefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/refs"
 	krmcomputev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkconnectivity/v1alpha1"
+	krmnetworkconnectivityv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkconnectivity/v1beta1"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/networkconnectivity/v1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -598,6 +599,102 @@ func NetworkConnectivityServiceConnectionPolicySpec_ToProto(mapCtx *direct.MapCo
 	return out
 }
 
+func NetworkConnectivitySpokeObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Spoke) *krmnetworkconnectivityv1beta1.NetworkConnectivitySpokeObservedState {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.NetworkConnectivitySpokeObservedState{}
+	// MISSING: CreateTime
+	// MISSING: Etag
+	// MISSING: FieldPathsPendingUpdate
+	// MISSING: Group
+	// MISSING: Labels
+	// MISSING: LinkedProducerVPCNetwork
+	// MISSING: Name
+	// MISSING: Reasons
+	// MISSING: SpokeType
+	// MISSING: State
+	// MISSING: UniqueID
+	// MISSING: UpdateTime
+	return out
+}
+
+func NetworkConnectivitySpokeObservedState_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.NetworkConnectivitySpokeObservedState) *pb.Spoke {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Spoke{}
+	// MISSING: CreateTime
+	// MISSING: Etag
+	// MISSING: FieldPathsPendingUpdate
+	// MISSING: Group
+	// MISSING: Labels
+	// MISSING: LinkedProducerVPCNetwork
+	// MISSING: Name
+	// MISSING: Reasons
+	// MISSING: SpokeType
+	// MISSING: State
+	// MISSING: UniqueID
+	// MISSING: UpdateTime
+	return out
+}
+
+func NetworkConnectivitySpokeSpec_FromProto(mapCtx *direct.MapContext, in *pb.Spoke) *krmnetworkconnectivityv1beta1.NetworkConnectivitySpokeSpec {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.NetworkConnectivitySpokeSpec{}
+	// MISSING: CreateTime
+	out.Description = direct.LazyPtr(in.GetDescription())
+	// MISSING: Etag
+	// MISSING: FieldPathsPendingUpdate
+	// MISSING: Group
+	if in.GetHub() != "" {
+		out.HubRef = &krmnetworkconnectivityv1beta1.SpokeHubRef{External: in.GetHub()}
+	}
+	// MISSING: Labels
+	out.LinkedInterconnectAttachments = SpokeLinkedInterconnectAttachments_FromProto(mapCtx, in.GetLinkedInterconnectAttachments())
+	// MISSING: LinkedProducerVPCNetwork
+	out.LinkedRouterApplianceInstances = SpokeLinkedRouterApplianceInstances_FromProto(mapCtx, in.GetLinkedRouterApplianceInstances())
+	out.LinkedVPCNetwork = SpokeLinkedVPCNetwork_FromProto(mapCtx, in.GetLinkedVpcNetwork())
+	out.LinkedVPNTunnels = SpokeLinkedVPNTunnels_FromProto(mapCtx, in.GetLinkedVpnTunnels())
+	// MISSING: Name
+	// MISSING: Reasons
+	// MISSING: SpokeType
+	// MISSING: State
+	// MISSING: UniqueID
+	// MISSING: UpdateTime
+	return out
+}
+
+func NetworkConnectivitySpokeSpec_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.NetworkConnectivitySpokeSpec) *pb.Spoke {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Spoke{}
+	// MISSING: CreateTime
+	out.Description = direct.ValueOf(in.Description)
+	// MISSING: Etag
+	// MISSING: FieldPathsPendingUpdate
+	// MISSING: Group
+	if in.HubRef != nil {
+		out.Hub = in.HubRef.External
+	}
+	// MISSING: Labels
+	out.LinkedInterconnectAttachments = SpokeLinkedInterconnectAttachments_ToProto(mapCtx, in.LinkedInterconnectAttachments)
+	// MISSING: LinkedProducerVPCNetwork
+	out.LinkedRouterApplianceInstances = SpokeLinkedRouterApplianceInstances_ToProto(mapCtx, in.LinkedRouterApplianceInstances)
+	out.LinkedVpcNetwork = SpokeLinkedVPCNetwork_ToProto(mapCtx, in.LinkedVPCNetwork)
+	out.LinkedVpnTunnels = SpokeLinkedVPNTunnels_ToProto(mapCtx, in.LinkedVPNTunnels)
+	// MISSING: Name
+	// MISSING: Reasons
+	// MISSING: SpokeType
+	// MISSING: State
+	// MISSING: UniqueID
+	// MISSING: UpdateTime
+	return out
+}
+
 func NetworkConnectivityTransportObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Transport) *krm.NetworkConnectivityTransportObservedState {
 	if in == nil {
 		return nil
@@ -760,6 +857,158 @@ func ProducerPSCConfig_ToProto(mapCtx *direct.MapContext, in *krm.ProducerPSCCon
 	out := &pb.ProducerPscConfig{}
 	out.AutomatedDnsCreationSpec = AutomatedDNSCreationSpec_ToProto(mapCtx, in.AutomatedDNSCreationSpec)
 	// MISSING: ServiceAttachmentURI
+	return out
+}
+*/
+
+func SpokeInstances_FromProto(mapCtx *direct.MapContext, in *pb.RouterApplianceInstance) *krmnetworkconnectivityv1beta1.SpokeInstances {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.SpokeInstances{}
+	out.IPAddress = direct.LazyPtr(in.GetIpAddress())
+	if in.GetVirtualMachine() != "" {
+		out.VirtualMachineRef = &krmnetworkconnectivityv1beta1.SpokeVirtualMachineRef{External: in.GetVirtualMachine()}
+	}
+	return out
+}
+
+func SpokeInstances_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeInstances) *pb.RouterApplianceInstance {
+	if in == nil {
+		return nil
+	}
+	out := &pb.RouterApplianceInstance{}
+	out.IpAddress = direct.ValueOf(in.IPAddress)
+	if in.VirtualMachineRef != nil {
+		out.VirtualMachine = in.VirtualMachineRef.External
+	}
+	return out
+}
+
+func SpokeLinkedInterconnectAttachments_FromProto(mapCtx *direct.MapContext, in *pb.LinkedInterconnectAttachments) *krmnetworkconnectivityv1beta1.SpokeLinkedInterconnectAttachments {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.SpokeLinkedInterconnectAttachments{}
+	// MISSING: ExcludeExportRanges
+	// MISSING: ExcludeImportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: IncludeImportRanges
+	out.SiteToSiteDataTransfer = in.GetSiteToSiteDataTransfer()
+	out.Uris = SpokeLinkedInterconnectAttachments_Uris_FromProto(mapCtx, in.Uris)
+	// MISSING: VPCNetwork
+	return out
+}
+
+/* found existing non-generated mapping function "SpokeLinkedInterconnectAttachments_ToProto", skipping
+func SpokeLinkedInterconnectAttachments_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedInterconnectAttachments) *pb.LinkedInterconnectAttachments {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedInterconnectAttachments{}
+	// MISSING: ExcludeExportRanges
+	// MISSING: ExcludeImportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: IncludeImportRanges
+	out.SiteToSiteDataTransfer = direct.ValueOf(in.SiteToSiteDataTransfer)
+	out.Uris = SpokeLinkedInterconnectAttachments_Uris_ToProto(mapCtx, in.Uris)
+	// MISSING: VPCNetwork
+	return out
+}
+*/
+
+func SpokeLinkedRouterApplianceInstances_FromProto(mapCtx *direct.MapContext, in *pb.LinkedRouterApplianceInstances) *krmnetworkconnectivityv1beta1.SpokeLinkedRouterApplianceInstances {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.SpokeLinkedRouterApplianceInstances{}
+	// MISSING: ExcludeExportRanges
+	// MISSING: ExcludeImportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: IncludeImportRanges
+	out.Instances = direct.Slice_FromProto(mapCtx, in.Instances, SpokeInstances_FromProto)
+	out.SiteToSiteDataTransfer = in.GetSiteToSiteDataTransfer()
+	// MISSING: VPCNetwork
+	return out
+}
+
+/* found existing non-generated mapping function "SpokeLinkedRouterApplianceInstances_ToProto", skipping
+func SpokeLinkedRouterApplianceInstances_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedRouterApplianceInstances) *pb.LinkedRouterApplianceInstances {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedRouterApplianceInstances{}
+	// MISSING: ExcludeExportRanges
+	// MISSING: ExcludeImportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: IncludeImportRanges
+	out.Instances = direct.Slice_ToProto(mapCtx, in.Instances, SpokeInstances_ToProto)
+	out.SiteToSiteDataTransfer = direct.ValueOf(in.SiteToSiteDataTransfer)
+	// MISSING: VPCNetwork
+	return out
+}
+*/
+
+func SpokeLinkedVPCNetwork_FromProto(mapCtx *direct.MapContext, in *pb.LinkedVpcNetwork) *krmnetworkconnectivityv1beta1.SpokeLinkedVPCNetwork {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.SpokeLinkedVPCNetwork{}
+	out.ExcludeExportRanges = in.ExcludeExportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: ProducerVPCSpokes
+	// MISSING: ProposedExcludeExportRanges
+	// MISSING: ProposedIncludeExportRanges
+	if in.GetUri() != "" {
+		out.URIRef = &krmnetworkconnectivityv1beta1.SpokeURIRef{External: in.GetUri()}
+	}
+	return out
+}
+
+func SpokeLinkedVPCNetwork_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedVPCNetwork) *pb.LinkedVpcNetwork {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedVpcNetwork{}
+	out.ExcludeExportRanges = in.ExcludeExportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: ProducerVPCSpokes
+	// MISSING: ProposedExcludeExportRanges
+	// MISSING: ProposedIncludeExportRanges
+	if in.URIRef != nil {
+		out.Uri = in.URIRef.External
+	}
+	return out
+}
+
+func SpokeLinkedVPNTunnels_FromProto(mapCtx *direct.MapContext, in *pb.LinkedVpnTunnels) *krmnetworkconnectivityv1beta1.SpokeLinkedVPNTunnels {
+	if in == nil {
+		return nil
+	}
+	out := &krmnetworkconnectivityv1beta1.SpokeLinkedVPNTunnels{}
+	// MISSING: ExcludeExportRanges
+	// MISSING: ExcludeImportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: IncludeImportRanges
+	out.SiteToSiteDataTransfer = in.GetSiteToSiteDataTransfer()
+	out.Uris = SpokeLinkedVPNTunnels_Uris_FromProto(mapCtx, in.Uris)
+	// MISSING: VPCNetwork
+	return out
+}
+
+/* found existing non-generated mapping function "SpokeLinkedVPNTunnels_ToProto", skipping
+func SpokeLinkedVPNTunnels_ToProto(mapCtx *direct.MapContext, in *krmnetworkconnectivityv1beta1.SpokeLinkedVPNTunnels) *pb.LinkedVpnTunnels {
+	if in == nil {
+		return nil
+	}
+	out := &pb.LinkedVpnTunnels{}
+	// MISSING: ExcludeExportRanges
+	// MISSING: ExcludeImportRanges
+	// MISSING: IncludeExportRanges
+	// MISSING: IncludeImportRanges
+	out.SiteToSiteDataTransfer = direct.ValueOf(in.SiteToSiteDataTransfer)
+	out.Uris = SpokeLinkedVPNTunnels_Uris_ToProto(mapCtx, in.Uris)
+	// MISSING: VPCNetwork
 	return out
 }
 */
