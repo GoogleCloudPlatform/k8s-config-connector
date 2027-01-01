@@ -1,0 +1,54 @@
+# Step 0: Create ContainerCluster without spec.fleet
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+spec:
+  location: us-west2
+  initialNodeCount: 1
+  workloadIdentityConfig:
+    workloadPool: ${projectId}.svc.id.goog
+---
+# Step 1: Register the cluster with Fleet A through GKEHubMembership
+apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
+kind: GKEHubMembership
+metadata:
+  name: gkehubmembership-${uniqueId}
+spec:
+  location: global
+  authority:
+    issuer: https://container.googleapis.com/v1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}
+  description: A sample GKE Hub membership
+  endpoint:
+    gkeCluster:
+      resourceRef:
+        name: containercluster-${uniqueId}
+---
+# Step 2: Verify that GCP returns preRegistered: true
+kind: HTTPRequest
+method: GET
+waitForOperation: false
+url: https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}?alt=json
+---
+# Step 3: Update ContainerCluster.spec.fleet.projectRef to reference different Fleet B
+# We expect the GKE API to reject changing the registered fleet host project (HTTP 400).
+# Using APPLY-10-SEC records the expected error state in _object03.yaml and avoids timing out.
+TEST: APPLY-10-SEC
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+spec:
+  location: us-west2
+  initialNodeCount: 1
+  workloadIdentityConfig:
+    workloadPool: ${projectId}.svc.id.goog
+  fleet:
+    projectRef:
+      external: fleet-b-${uniqueId}
+---
+# Step 4: Verify the existing fleet registration is preserved
+kind: HTTPRequest
+method: GET
+waitForOperation: false
+url: https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}?alt=json

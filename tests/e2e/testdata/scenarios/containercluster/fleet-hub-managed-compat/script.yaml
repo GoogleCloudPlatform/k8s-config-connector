@@ -1,0 +1,59 @@
+# Step 0: Create ContainerCluster without spec.fleet
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+spec:
+  location: us-west2
+  initialNodeCount: 1
+  workloadIdentityConfig:
+    workloadPool: ${projectId}.svc.id.goog
+---
+# Step 1: Register the cluster through GKEHubMembership
+apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
+kind: GKEHubMembership
+metadata:
+  name: gkehubmembership-${uniqueId}
+spec:
+  location: global
+  authority:
+    issuer: https://container.googleapis.com/v1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}
+  description: A sample GKE Hub membership
+  endpoint:
+    gkeCluster:
+      resourceRef:
+        name: containercluster-${uniqueId}
+---
+# Step 2: Trigger re-reconciliation of ContainerCluster without modifying spec
+TEST: TOUCH
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+---
+# Step 3: Trigger re-reconciliation of GKEHubMembership without modifying spec
+TEST: TOUCH
+apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
+kind: GKEHubMembership
+metadata:
+  name: gkehubmembership-${uniqueId}
+---
+# Step 4: Verify ContainerCluster remains Ready=True with reason UpToDate
+TEST: WAIT-FOR-READY
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+---
+# Step 5: Verify GKEHubMembership remains Ready=True with reason UpToDate
+TEST: WAIT-FOR-READY
+apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
+kind: GKEHubMembership
+metadata:
+  name: gkehubmembership-${uniqueId}
+---
+# Step 6: Verify the existing fleet membership is preserved in GCP
+kind: HTTPRequest
+method: GET
+waitForOperation: false
+url: https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}?alt=json

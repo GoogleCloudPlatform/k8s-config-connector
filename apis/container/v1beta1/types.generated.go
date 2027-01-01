@@ -1340,7 +1340,8 @@ type FastSocket struct {
 }
 */
 
-/* unreachable type Fleet
+/* found existing non-generated go type "Fleet", skipping
+
 // +kcc:proto=google.container.v1.Fleet
 type Fleet struct {
 	// The Fleet host project(project ID or project number) where this cluster
@@ -4066,12 +4067,13 @@ type EnterpriseConfigObservedState struct {
 }
 */
 
-/* unreachable type FleetObservedState
+/* found existing non-generated go type with proto tag "google.container.v1.Fleet", skipping
+
 // +kcc:observedstate:proto=google.container.v1.Fleet
 type FleetObservedState struct {
 	// Output only. The full resource name of the registered fleet membership of
 	//  the cluster, in the format
-	//  `//gkehub.googleapis.com/projects/-*-/locations/-*-/memberships/-*`.
+	//  `//gkehub.googleapis.com/projects/* /locations/* /memberships/*`.
 	// +kcc:proto:field=google.container.v1.Fleet.membership
 	Membership *string `json:"membership,omitempty"`
 

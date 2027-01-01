@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
@@ -425,6 +426,33 @@ func (s *ClusterManagerV1) UpdateCluster(ctx context.Context, req *pb.UpdateClus
 		update.DesiredSecretManagerConfig = nil
 	}
 
+	if update.DesiredFleet != nil {
+		if obj.Fleet != nil && obj.Fleet.Project != "" && update.DesiredFleet.Project != "" && obj.Fleet.Project != update.DesiredFleet.Project {
+			if obj.Fleet.PreRegistered {
+				st := status.New(codes.InvalidArgument, "Modifying pre_registered fleet config is not supported.")
+				ri := &errdetails.RequestInfo{
+					RequestId: "0xc8ae019a4e15bb7e",
+				}
+				br := &errdetails.BadRequest{}
+				st, _ = st.WithDetails(ri, br)
+				return nil, st.Err()
+			}
+			return nil, status.Errorf(codes.InvalidArgument, "The Fleet host project where this cluster will be registered to cannot be changed after the cluster has been registered.")
+		}
+		if update.DesiredFleet.Project == "" {
+			obj.Fleet = nil
+		} else {
+			if obj.Fleet == nil {
+				obj.Fleet = &pb.Fleet{}
+			}
+			obj.Fleet.Project = update.DesiredFleet.Project
+			if obj.Fleet.Membership == "" {
+				obj.Fleet.Membership = fmt.Sprintf("//gkehub.googleapis.com/projects/%s/locations/%s/memberships/%s", obj.Fleet.Project, obj.Location, obj.Name)
+			}
+		}
+		update.DesiredFleet = nil
+	}
+
 	if !proto.Equal(update, &pb.ClusterUpdate{}) {
 
 		return nil, status.Errorf(codes.InvalidArgument, "update was not fully implemented ClusterUpdate=%v", prototext.Format(update))
@@ -811,6 +839,19 @@ func (s *ClusterManagerV1) populateClusterDefaults(project *projects.ProjectData
 
 	if obj.EnterpriseConfig.ClusterTier == pb.EnterpriseConfig_CLUSTER_TIER_UNSPECIFIED {
 		obj.EnterpriseConfig.ClusterTier = pb.EnterpriseConfig_STANDARD
+	}
+
+	if obj.Fleet != nil {
+		hostProject := obj.Fleet.Project
+		if hostProject == "" {
+			hostProject = project.ID
+		}
+		if obj.Fleet.Membership == "" {
+			obj.Fleet.Membership = fmt.Sprintf("//gkehub.googleapis.com/projects/%s/locations/%s/memberships/%s", hostProject, obj.Location, obj.Name)
+		}
+		if obj.EnterpriseConfig.DesiredTier == pb.EnterpriseConfig_CLUSTER_TIER_UNSPECIFIED {
+			obj.EnterpriseConfig.DesiredTier = pb.EnterpriseConfig_STANDARD
+		}
 	}
 
 	if obj.Etag == "" {
@@ -1239,11 +1280,11 @@ func (n *clusterName) NodePool(nodePool string) *nodePoolName {
 }
 
 // parseClusterName parses a string into a clusterName.
-// The expected form is `projects/*/locations/*/clusters/*`.
+// The expected form is `projects/*/locations/*/clusters/*` or `projects/*/zones/*/clusters/*`.
 func (s *MockService) parseClusterName(name string) (*clusterName, error) {
 	tokens := strings.Split(name, "/")
 
-	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "clusters" {
+	if len(tokens) == 6 && tokens[0] == "projects" && (tokens[2] == "locations" || tokens[2] == "zones") && tokens[4] == "clusters" {
 		project, err := s.Projects.GetProjectByID(tokens[1])
 		if err != nil {
 			return nil, err

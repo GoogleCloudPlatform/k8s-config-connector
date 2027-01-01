@@ -704,7 +704,7 @@ func ContainerClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Cluster) *
 	out.NodePoolAutoConfig = NodePoolAutoConfig_FromProto(mapCtx, in.GetNodePoolAutoConfig())
 	// MISSING: PodAutoscaling
 	// MISSING: Etag
-	// MISSING: Fleet
+	out.Fleet = Fleet_FromProto(mapCtx, in.GetFleet())
 	out.SecurityPostureConfig = SecurityPostureConfig_FromProto(mapCtx, in.GetSecurityPostureConfig())
 	out.ControlPlaneEndpointsConfig = ControlPlaneEndpointsConfig_FromProto(mapCtx, in.GetControlPlaneEndpointsConfig())
 	// MISSING: EnableK8sBetaApis
@@ -797,7 +797,7 @@ func ContainerClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.ContainerCl
 	out.NodePoolAutoConfig = NodePoolAutoConfig_ToProto(mapCtx, in.NodePoolAutoConfig)
 	// MISSING: PodAutoscaling
 	// MISSING: Etag
-	// MISSING: Fleet
+	out.Fleet = Fleet_ToProto(mapCtx, in.Fleet)
 	out.SecurityPostureConfig = SecurityPostureConfig_ToProto(mapCtx, in.SecurityPostureConfig)
 	out.ControlPlaneEndpointsConfig = ControlPlaneEndpointsConfig_ToProto(mapCtx, in.ControlPlaneEndpointsConfig)
 	// MISSING: EnableK8sBetaApis
@@ -1178,6 +1178,30 @@ func FastSocket_ToProto(mapCtx *direct.MapContext, in *krm.FastSocket) *pb.FastS
 	}
 	out := &pb.FastSocket{}
 	out.Enabled = direct.ValueOf(in.Enabled)
+	return out
+}
+func Fleet_FromProto(mapCtx *direct.MapContext, in *pb.Fleet) *krm.Fleet {
+	if in == nil {
+		return nil
+	}
+	out := &krm.Fleet{}
+	if in.GetProject() != "" {
+		out.ProjectRef = &refsv1beta1.ProjectRef{External: in.GetProject()}
+	}
+	// MISSING: Membership
+	// MISSING: PreRegistered
+	return out
+}
+func Fleet_ToProto(mapCtx *direct.MapContext, in *krm.Fleet) *pb.Fleet {
+	if in == nil {
+		return nil
+	}
+	out := &pb.Fleet{}
+	if in.ProjectRef != nil {
+		out.Project = in.ProjectRef.External
+	}
+	// MISSING: Membership
+	// MISSING: PreRegistered
 	return out
 }
 

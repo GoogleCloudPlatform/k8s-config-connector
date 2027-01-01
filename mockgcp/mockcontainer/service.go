@@ -112,6 +112,29 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 }`)
 		}
 
+		if rec.statusCode == http.StatusBadRequest && bytes.Contains(respBytes, []byte(`"Modifying pre_registered fleet config is not supported."`)) {
+			respBytes = []byte(`{
+  "error": {
+    "code": 400,
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.RequestInfo",
+        "requestId": "0xc8ae019a4e15bb7e"
+      }
+    ],
+    "errors": [
+      {
+        "domain": "global",
+        "message": "Modifying pre_registered fleet config is not supported.",
+        "reason": "badRequest"
+      }
+    ],
+    "message": "Modifying pre_registered fleet config is not supported.",
+    "status": "INVALID_ARGUMENT"
+  }
+}`)
+		}
+
 		w.Header().Set("Content-Length", fmt.Sprintf("%d", len(respBytes)))
 		if rec.statusCode != 0 {
 			w.WriteHeader(rec.statusCode)

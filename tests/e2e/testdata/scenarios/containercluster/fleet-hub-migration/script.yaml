@@ -1,0 +1,75 @@
+# Step 0: Create ContainerCluster without spec.fleet
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+spec:
+  location: us-west2
+  initialNodeCount: 1
+  workloadIdentityConfig:
+    workloadPool: ${projectId}.svc.id.goog
+---
+# Step 1: Register the cluster through GKEHubMembership
+apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
+kind: GKEHubMembership
+metadata:
+  name: gkehubmembership-${uniqueId}
+spec:
+  location: global
+  authority:
+    issuer: https://container.googleapis.com/v1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}
+  description: A sample GKE Hub membership
+  endpoint:
+    gkeCluster:
+      resourceRef:
+        name: containercluster-${uniqueId}
+---
+# Step 2: Abandon GKEHubMembership preserving underlying GCP membership
+TEST: ABANDON
+apiVersion: gkehub.cnrm.cloud.google.com/v1beta1
+kind: GKEHubMembership
+metadata:
+  name: gkehubmembership-${uniqueId}
+spec:
+  location: global
+  authority:
+    issuer: https://container.googleapis.com/v1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}
+  description: A sample GKE Hub membership
+  endpoint:
+    gkeCluster:
+      resourceRef:
+        name: containercluster-${uniqueId}
+---
+# Step 3: Update ContainerCluster.spec.fleet.projectRef to reference the same fleet
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+spec:
+  location: us-west2
+  initialNodeCount: 1
+  workloadIdentityConfig:
+    workloadPool: ${projectId}.svc.id.goog
+  fleet:
+    projectRef:
+      external: ${projectId}
+---
+# Step 4: Trigger re-reconciliation of ContainerCluster
+TEST: TOUCH
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+---
+# Step 5: Verify ContainerCluster is Ready
+TEST: WAIT-FOR-READY
+apiVersion: container.cnrm.cloud.google.com/v1beta1
+kind: ContainerCluster
+metadata:
+  name: containercluster-${uniqueId}
+---
+# Step 6: Verify GCP continues to return preRegistered: true
+kind: HTTPRequest
+method: GET
+waitForOperation: false
+url: https://container.googleapis.com/v1beta1/projects/${projectId}/locations/us-west2/clusters/containercluster-${uniqueId}?alt=json
