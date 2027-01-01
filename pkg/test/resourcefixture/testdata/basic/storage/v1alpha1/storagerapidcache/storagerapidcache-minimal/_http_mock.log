@@ -1,0 +1,432 @@
+# Phase: CREATE
+GET https://storage.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+404 Not Found
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "error": {
+    "code": 404,
+    "errors": [
+      {
+        "domain": "global",
+        "message": "The specified bucket does not exist.",
+        "reason": "notFound"
+      }
+    ],
+    "message": "The specified bucket does not exist."
+  }
+}
+
+---
+
+POST https://storage.googleapis.com/storage/v1/b?alt=json&prettyPrint=false&project=${projectId}
+Content-Type: application/json
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+{
+  "iamConfiguration": {
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "lifecycle": {
+    "rule": []
+  },
+  "name": "storagerapidcache-dep-${uniqueId}",
+  "storageClass": "STANDARD"
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US",
+  "locationType": "multi-region",
+  "metageneration": "1",
+  "name": "storagerapidcache-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "rpo": "DEFAULT",
+  "selfLink": "https://www.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US",
+  "locationType": "multi-region",
+  "metageneration": "1",
+  "name": "storagerapidcache-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "rpo": "DEFAULT",
+  "selfLink": "https://www.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GRPC /google.storage.control.v2.StorageControl/CreateRapidCache
+
+{
+  "parent": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}",
+  "rapidCache": {
+    "zone": "us-central1-a"
+  },
+  "requestId": "1234"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.storage.control.v2.CreateRapidCacheMetadata",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "rapidCacheId": "us-central1-a",
+    "ttl": "86400s",
+    "zone": "us-central1-a"
+  },
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.storage.control.v2.CreateRapidCacheMetadata",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "rapidCacheId": "us-central1-a",
+    "ttl": "86400s",
+    "zone": "us-central1-a"
+  },
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.storage.control.v2.RapidCache",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+    "state": "running",
+    "ttl": "86400s",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "zone": "us-central1-a"
+  }
+}
+
+---
+
+# Phase: UPDATE
+GRPC /google.storage.control.v2.StorageControl/GetRapidCache
+
+{
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+  "requestId": "1234"
+}
+
+OK
+
+{
+  "admissionPolicy": "admit-on-first-miss",
+  "cacheType": "rapid-cache",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+  "state": "running",
+  "ttl": "86400s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "zone": "us-central1-a"
+}
+
+---
+
+GRPC /google.storage.control.v2.StorageControl/UpdateRapidCache
+
+{
+  "rapidCache": {
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+    "ttl": "7200s",
+    "zone": "us-central1-a"
+  },
+  "requestId": "1234",
+  "updateMask": "ttl"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.storage.control.v2.UpdateRapidCacheMetadata",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "rapidCacheId": "us-central1-a",
+    "ttl": "7200s",
+    "zone": "us-central1-a"
+  },
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.storage.control.v2.UpdateRapidCacheMetadata",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "rapidCacheId": "us-central1-a",
+    "ttl": "7200s",
+    "zone": "us-central1-a"
+  },
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.storage.control.v2.RapidCache",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+    "state": "running",
+    "ttl": "7200s",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "zone": "us-central1-a"
+  }
+}
+
+---
+
+# Phase: DELETE
+GRPC /google.storage.control.v2.StorageControl/GetRapidCache
+
+{
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+  "requestId": "1234"
+}
+
+OK
+
+{
+  "admissionPolicy": "admit-on-first-miss",
+  "cacheType": "rapid-cache",
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+  "state": "running",
+  "ttl": "7200s",
+  "updateTime": "2024-04-01T12:34:56.123456Z",
+  "zone": "us-central1-a"
+}
+
+---
+
+GRPC /google.storage.control.v2.StorageControl/DisableRapidCache
+
+{
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+  "requestId": "1234"
+}
+
+OK
+
+{
+  "metadata": {
+    "@type": "type.googleapis.com/google.storage.control.v2.DisableRapidCacheMetadata",
+    "cacheType": "rapid-cache",
+    "rapidCacheId": "us-central1-a",
+    "zone": "us-central1-a"
+  },
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}"
+}
+
+---
+
+GRPC /google.longrunning.Operations/GetOperation
+
+{
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}"
+}
+
+OK
+
+{
+  "done": true,
+  "metadata": {
+    "@type": "type.googleapis.com/google.storage.control.v2.DisableRapidCacheMetadata",
+    "cacheType": "rapid-cache",
+    "rapidCacheId": "us-central1-a",
+    "zone": "us-central1-a"
+  },
+  "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a/operations/${operationID}",
+  "response": {
+    "@type": "type.googleapis.com/google.storage.control.v2.RapidCache",
+    "admissionPolicy": "admit-on-first-miss",
+    "cacheType": "rapid-cache",
+    "createTime": "2024-04-01T12:34:56.123456Z",
+    "name": "projects/${projectId}/buckets/storagerapidcache-dep-${uniqueId}/rapidCaches/us-central1-a",
+    "state": "disabled",
+    "ttl": "7200s",
+    "updateTime": "2024-04-01T12:34:56.123456Z",
+    "zone": "us-central1-a"
+  }
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "etag": "abcdef0123A=",
+  "generation": "12345678901234",
+  "iamConfiguration": {
+    "bucketPolicyOnly": {
+      "enabled": false
+    },
+    "publicAccessPrevention": "inherited",
+    "uniformBucketLevelAccess": {
+      "enabled": false
+    }
+  },
+  "id": "000000000000000000000",
+  "kind": "storage#bucket",
+  "labels": {
+    "cnrm-test": "true",
+    "managed-by-cnrm": "true"
+  },
+  "location": "US",
+  "locationType": "multi-region",
+  "metageneration": "1",
+  "name": "storagerapidcache-dep-${uniqueId}",
+  "projectNumber": "${projectNumber}",
+  "rpo": "DEFAULT",
+  "selfLink": "https://www.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}",
+  "softDeletePolicy": {
+    "effectiveTime": "2024-04-01T12:34:56.123456Z",
+    "retentionDurationSeconds": "604800"
+  },
+  "storageClass": "STANDARD",
+  "timeCreated": "2024-04-01T12:34:56.123456Z",
+  "updated": "2024-04-01T12:34:56.123456Z"
+}
+
+---
+
+GET https://storage.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}/o?alt=json&prettyPrint=false&versions=true
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
+
+{
+  "kind": "storage#objects",
+  "prefixes": [
+    "testfolder",
+    "testmanagedfolder"
+  ]
+}
+
+---
+
+DELETE https://storage.googleapis.com/storage/v1/b/storagerapidcache-dep-${uniqueId}?alt=json&prettyPrint=false
+User-Agent: google-api-go-client/0.5 kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+
+204 No Content
+Content-Type: application/json
+Pragma: no-cache
+Server: UploadServer
+Vary: Origin
+Vary: X-Origin
