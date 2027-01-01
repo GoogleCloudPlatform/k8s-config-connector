@@ -27,6 +27,9 @@ spec:
         - machineTypes:
           - n4-standard-2
           rank: 0
+        provisioningModelMix:
+          standardCapacityBase: 1
+          standardCapacityPercentAboveBase: 100
       numInstances: 1
   location: us-central1
   projectRef:

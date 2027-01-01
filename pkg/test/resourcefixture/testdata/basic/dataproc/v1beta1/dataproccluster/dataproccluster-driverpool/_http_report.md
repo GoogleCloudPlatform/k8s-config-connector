@@ -2,15 +2,15 @@
 
 - **Primary Resource:** `DataprocCluster` (`dataproc.cnrm.cloud.google.com/v1beta1`)
 - **Resource Name:** `dataproccluster-${uniqueId}`
-- **Source Log:** `_http.log` (25 total HTTP entries, 15 dependency entries)
+- **Source Log:** `_http.log` (26 total HTTP entries, 15 dependency entries)
 - **Validation Status:** PASS (7/7 checks passed)
-- **Integrity Hash:** `sha256:5103c2da1ebfefdc`
+- **Integrity Hash:** `sha256:cf28801937f5bdf7`
 
 ## 1. Spec Diff (`create.yaml` -> `update.yaml`)
 
 | Field | Change (`create` -> `update`) | Sent in Update? | Final GCP State |
 | :--- | :--- | :--- | :--- |
-| `metadata.labels.label-one` | **from:** `"value-one"`<br>**to:** `"new-value"` | Yes (#13 `PATCH`) | Yes |
+| `metadata.labels.label-one` | **from:** `"value-one"`<br>**to:** `"new-value"` | Yes (#14 `PATCH`) | Yes |
 
 ## Dependency Traffic Summary
 
@@ -22,13 +22,14 @@
 
 | # | Phase | Method / Status | Endpoint | Details / LRO / Mask |
 | :--- | :--- | :--- | :--- | :--- |
-| 9 | `CREATE` | `GET` `404` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Pre-create existence check |
-| 10 | `CREATE` | `POST` `200` | `.../regions/us-central1/clusters` | LRO: create -> done (#11)<br>Created resource |
-| 12 | `CREATE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Post-create read (matches `create.yaml`) |
-| 13 | `UPDATE` | `PATCH` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | LRO: update -> done (#14)<br>updateMask: labels |
-| 15 | `UPDATE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Post-update read (matches `update.yaml`) |
-| 16 | `DELETE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Pre-delete read |
-| 17 | `DELETE` | `DELETE` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | LRO: delete -> done (#18)<br>Deleted resource |
+| 3 | `CREATE` | `GET` `404` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Pre-create existence check |
+| 4 | `CREATE` | `POST` `200` | `.../regions/us-central1/clusters` | LRO: create -> done (#5)<br>Created resource |
+| 6 | `CREATE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Post-create read (matches `create.yaml`) |
+| 13 | `UPDATE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Pre-update read |
+| 14 | `UPDATE` | `PATCH` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | LRO: update -> done (#15)<br>updateMask: labels |
+| 16 | `UPDATE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Post-update read (matches `update.yaml`) |
+| 18 | `DELETE` | `GET` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | Pre-delete read |
+| 19 | `DELETE` | `DELETE` `200` | `.../regions/us-central1/clusters/`<br>`dataproccluster-${uniqueId}` | LRO: delete -> done (#20)<br>Deleted resource |
 
 ## 3. Automated Validation Checks
 

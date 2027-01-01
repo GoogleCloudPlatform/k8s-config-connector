@@ -783,3 +783,47 @@ func ClusterSoftwareConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.S
 	out.OptionalComponents = direct.EnumSlice_FromProto(mapCtx, in.OptionalComponents)
 	return out
 }
+
+func ClusterShieldedInstanceConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ShieldedInstanceConfig) *krm.ClusterShieldedInstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ClusterShieldedInstanceConfig{}
+	out.EnableSecureBoot = in.EnableSecureBoot
+	out.EnableVtpm = in.EnableVtpm
+	out.EnableIntegrityMonitoring = in.EnableIntegrityMonitoring
+	return out
+}
+
+func ClusterShieldedInstanceConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.ClusterShieldedInstanceConfig) *pb.ShieldedInstanceConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.ShieldedInstanceConfig{}
+	out.EnableSecureBoot = in.EnableSecureBoot
+	out.EnableVtpm = in.EnableVtpm
+	out.EnableIntegrityMonitoring = in.EnableIntegrityMonitoring
+	return out
+}
+
+func ClusterEncryptionConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionConfig) *krm.ClusterEncryptionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &krm.ClusterEncryptionConfig{}
+	if in.GetGcePdKmsKeyName() != "" {
+		out.GcePdKmsKeyRef = &kmsv1beta1.KMSCryptoKeyRef{External: in.GetGcePdKmsKeyName()}
+	}
+	return out
+}
+
+func ClusterEncryptionConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krm.ClusterEncryptionConfig) *pb.EncryptionConfig {
+	if in == nil {
+		return nil
+	}
+	out := &pb.EncryptionConfig{}
+	if in.GcePdKmsKeyRef != nil {
+		out.GcePdKmsKeyName = in.GcePdKmsKeyRef.External
+	}
+	return out
+}

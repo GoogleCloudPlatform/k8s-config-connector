@@ -38,8 +38,33 @@ spec:
       nodeGroup:
         roles:
         - "DRIVER"
+        labels:
+          role: driver
         nodeGroupConfig:
           numInstances: 1
+          minNumInstances: 1
           machineTypeURI: "n2-standard-2"
+          minCPUPlatform: "AUTOMATIC"
+          preemptibility: "NON_PREEMPTIBLE"
+          imageURI: "https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01"
           diskConfig:
             bootDiskType: pd-standard
+            bootDiskSizeGB: 1000
+            numLocalSsds: 1
+            localSsdInterface: "SCSI"
+            bootDiskProvisionedIops: 3000
+            bootDiskProvisionedThroughput: 140
+          accelerators:
+          - acceleratorTypeURI: "nvidia-tesla-t4"
+            acceleratorCount: 1
+          startupConfig:
+            requiredRegistrationFraction: 1.0
+            requiredRegistrationTimeout: "600s"
+          instanceFlexibilityPolicy:
+            instanceSelectionList:
+            - machineTypes:
+              - "n2-standard-2"
+              rank: 1
+            provisioningModelMix:
+              standardCapacityBase: 1
+              standardCapacityPercentAboveBase: 100

@@ -1,0 +1,222 @@
+apiVersion: dataproc.cnrm.cloud.google.com/v1beta1
+kind: DataprocCluster
+metadata:
+  annotations:
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+    label-one: new-value
+  name: dataproccluster-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  config:
+    dataprocMetricConfig:
+      metrics:
+      - metricOverrides:
+        - spark:spark.driver.maxResultSize
+        metricSource: SPARK
+    encryptionConfig:
+      gcePdKmsKeyRef:
+        external: projects/${projectId}/locations/us-central1/keyRings/my-keyring/cryptoKeys/my-key
+    endpointConfig:
+      enableHttpPortAccess: true
+    gceClusterConfig:
+      confidentialInstanceConfig:
+        enableConfidentialCompute: false
+      internalIPOnly: false
+      metadata:
+        custom-key: custom-value
+      networkRef:
+        external: projects/${projectId}/global/networks/default
+      nodeGroupAffinity:
+        nodeGroupRef:
+          external: projects/${projectId}/locations/us-central1/clusters/my-cluster/nodePools/my-nodepool
+      privateIPv6GoogleAccess: BIDIRECTIONAL
+      reservationAffinity:
+        consumeReservationType: NO_RESERVATION
+        key: reservation-key
+        values:
+        - reservation-val
+      serviceAccountRef:
+        external: ${projectNumber}-compute@developer.gserviceaccount.com
+      serviceAccountScopes:
+      - https://www.googleapis.com/auth/cloud-platform
+      shieldedInstanceConfig:
+        enableIntegrityMonitoring: true
+        enableSecureBoot: true
+        enableVtpm: true
+      subnetworkRef:
+        external: projects/${projectId}/regions/us-central1/subnetworks/default
+      tags:
+      - dataproc-tag-a
+      - dataproc-tag-b
+    initializationActions:
+    - executableFile: gs://${projectId}-bucket/init.sh
+      executionTimeout: 600s
+    lifecycleConfig:
+      autoDeleteTtl: 86400s
+      idleDeleteTtl: 7200s
+    masterConfig:
+      accelerators:
+      - acceleratorCount: 1
+        acceleratorType: nvidia-tesla-t4
+      diskConfig:
+        bootDiskSizeGb: 1000
+        bootDiskType: pd-standard
+        localSsdInterface: SCSI
+        numLocalSsds: 1
+      imageRef:
+        external: https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01
+      machineType: n2-standard-2
+      minCpuPlatform: AUTOMATIC
+      numInstances: 1
+      preemptibility: NON_PREEMPTIBLE
+    metastoreConfig:
+      dataprocMetastoreServiceRef:
+        external: projects/${projectId}/locations/us-central1/services/my-service
+    secondaryWorkerConfig:
+      accelerators:
+      - acceleratorCount: 1
+        acceleratorType: nvidia-tesla-t4
+      diskConfig:
+        bootDiskSizeGb: 1000
+        bootDiskType: pd-standard
+        localSsdInterface: SCSI
+        numLocalSsds: 1
+      imageRef:
+        external: https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01
+      instanceFlexibilityPolicy:
+        provisioningModelMix:
+          standardCapacityBase: 1
+          standardCapacityPercentAboveBase: 100
+      machineType: c4-standard-2
+      minCpuPlatform: AUTOMATIC
+      numInstances: 1
+      preemptibility: PREEMPTIBLE
+    securityConfig:
+      kerberosConfig:
+        crossRealmTrustAdminServer: cross-admin.com
+        crossRealmTrustKdc: cross-kdc.com
+        crossRealmTrustRealm: CROSSREALM.COM
+        crossRealmTrustSharedPassword: gs://${projectId}-bucket/shared-password
+        enableKerberos: true
+        kdcDbKey: gs://${projectId}-bucket/kdc-db-key
+        keyPassword: gs://${projectId}-bucket/key-password
+        keystore: gs://${projectId}-bucket/keystore
+        keystorePassword: gs://${projectId}-bucket/keystore-password
+        kmsKeyRef:
+          external: projects/${projectId}/locations/us-central1/keyRings/my-keyring/cryptoKeys/my-key
+        realm: MYREALM.COM
+        rootPrincipalPassword: gs://${projectId}-bucket/password
+        tgtLifetimeHours: 10
+        truststore: gs://${projectId}-bucket/truststore
+        truststorePassword: gs://${projectId}-bucket/truststore-password
+    softwareConfig:
+      optionalComponents:
+      - ZEPPELIN
+    stagingBucketRef:
+      external: ${dataStoreConfigBucketPath}
+    tempBucketRef:
+      external: ${dataStoreTempBucketPath}
+    workerConfig:
+      accelerators:
+      - acceleratorCount: 1
+        acceleratorType: nvidia-tesla-t4
+      diskConfig:
+        bootDiskSizeGb: 1000
+        bootDiskType: pd-standard
+        localSsdInterface: SCSI
+        numLocalSsds: 1
+      imageRef:
+        external: https://www.googleapis.com/compute/v1/projects/cloud-dataproc/global/images/dataproc-2-2-deb12-20250817-165100-rc01
+      machineType: c4-standard-2
+      minCpuPlatform: AUTOMATIC
+      numInstances: 2
+      preemptibility: NON_PREEMPTIBLE
+  location: us-central1
+  projectRef:
+    external: projects/${projectId}
+status:
+  clusterUuid: ${dataStoreClusterUUID}
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  config:
+    endpointConfig: {}
+    lifecycleConfig: {}
+    masterConfig:
+      instanceNames:
+      - dataproccluster-${uniqueId}-m
+    secondaryWorkerConfig:
+      instanceNames:
+      - dataproccluster-${uniqueId}-sw-0
+      isPreemptible: true
+      managedGroupConfig:
+        instanceGroupManagerName: dataproc-goog-reserved-auto-secondary-abcdefg
+        instanceTemplateName: dataproc-goog-reserved-auto-secondary-abcdefg
+    workerConfig:
+      instanceNames:
+      - dataproccluster-${uniqueId}-w-0
+      - dataproccluster-${uniqueId}-w-1
+  externalRef: projects/${projectId}/regions/us-central1/clusters/dataproccluster-${uniqueId}
+  metrics:
+    hdfsMetrics:
+      dfs-blocks-corrupt: "0"
+      dfs-blocks-default-replication-factor: "2"
+      dfs-blocks-missing: "0"
+      dfs-blocks-missing-repl-one: "0"
+      dfs-blocks-pending-deletion: "0"
+      dfs-blocks-under-replication: "0"
+      dfs-capacity-present: "56789"
+      dfs-capacity-remaining: "56789"
+      dfs-capacity-total: "56789"
+      dfs-capacity-used: "56789"
+      dfs-nodes-decommissioned: "0"
+      dfs-nodes-decommissioning: "0"
+      dfs-nodes-running: "2"
+    yarnMetrics:
+      yarn-apps-completed: "0"
+      yarn-apps-failed: "0"
+      yarn-apps-killed: "0"
+      yarn-apps-pending: "0"
+      yarn-apps-running: "0"
+      yarn-apps-submitted: "0"
+      yarn-containers-allocated: "0"
+      yarn-containers-pending: "0"
+      yarn-containers-reserved: "0"
+      yarn-memory-mb-allocated: "0"
+      yarn-memory-mb-available: "27088"
+      yarn-memory-mb-pending: "0"
+      yarn-memory-mb-reserved: "0"
+      yarn-memory-mb-total: "27088"
+      yarn-nodes-active: "2"
+      yarn-nodes-decommissioned: "0"
+      yarn-nodes-decommissioning: "0"
+      yarn-nodes-lost: "0"
+      yarn-nodes-new: "0"
+      yarn-nodes-rebooted: "0"
+      yarn-nodes-shutdown: "0"
+      yarn-nodes-unhealthy: "0"
+      yarn-vcores-allocated: "0"
+      yarn-vcores-available: "8"
+      yarn-vcores-pending: "0"
+      yarn-vcores-reserved: "0"
+      yarn-vcores-total: "8"
+  observedGeneration: 1
+  status:
+    state: RUNNING
+    stateStartTime: "2024-04-01T12:34:56.123456Z"
+  statusHistory:
+  - state: CREATING
+    stateStartTime: "2024-04-01T12:34:56.123456Z"
+  - state: RUNNING
+    stateStartTime: "2024-04-01T12:34:56.123456Z"
+  - state: UPDATING
+    stateStartTime: "2024-04-01T12:34:56.123456Z"

@@ -460,24 +460,24 @@ func ClusterDiskConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.DiskC
 }
 */
 
-/*
-found existing non-generated mapping function "ClusterDiskConfig_v1beta1_ToProto", skipping
-
-	func ClusterDiskConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterDiskConfig) *pb.DiskConfig {
-		if in == nil {
-			return nil
-		}
-		out := &pb.DiskConfig{}
-		out.BootDiskType = direct.ValueOf(in.BootDiskType)
-		// MISSING: BootDiskSizeGB
-		// (near miss): "BootDiskSizeGB" vs "BootDiskSizeGb"
-		out.NumLocalSsds = direct.ValueOf(in.NumLocalSsds)
-		out.LocalSsdInterface = direct.ValueOf(in.LocalSsdInterface)
-		// MISSING: BootDiskProvisionedIops
-		// MISSING: BootDiskProvisionedThroughput
-		return out
+/* found existing non-generated mapping function "ClusterDiskConfig_v1beta1_ToProto", skipping
+func ClusterDiskConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterDiskConfig) *pb.DiskConfig {
+	if in == nil {
+		return nil
 	}
+	out := &pb.DiskConfig{}
+	out.BootDiskType = direct.ValueOf(in.BootDiskType)
+	// MISSING: BootDiskSizeGB
+	// (near miss): "BootDiskSizeGB" vs "BootDiskSizeGb"
+	out.NumLocalSsds = direct.ValueOf(in.NumLocalSsds)
+	out.LocalSsdInterface = direct.ValueOf(in.LocalSsdInterface)
+	// MISSING: BootDiskProvisionedIops
+	// MISSING: BootDiskProvisionedThroughput
+	return out
+}
 */
+
+/* found existing non-generated mapping function "ClusterEncryptionConfig_v1beta1_FromProto", skipping
 func ClusterEncryptionConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EncryptionConfig) *krmdataprocv1beta1.ClusterEncryptionConfig {
 	if in == nil {
 		return nil
@@ -487,15 +487,21 @@ func ClusterEncryptionConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb
 	// MISSING: KMSKey
 	return out
 }
-func ClusterEncryptionConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterEncryptionConfig) *pb.EncryptionConfig {
-	if in == nil {
-		return nil
+*/
+
+/*
+found existing non-generated mapping function "ClusterEncryptionConfig_v1beta1_ToProto", skipping
+
+	func ClusterEncryptionConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterEncryptionConfig) *pb.EncryptionConfig {
+		if in == nil {
+			return nil
+		}
+		out := &pb.EncryptionConfig{}
+		// MISSING: GCEPDKMSKeyName
+		// MISSING: KMSKey
+		return out
 	}
-	out := &pb.EncryptionConfig{}
-	// MISSING: GCEPDKMSKeyName
-	// MISSING: KMSKey
-	return out
-}
+*/
 func ClusterEndpointConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.EndpointConfig) *krmdataprocv1beta1.ClusterEndpointConfig {
 	if in == nil {
 		return nil
@@ -1292,6 +1298,8 @@ func ClusterSecurityConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdat
 	out.IdentityConfig = ClusterIdentityConfig_v1beta1_ToProto(mapCtx, in.IdentityConfig)
 	return out
 }
+
+/* found existing non-generated mapping function "ClusterShieldedInstanceConfig_v1beta1_FromProto", skipping
 func ClusterShieldedInstanceConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.ShieldedInstanceConfig) *krmdataprocv1beta1.ClusterShieldedInstanceConfig {
 	if in == nil {
 		return nil
@@ -1303,6 +1311,9 @@ func ClusterShieldedInstanceConfig_v1beta1_FromProto(mapCtx *direct.MapContext, 
 	out.EnableIntegrityMonitoring = in.EnableIntegrityMonitoring
 	return out
 }
+*/
+
+/* found existing non-generated mapping function "ClusterShieldedInstanceConfig_v1beta1_ToProto", skipping
 func ClusterShieldedInstanceConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmdataprocv1beta1.ClusterShieldedInstanceConfig) *pb.ShieldedInstanceConfig {
 	if in == nil {
 		return nil
@@ -1314,6 +1325,7 @@ func ClusterShieldedInstanceConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in
 	out.EnableIntegrityMonitoring = in.EnableIntegrityMonitoring
 	return out
 }
+*/
 
 /* found existing non-generated mapping function "ClusterSoftwareConfig_v1beta1_FromProto", skipping
 func ClusterSoftwareConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.SoftwareConfig) *krmdataprocv1beta1.ClusterSoftwareConfig {
