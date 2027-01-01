@@ -1159,6 +1159,9 @@ func MaybeSkip(t *testing.T, testKey string, resources []*unstructured.Unstructu
 			if strings.Contains(testKey, "dclbasedresourceserviceaccountref") {
 				t.Skip()
 			}
+			if strings.Contains(testKey, "scenarios/bigquerydataset") {
+				t.Skip("scenario requires real GCP replication and SQL DDL promotion")
+			}
 			if strings.Contains(testKey, "networkservicesedgecacheoriginautogen") ||
 				strings.Contains(testKey, "networkservicesedgecachekeysetautogen") ||
 				strings.Contains(testKey, "iam/v1beta1/iamworkloadidentitypool") ||

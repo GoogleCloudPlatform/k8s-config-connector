@@ -112,7 +112,7 @@ func TestE2EScript(t *testing.T) {
 
 				var objectsToDelete []*unstructured.Unstructured
 				t.Cleanup(func() {
-					create.DeleteResources(h, create.CreateDeleteTestOptions{Create: objectsToDelete})
+					create.DeleteResources(h, create.CreateDeleteTestOptions{Create: objectsToDelete, DeleteInOrder: true})
 				})
 
 				var eventsByStep []*SkippableLogEntries
@@ -189,6 +189,14 @@ func TestE2EScript(t *testing.T) {
 					// SystemRun lets KCC run for a while to observe/gather HTTP logs
 					if obj.GroupVersionKind().Kind == "SystemRun" {
 						var waitTimeout time.Duration
+						if cmd, ok, _ := unstructured.NestedString(obj.Object, "command"); ok {
+							if strings.HasPrefix(cmd, "sleep ") {
+								secStr := strings.TrimPrefix(cmd, "sleep ")
+								if sec, err := strconv.Atoi(secStr); err == nil {
+									waitTimeout = time.Duration(sec) * time.Second
+								}
+							}
+						}
 						if d, ok, _ := unstructured.NestedInt64(obj.Object, "duration"); ok {
 							waitTimeout = time.Duration(d) * time.Second
 						} else if d, ok, _ := unstructured.NestedFloat64(obj.Object, "duration"); ok {
@@ -238,7 +246,7 @@ func TestE2EScript(t *testing.T) {
 						}
 						urlStr, _, _ := unstructured.NestedString(obj.Object, "url")
 						bodyStr, _, _ := unstructured.NestedString(obj.Object, "body")
-						waitForOperation := true
+						waitForOperation := method != "GET"
 						if v, ok, _ := unstructured.NestedBool(obj.Object, "waitForOperation"); ok {
 							waitForOperation = v
 						}
@@ -255,38 +263,107 @@ func TestE2EScript(t *testing.T) {
 						bodyStr = strings.ReplaceAll(bodyStr, "${projectId}", project.ProjectID)
 						bodyStr = strings.ReplaceAll(bodyStr, "${uniqueId}", uniqueID)
 
-						var reqBody io.Reader
-						if bodyStr != "" {
-							reqBody = strings.NewReader(bodyStr)
-						}
-
-						req, err := http.NewRequestWithContext(ctx, method, urlStr, reqBody)
-						if err != nil {
-							h.Fatalf("failed to create http request: %v", err)
-						}
-						if bodyStr != "" {
-							req.Header.Set("Content-Type", "application/json")
-						}
-
 						httpClient := h.GCPHTTPClient()
-						resp, err := httpClient.Do(req)
-						if err != nil {
-							h.Fatalf("http request failed: %v", err)
-						}
-						defer resp.Body.Close()
 
-						respBytes, err := io.ReadAll(resp.Body)
-						if err != nil {
-							h.Fatalf("failed to read response body: %v", err)
+						var respBytes []byte
+
+						// For GET with assertions, poll until assertions pass or timeout expires.
+						// For non-GET or unasserted GET, execute once.
+						shouldPoll := method == "GET"
+						if _, hasAssertions := obj.Object["assertBodyContains"]; !hasAssertions {
+							shouldPoll = false
 						}
-						if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-							h.Fatalf("http request returned non-2xx status %d: %s", resp.StatusCode, string(respBytes))
+
+						if shouldPoll {
+							waitCtx, cancel := context.WithTimeout(ctx, waitTimeout)
+							defer cancel()
+							pollErr := wait.PollUntilContextCancel(waitCtx, 2*time.Second, true, func(ctx context.Context) (bool, error) {
+								var reqBody io.Reader
+								if bodyStr != "" {
+									reqBody = strings.NewReader(bodyStr)
+								}
+								req, err := http.NewRequestWithContext(ctx, method, urlStr, reqBody)
+								if err != nil {
+									return false, err
+								}
+								resp, err := httpClient.Do(req)
+								if err != nil {
+									return false, nil
+								}
+								defer resp.Body.Close()
+								respBytes, err = io.ReadAll(resp.Body)
+								if err != nil {
+									return false, nil
+								}
+								if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+									return false, nil
+								}
+								if expectedStatus, ok, _ := unstructured.NestedInt64(obj.Object, "assertStatus"); ok {
+									if int64(resp.StatusCode) != expectedStatus {
+										return false, nil
+									}
+								}
+								if assertContains, ok, _ := unstructured.NestedStringSlice(obj.Object, "assertBodyContains"); ok {
+									for _, s := range assertContains {
+										s = strings.ReplaceAll(s, "${projectId}", project.ProjectID)
+										s = strings.ReplaceAll(s, "${uniqueId}", uniqueID)
+										if !strings.Contains(string(respBytes), s) {
+											return false, nil
+										}
+									}
+								}
+								return true, nil
+							})
+							if pollErr != nil {
+								h.Fatalf("http request assertion timed out after %v: %v; last response: %s", waitTimeout, pollErr, string(respBytes))
+							}
+						} else {
+							var reqBody io.Reader
+							if bodyStr != "" {
+								reqBody = strings.NewReader(bodyStr)
+							}
+							req, err := http.NewRequestWithContext(ctx, method, urlStr, reqBody)
+							if err != nil {
+								h.Fatalf("failed to create http request: %v", err)
+							}
+							if bodyStr != "" {
+								req.Header.Set("Content-Type", "application/json")
+							}
+							resp, err := httpClient.Do(req)
+							if err != nil {
+								h.Fatalf("http request failed: %v", err)
+							}
+							defer resp.Body.Close()
+							respBytes, err = io.ReadAll(resp.Body)
+							if err != nil {
+								h.Fatalf("failed to read response body: %v", err)
+							}
+							if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+								h.Fatalf("http request returned non-2xx status %d: %s", resp.StatusCode, string(respBytes))
+							}
+							if expectedStatus, ok, _ := unstructured.NestedInt64(obj.Object, "assertStatus"); ok {
+								if int64(resp.StatusCode) != expectedStatus {
+									h.Fatalf("http request returned status %d, expected %d: %s", resp.StatusCode, expectedStatus, string(respBytes))
+								}
+							}
+							if assertContains, ok, _ := unstructured.NestedStringSlice(obj.Object, "assertBodyContains"); ok {
+								for _, s := range assertContains {
+									s = strings.ReplaceAll(s, "${projectId}", project.ProjectID)
+									s = strings.ReplaceAll(s, "${uniqueId}", uniqueID)
+									if !strings.Contains(string(respBytes), s) {
+										h.Fatalf("expected response body to contain %q, got: %s", s, string(respBytes))
+									}
+								}
+							}
 						}
 
 						// Auto-detect and poll LRO to completion on real GCP
 						if waitForOperation {
 							var opMap map[string]any
 							if err := json.Unmarshal(respBytes, &opMap); err == nil {
+								if errorsVal, hasErrors := opMap["errors"]; hasErrors && errorsVal != nil {
+									h.Fatalf("http response contained errors: %v", errorsVal)
+								}
 								if pollURL := getOperationPollURL(urlStr, opMap); pollURL != "" {
 									pollLROToCompletion(ctx, h, httpClient, pollURL, waitTimeout)
 								}
@@ -306,6 +383,9 @@ func TestE2EScript(t *testing.T) {
 					v, ok = obj.Object["WRITE-KUBE-OBJECT"]
 					if ok {
 						shouldGetKubeObject = v.(bool)
+					}
+					if !shouldGetKubeObject {
+						exportResource = nil
 					}
 
 					var targetStepForReadAndCompare int
@@ -334,6 +414,34 @@ func TestE2EScript(t *testing.T) {
 						create.WaitForReady(h, create.DefaultWaitForReadyTimeout, obj)
 						appliedObjects = append(appliedObjects, obj)
 						AssertDirectStatusExternalRef(t, h.GetClient(), obj)
+
+					case "WAIT-FOR-UNREADY":
+						key := types.NamespacedName{Namespace: obj.GetNamespace(), Name: obj.GetName()}
+						err := wait.PollImmediate(1*time.Second, create.DefaultWaitForReadyTimeout, func() (bool, error) {
+							current := &unstructured.Unstructured{}
+							current.SetGroupVersionKind(obj.GroupVersionKind())
+							if err := h.GetClient().Get(ctx, key, current); err != nil {
+								return false, nil
+							}
+							conditions, ok, _ := unstructured.NestedSlice(current.Object, "status", "conditions")
+							if !ok {
+								return false, nil
+							}
+							for _, c := range conditions {
+								cMap, ok := c.(map[string]any)
+								if !ok {
+									continue
+								}
+								if cMap["type"] == "Ready" && cMap["status"] == "False" {
+									return true, nil
+								}
+							}
+							return false, nil
+						})
+						if err != nil {
+							h.Fatalf("timed out waiting for resource %s to become unready: %v", key, err)
+						}
+						appliedObjects = append(appliedObjects, obj)
 
 					case "READ-OBJECT":
 						appliedObjects = append(appliedObjects, obj)
@@ -370,9 +478,17 @@ func TestE2EScript(t *testing.T) {
 						time.Sleep(2 * time.Second)
 
 					case "DELETE":
-						create.DeleteResources(h, create.CreateDeleteTestOptions{Create: []*unstructured.Unstructured{obj}})
+						create.DeleteResources(h, create.CreateDeleteTestOptions{Create: []*unstructured.Unstructured{obj}, DeleteInOrder: true})
 						exportResource = nil
 						shouldGetKubeObject = false
+						var remainingObjects []*unstructured.Unstructured
+						for _, o := range objectsToDelete {
+							if o.GroupVersionKind() == obj.GroupVersionKind() && o.GetNamespace() == obj.GetNamespace() && o.GetName() == obj.GetName() {
+								continue
+							}
+							remainingObjects = append(remainingObjects, o)
+						}
+						objectsToDelete = remainingObjects
 
 					case "SLEEP":
 						// Allow some time for reconcile
@@ -608,7 +724,7 @@ func TestE2EScript(t *testing.T) {
 						objectsToDelete = append(objectsToDelete, obj)
 						seen[k] = true
 					}
-					create.DeleteResources(h, create.CreateDeleteTestOptions{Create: objectsToDelete})
+					create.DeleteResources(h, create.CreateDeleteTestOptions{Create: objectsToDelete, DeleteInOrder: true})
 				}
 
 				h.NoExtraGoldenFiles(filepath.Join(script.SourceDir, "_*.yaml"))
@@ -761,7 +877,7 @@ func waitForReconciliationAfterPatch(h *create.Harness, obj *unstructured.Unstru
 	}
 
 	// Now, wait for the controller to reconcile, indicated by another change in resourceVersion.
-	if err := wait.Poll(200*time.Millisecond, 5*time.Second, func() (bool, error) {
+	if err := wait.Poll(200*time.Millisecond, 30*time.Second, func() (bool, error) {
 		current := &unstructured.Unstructured{}
 		current.SetGroupVersionKind(obj.GroupVersionKind())
 		if err := h.GetClient().Get(h.Ctx, key, current); err != nil {
@@ -987,10 +1103,13 @@ func extractOutSpecFromKubeObjectStrings(obj string) string {
 func getOperationPollURL(initialURL string, opMap map[string]any) string {
 	// 1. Cloud SQL / Compute style operations with selfLink
 	if selfLink, ok := opMap["selfLink"].(string); ok && selfLink != "" {
-		if status, _ := opMap["status"].(string); status == "DONE" {
-			return ""
+		kind, _ := opMap["kind"].(string)
+		if strings.Contains(selfLink, "/operations/") || strings.HasSuffix(kind, "#operation") {
+			if status, _ := opMap["status"].(string); status == "DONE" {
+				return ""
+			}
+			return selfLink
 		}
-		return selfLink
 	}
 
 	// 2. Standard google.longrunning.Operation style with name

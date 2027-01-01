@@ -366,8 +366,12 @@ func isBackfillInProgressError(err error) bool {
 	}
 	var apiErr *googleapi.Error
 	if errors.As(err, &apiErr) {
+		msg := strings.ToLower(apiErr.Message)
 		return apiErr.Code == http.StatusBadRequest &&
-			strings.Contains(strings.ToLower(apiErr.Message), "has not finished backfill")
+			(strings.Contains(msg, "has not finished backfill") ||
+				strings.Contains(msg, "recently been assigned as the primary") ||
+				strings.Contains(msg, "is currently being promoted") ||
+				strings.Contains(msg, "is read-only because it's not the primary replica"))
 	}
 	return false
 }

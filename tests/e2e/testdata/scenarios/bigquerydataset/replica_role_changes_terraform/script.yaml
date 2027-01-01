@@ -1,0 +1,353 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Step 00: KMS KeyRing in US
+apiVersion: kms.cnrm.cloud.google.com/v1beta1
+kind: KMSKeyRing
+metadata:
+  name: kmskeyring-us-${uniqueId}
+spec:
+  location: us
+
+---
+# Step 01: KMS CryptoKey in US
+apiVersion: kms.cnrm.cloud.google.com/v1beta1
+kind: KMSCryptoKey
+metadata:
+  name: kmscryptokey-us-${uniqueId}
+spec:
+  keyRingRef:
+    name: kmskeyring-us-${uniqueId}
+  purpose: ENCRYPT_DECRYPT
+
+---
+# Step 02: KMS KeyRing in Europe
+apiVersion: kms.cnrm.cloud.google.com/v1beta1
+kind: KMSKeyRing
+metadata:
+  name: kmskeyring-eu-${uniqueId}
+spec:
+  location: europe
+
+---
+# Step 03: KMS CryptoKey in Europe
+apiVersion: kms.cnrm.cloud.google.com/v1beta1
+kind: KMSCryptoKey
+metadata:
+  name: kmscryptokey-eu-${uniqueId}
+spec:
+  keyRingRef:
+    name: kmskeyring-eu-${uniqueId}
+  purpose: ENCRYPT_DECRYPT
+
+---
+# Step 04: ServiceIdentity for BigQuery
+apiVersion: serviceusage.cnrm.cloud.google.com/v1beta1
+kind: ServiceIdentity
+metadata:
+  annotations:
+    cnrm.cloud.google.com/deletion-policy: "abandon"
+  name: serviceidentity-${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  resourceID: bigquery.googleapis.com
+
+---
+# Step 05: IAMPolicy on US KMS CryptoKey for BigQuery Service Account
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicy
+metadata:
+  name: iampolicy-us-${uniqueId}
+spec:
+  resourceRef:
+    apiVersion: kms.cnrm.cloud.google.com/v1beta1
+    kind: KMSCryptoKey
+    name: kmscryptokey-us-${uniqueId}
+  bindings:
+    - role: roles/cloudkms.cryptoKeyEncrypterDecrypter
+      members:
+        - serviceAccount:bq-${projectNumber}@bigquery-encryption.iam.gserviceaccount.com
+
+---
+# Step 06: IAMPolicy on EU KMS CryptoKey for BigQuery Service Account
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicy
+metadata:
+  name: iampolicy-eu-${uniqueId}
+spec:
+  resourceRef:
+    apiVersion: kms.cnrm.cloud.google.com/v1beta1
+    kind: KMSCryptoKey
+    name: kmscryptokey-eu-${uniqueId}
+  bindings:
+    - role: roles/cloudkms.cryptoKeyEncrypterDecrypter
+      members:
+        - serviceAccount:bq-${projectNumber}@bigquery-encryption.iam.gserviceaccount.com
+
+---
+# Step 07 (APPLY): Create replicated dataset with default Terraform controller, US primary, EU secondary, regional CMEKs
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  description: Original dataset
+  location: US
+  defaultEncryptionConfiguration:
+    kmsKeyRef:
+      name: kmscryptokey-us-${uniqueId}
+  replicas:
+    - id: us-replica
+      location: US
+      replicaOptions:
+        defaultKMSKeyRef:
+          name: kmscryptokey-us-${uniqueId}
+    - id: eu-replica
+      location: EU
+      replicaOptions:
+        defaultKMSKeyRef:
+          name: kmscryptokey-eu-${uniqueId}
+
+---
+# Step 08 (HTTPRequest): Capture baseline datasets.get before replica role changes
+kind: HTTPRequest
+method: GET
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}?datasetView=BASIC_REPLICA_METADATA_VIEW
+assertStatus: 200
+assertBodyContains:
+  - '"location": "US"'
+  - '"id": "us-replica"'
+  - '"replicaState": "PRIMARY"'
+  - '"id": "eu-replica"'
+  - '"replicaState": "SECONDARY"'
+
+---
+# Step 09 (HTTPRequest): Out-of-band promotion of EU replica via BigQuery SQL DDL
+kind: HTTPRequest
+method: POST
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/queries
+body: |
+  {
+    "query": "ALTER SCHEMA `${projectId}.bigquerydataset${uniqueId}` SET OPTIONS(primary_replica = 'eu-replica');",
+    "location": "EU",
+    "useLegacySql": false,
+    "timeoutMs": 120000
+  }
+timeout: 5m
+assertStatus: 200
+
+---
+# Step 10 (SystemRun): Wait for BigQuery replica promotion to complete
+kind: SystemRun
+command: sleep 30
+duration: 30s
+
+---
+# Step 11 (HTTPRequest): Capture datasets.get after EU promotion to confirm live role changes
+kind: HTTPRequest
+method: GET
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}?datasetView=BASIC_REPLICA_METADATA_VIEW
+assertStatus: 200
+assertBodyContains:
+  - '"location": "EU"'
+  - '"id": "eu-replica"'
+  - '"replicaState": "PRIMARY"'
+  - '"id": "us-replica"'
+  - '"replicaState": "SECONDARY"'
+
+---
+# Step 12 (TEST: TOUCH): Trigger reconciliation on Terraform controller without modifying spec
+TEST: TOUCH
+WRITE-KUBE-OBJECT: false
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+
+---
+# Step 13 (TEST: WAIT-FOR-UNREADY): Verify TF controller detects location drift and reports Ready: False
+TEST: WAIT-FOR-UNREADY
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+
+---
+# Step 14 (TEST: APPLY-NO-WAIT): Attempt to update description while EU is live primary
+TEST: APPLY-NO-WAIT
+WRITE-KUBE-OBJECT: false
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+spec:
+  projectRef:
+    external: ${projectId}
+  description: Updated dataset
+  location: US
+  defaultEncryptionConfiguration:
+    kmsKeyRef:
+      name: kmscryptokey-us-${uniqueId}
+  replicas:
+    - id: us-replica
+      location: US
+      replicaOptions:
+        defaultKMSKeyRef:
+          name: kmscryptokey-us-${uniqueId}
+    - id: eu-replica
+      location: EU
+      replicaOptions:
+        defaultKMSKeyRef:
+          name: kmscryptokey-eu-${uniqueId}
+
+---
+# Step 15 (TEST: WAIT-FOR-UNREADY): Verify TF controller blocks mutation due to immutable location diff and reports Ready: False
+TEST: WAIT-FOR-UNREADY
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+
+---
+# Step 16 (HTTPRequest): Verify live dataset on GCP remains intact (EU primary, CMEK preserved, no recreation)
+kind: HTTPRequest
+method: GET
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}?datasetView=BASIC_REPLICA_METADATA_VIEW
+assertStatus: 200
+assertBodyContains:
+  - '"location": "EU"'
+  - '"id": "eu-replica"'
+  - '"replicaState": "PRIMARY"'
+  - '"id": "us-replica"'
+  - '"replicaState": "SECONDARY"'
+
+---
+# Step 17 (HTTPRequest): Out-of-band failback: promote US back to primary
+kind: HTTPRequest
+method: POST
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/queries
+body: |
+  {
+    "query": "ALTER SCHEMA `${projectId}.bigquerydataset${uniqueId}` SET OPTIONS(primary_replica = 'us-replica');",
+    "location": "US",
+    "useLegacySql": false,
+    "timeoutMs": 120000
+  }
+timeout: 5m
+assertStatus: 200
+
+---
+# Step 18 (SystemRun): Wait for failback to settle
+kind: SystemRun
+command: sleep 30
+duration: 30s
+
+---
+# Step 19 (HTTPRequest): Confirm US is primary on GCP
+kind: HTTPRequest
+method: GET
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}?datasetView=BASIC_REPLICA_METADATA_VIEW
+assertStatus: 200
+assertBodyContains:
+  - '"location": "US"'
+  - '"id": "us-replica"'
+  - '"replicaState": "PRIMARY"'
+  - '"id": "eu-replica"'
+  - '"replicaState": "SECONDARY"'
+
+---
+# Step 20 (SystemRun): Allow global routing caches to settle after failback
+kind: SystemRun
+command: sleep 10
+duration: 10s
+
+---
+# Step 21 (TEST: TOUCH): Trigger reconciliation after failback
+TEST: TOUCH
+WRITE-KUBE-OBJECT: false
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+
+---
+# Step 22 (TEST: WAIT-FOR-READY): Verify TF controller recovers to Ready: True and applies pending description
+TEST: WAIT-FOR-READY
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
+
+---
+# Step 23 (HTTPRequest): Confirm description updated on GCP after failback recovery
+kind: HTTPRequest
+method: GET
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}?datasetView=BASIC_REPLICA_METADATA_VIEW
+assertStatus: 200
+assertBodyContains:
+  - '"description": "Updated dataset"'
+  - '"location": "US"'
+  - '"id": "us-replica"'
+  - '"replicaState": "PRIMARY"'
+
+---
+# Step 24 (HTTPRequest): Promote EU again outside KCC before deletion
+kind: HTTPRequest
+method: POST
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/queries
+body: |
+  {
+    "query": "ALTER SCHEMA `${projectId}.bigquerydataset${uniqueId}` SET OPTIONS(primary_replica = 'eu-replica');",
+    "location": "EU",
+    "useLegacySql": false,
+    "timeoutMs": 120000
+  }
+timeout: 5m
+assertStatus: 200
+
+---
+# Step 25 (SystemRun): Wait for promotion to settle
+kind: SystemRun
+command: sleep 30
+duration: 30s
+
+---
+# Step 26 (HTTPRequest): Confirm EU is primary on GCP before deletion
+kind: HTTPRequest
+method: GET
+url: https://bigquery.googleapis.com/bigquery/v2/projects/${projectId}/datasets/bigquerydataset${uniqueId}?datasetView=BASIC_REPLICA_METADATA_VIEW
+assertStatus: 200
+assertBodyContains:
+  - '"location": "EU"'
+  - '"id": "eu-replica"'
+  - '"replicaState": "PRIMARY"'
+  - '"id": "us-replica"'
+  - '"replicaState": "SECONDARY"'
+
+---
+# Step 27 (SystemRun): Allow global routing caches to settle before deletion
+kind: SystemRun
+command: sleep 10
+duration: 10s
+
+---
+# Step 28 (TEST: DELETE): Delete dataset while EU is live primary
+TEST: DELETE
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryDataset
+metadata:
+  name: bigquerydataset${uniqueId}
