@@ -17,7 +17,6 @@ kind: EventarcChannelConnection
 metadata:
   name: eacc-maximal-${uniqueId}
 spec:
-  resourceID: eacc-maximal-${uniqueId}
   location: us-central1
   projectRef:
     external: ${projectId}
