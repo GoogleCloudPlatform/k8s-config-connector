@@ -25,51 +25,69 @@ entries:
     group: tpu.cnrm.cloud.google.com
     reason: untriaged-bulk-generation
     detail: spec was generated from proto definition; verify refs, omissions, and KRM conventions
-    status: open
+    status: resolved
+    resolution: edited
+    note: triaged spec fields, parent reference (*parent.ProjectAndLocationRef), reservation reference (*computev1beta1.ComputeReservationRef), and confirmed nodeSpec configurations
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     reason: identity-server-generated-id
     detail: proto marks the resource .name field OUTPUT_ONLY; confirm whether the resource ID is server-generated or client-specified via a Create request *_id parameter
-    status: open
+    status: resolved
+    resolution: accepted
+    note: confirmed CreateQueuedResourceRequest has queued_resource_id parameter allowing client-specified ID; implements identity.IdentityV2
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.location
     reason: location-or-parent-ref
     detail: parent.ProjectAndLocationRef in apis/common/parent, inlined, could replace projectRef and location; the CRD keeps the same keys
-    status: open
+    status: resolved
+    resolution: edited
+    note: replaced projectRef and location with inlined *parent.ProjectAndLocationRef
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.reservationName
     reason: possible-reference-by-description
     detail: the description has the resource-name template "projects/{project}/locations/{zone}/reservations/{reservation}"
-    status: open
+    status: resolved
+    resolution: edited
+    note: converted to ReservationRef (*computev1beta1.ComputeReservationRef)
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.tpu.nodeSpec[].node.networkConfig.network
     reason: possible-reference-by-name
     detail: ComputeNetworkRef
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as NetworkRef (*computerefs.ComputeNetworkRef) on NetworkConfig
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.tpu.nodeSpec[].node.networkConfigs[].network
     reason: possible-reference-by-name
     detail: ComputeNetworkRef
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as NetworkRef (*computerefs.ComputeNetworkRef) on NetworkConfig
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.tpu.nodeSpec[].node.serviceAccount
     reason: possible-reference-by-description
     detail: the field name ends in serviceAccount
-    status: open
+    status: resolved
+    resolution: accepted
+    note: already modeled as ServiceAccountRef (*refs.IAMServiceAccountRef) on ServiceAccount
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.tpu.nodeSpec[].nodeID
     reason: possible-reference-by-name
     detail: the field name ends in ID/IDs; confirm whether it references another resource
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: nodeID is an unqualified identifier string for the single node being requested, not a reference to an existing resource
   - kind: TPUQueuedResource
     group: tpu.cnrm.cloud.google.com
     field: .spec.tpu.nodeSpec[].parent
     reason: authoritative-proto-reference
     detail: the proto marks this field as a reference to locations.googleapis.com/Location (google.api.resource_reference); confirm whether it should be a KCC reference
-    status: open
+    status: resolved
+    resolution: not-applicable
+    note: locations.googleapis.com/Location is not managed by KCC; kept as string in nodeSpec

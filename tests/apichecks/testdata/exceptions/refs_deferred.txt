@@ -81,4 +81,5 @@
 [refs] crd=servicemanagementservices.servicemanagement.cnrm.cloud.google.com version=v1alpha1: field ".spec.monitoredResources[].name" reason=target MonitoredResourceDescriptor has no KCC resource or Ref type yet
 [refs] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.excludedCloudStorageBuckets.bucketIDRegexes" reason=regex patterns for matching bucket names (RE2 syntax), not GCP resource references
 [refs] crd=storageintelligenceconfigs.storage.cnrm.cloud.google.com version=v1alpha1: field ".spec.filter.includedCloudStorageBuckets.bucketIDRegexes" reason=regex patterns for matching bucket names (RE2 syntax), not GCP resource references
+[refs] crd=tpuqueuedresources.tpu.cnrm.cloud.google.com version=v1alpha1: field ".spec.tpu.nodeSpec[].node.serviceAccount" reason=serviceAccount is a nested struct ServiceAccount containing serviceAccountRef (*refs.IAMServiceAccountRef) and scope
 
