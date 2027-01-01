@@ -176,6 +176,9 @@ func (a *ModelMonitorAdapter) Create(ctx context.Context, createOp *directbase.C
 		return fmt.Errorf("ModelMonitor %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created ModelMonitor", "name", a.id)
+	// The LRO response may omit createTime and updateTime on the ModelMonitor proto,
+	// but they are available in the operation's GenericOperationMetadata.
+	// Populate them so status.observedState matches GET requests (e.g. during resource acquisition).
 	if md, err := op.Metadata(); err == nil && md != nil && md.GetGenericMetadata() != nil {
 		if created.GetCreateTime() == nil {
 			created.CreateTime = md.GetGenericMetadata().GetCreateTime()
@@ -230,6 +233,9 @@ func (a *ModelMonitorAdapter) Update(ctx context.Context, updateOp *directbase.U
 			return fmt.Errorf("ModelMonitor %s waiting update: %w", a.id, err)
 		}
 		log.V(2).Info("successfully updated ModelMonitor", "name", a.id)
+		// The LRO response may omit timestamps on the updated ModelMonitor proto.
+		// Preserve createTime from actual state or retrieve timestamps from the LRO metadata
+		// so status.observedState remains complete.
 		if updated.GetCreateTime() == nil && a.actual.GetCreateTime() != nil {
 			updated.CreateTime = a.actual.GetCreateTime()
 		}

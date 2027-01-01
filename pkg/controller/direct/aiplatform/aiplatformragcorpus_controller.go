@@ -164,6 +164,9 @@ func (a *RagCorpusAdapter) Create(ctx context.Context, createOp *directbase.Crea
 		return fmt.Errorf("RagCorpus %s waiting creation: %w", a.id, err)
 	}
 	log.V(2).Info("successfully created RagCorpus", "name", a.id)
+	// The LRO response may omit createTime, updateTime, and corpusStatus on the RagCorpus proto.
+	// Populate createTime and updateTime from the operation's GenericOperationMetadata,
+	// and set default ACTIVE corpusStatus so status.observedState matches GET requests.
 	if md, err := op.Metadata(); err == nil && md != nil && md.GetGenericMetadata() != nil {
 		if created.GetCreateTime() == nil {
 			created.CreateTime = md.GetGenericMetadata().GetCreateTime()
