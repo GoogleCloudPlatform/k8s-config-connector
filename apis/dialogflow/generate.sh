@@ -46,12 +46,33 @@ ${CONTROLLERBUILDER} generate-types \
   --resource DialogflowEntityType:EntityType \
   --resource DialogflowFulfillment:Fulfillment
 
+DIALOGFLOW_API_DIR="${REPO_ROOT}/apis/dialogflow/v1alpha1"
+DIALOGFLOW_TYPES_BACKUP="${REPO_ROOT}/.build/dialogflow_types.generated.go.bak"
+mkdir -p "${REPO_ROOT}/.build"
+cleanup_dialogflow_types() {
+  if [[ -f "${DIALOGFLOW_TYPES_BACKUP}" ]]; then
+    mv -f "${DIALOGFLOW_TYPES_BACKUP}" "${DIALOGFLOW_API_DIR}/types.generated.go"
+  fi
+}
+trap cleanup_dialogflow_types EXIT
+
+if [[ -f "${DIALOGFLOW_API_DIR}/types.generated.go" ]]; then
+  cp "${DIALOGFLOW_API_DIR}/types.generated.go" "${DIALOGFLOW_TYPES_BACKUP}"
+fi
+if [[ -f "${DIALOGFLOW_API_DIR}/siptrunk_types.generated.go" ]]; then
+  cp "${DIALOGFLOW_API_DIR}/siptrunk_types.generated.go" "${DIALOGFLOW_API_DIR}/types.generated.go"
+fi
+
 ${CONTROLLERBUILDER} generate-types \
   --proto-source-path ${PROTO_OUT} \
   --service google.cloud.dialogflow.v2beta1 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowSipTrunk:SipTrunk
-mv ${REPO_ROOT}/apis/dialogflow/v1alpha1/types.generated.go ${REPO_ROOT}/apis/dialogflow/v1alpha1/siptrunk_types.generated.go
+mv ${DIALOGFLOW_API_DIR}/types.generated.go ${DIALOGFLOW_API_DIR}/siptrunk_types.generated.go
+
+if [[ -f "${DIALOGFLOW_TYPES_BACKUP}" ]]; then
+  mv -f "${DIALOGFLOW_TYPES_BACKUP}" "${DIALOGFLOW_API_DIR}/types.generated.go"
+fi
 
 ${CONTROLLERBUILDER} generate-types \
   --service google.cloud.dialogflow.v2 \
@@ -130,6 +151,11 @@ ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.dialogflow.v2 \
   --api-version dialogflow.cnrm.cloud.google.com/v1alpha1 \
   --resource DialogflowTool:Tool
+
+mkdir -p "${REPO_ROOT}/pkg/controller/direct/dialogflow/siptrunk/dialogflow"
+if [[ -f "${REPO_ROOT}/pkg/controller/direct/dialogflow/siptrunk/mapper.generated.go" ]]; then
+  sed 's/package siptrunk/package dialogflow/g' "${REPO_ROOT}/pkg/controller/direct/dialogflow/siptrunk/mapper.generated.go" > "${REPO_ROOT}/pkg/controller/direct/dialogflow/siptrunk/dialogflow/mapper.generated.go"
+fi
 
 ${CONTROLLERBUILDER} generate-mapper \
   --proto-source-path ${PROTO_OUT} \
