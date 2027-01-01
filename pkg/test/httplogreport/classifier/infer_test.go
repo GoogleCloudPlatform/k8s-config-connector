@@ -47,6 +47,42 @@ func TestClassifyByInference(t *testing.T) {
 		},
 	}
 
+	newGKENodePoolFixture := func(poolName, poolResID string, clusterRef map[string]any, deps ...*fixture.KRMResource) *fixture.Data {
+		spec := map[string]any{
+			"clusterRef": clusterRef,
+		}
+		if poolResID != "" {
+			spec["resourceID"] = poolResID
+		}
+		return &fixture.Data{
+			PrimaryCreate: &fixture.KRMResource{
+				Kind:       "ContainerNodePool",
+				Group:      "container.cnrm.cloud.google.com",
+				Name:       poolName,
+				ResourceID: poolResID,
+				Obj: &unstructured.Unstructured{
+					Object: map[string]any{
+						"apiVersion": "container.cnrm.cloud.google.com/v1beta1",
+						"kind":       "ContainerNodePool",
+						"metadata":   map[string]any{"name": poolName},
+						"spec":       spec,
+					},
+				},
+			},
+			Dependencies: deps,
+		}
+	}
+
+	newGKEClusterDep := func(name string, resourceID string, externalRef string) *fixture.KRMResource {
+		return &fixture.KRMResource{
+			Kind:        "ContainerCluster",
+			Group:       "container.cnrm.cloud.google.com",
+			Name:        name,
+			ResourceID:  resourceID,
+			ExternalRef: externalRef,
+		}
+	}
+
 	tests := []struct {
 		name       string
 		fix        *fixture.Data
@@ -550,6 +586,191 @@ Content-Type: application/json
 			},
 			wantKinds: []string{
 				"MemorystoreTokenAuthUser",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting primary NodePool is recognized as primary",
+			fix:  newGKENodePoolFixture("pool-a", "", map[string]any{"name": "cluster-1"}, newGKEClusterDep("cluster-1", "", "")),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RolePrimary,
+			},
+			wantKinds: []string{
+				"ContainerNodePool",
+			},
+		},
+		{
+			name: "GKE Cluster PUT without desiredNodePoolId stays dependency",
+			fix:  newGKENodePoolFixture("pool-a", "", map[string]any{"name": "cluster-1"}, newGKEClusterDep("cluster-1", "", "")),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredMonitoringService":"monitoring.googleapis.com/kubernetes"}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting different NodePool stays dependency",
+			fix:  newGKENodePoolFixture("pool-a", "", map[string]any{"name": "cluster-1"}, newGKEClusterDep("cluster-1", "", "")),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"other-pool","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting primary NodePool with custom resourceID is recognized as primary",
+			fix:  newGKENodePoolFixture("pool-k8s-name", "pool-custom-id", map[string]any{"name": "cluster-1"}, newGKEClusterDep("cluster-1", "", "")),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"pool-custom-id","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RolePrimary,
+			},
+			wantKinds: []string{
+				"ContainerNodePool",
+			},
+		},
+		{
+			name: "GKE Cluster PUT with mismatched parent cluster stays dependency",
+			fix:  newGKENodePoolFixture("pool-a", "", map[string]any{"name": "cluster-1"}, newGKEClusterDep("cluster-1", "", "")),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-2
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-2","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting second cluster dependency with same pool ID stays dependency",
+			fix: newGKENodePoolFixture(
+				"pool-a", "",
+				map[string]any{"name": "cluster-1"},
+				newGKEClusterDep("cluster-1", "", ""),
+				newGKEClusterDep("cluster-2", "", ""),
+			),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-2
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-2","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT targeting cluster with same name in different project stays dependency despite known external parent identity",
+			fix: newGKENodePoolFixture(
+				"pool-a", "",
+				map[string]any{"external": "projects/project-1/locations/L/clusters/cluster-1"},
+				newGKEClusterDep("cluster-1", "", "projects/project-1/locations/L/clusters/cluster-1"),
+			),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/project-2/locations/L/clusters/cluster-1
+Content-Type: application/json
+
+{"name":"projects/project-2/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
+			},
+		},
+		{
+			name: "GKE Cluster PUT with mismatched request URL stays dependency even when request body name matches expected cluster",
+			fix:  newGKENodePoolFixture("pool-a", "", map[string]any{"name": "cluster-1"}, newGKEClusterDep("cluster-1", "", "")),
+			rawLog: `PUT https://container.googleapis.com/v1/projects/P/locations/L/clusters/cluster-2
+Content-Type: application/json
+
+{"name":"projects/P/locations/L/clusters/cluster-1","update":{"desiredNodePoolId":"pool-a","desiredNodePoolAutoscaling":{"enabled":true,"maxNodeCount":5}}}
+
+200 OK
+
+{}
+`,
+			wantPhases: []string{
+				logparser.PhaseCreate,
+			},
+			wantRoles: []string{
+				RoleDependency,
+			},
+			wantKinds: []string{
+				"ContainerCluster",
 			},
 		},
 	}
