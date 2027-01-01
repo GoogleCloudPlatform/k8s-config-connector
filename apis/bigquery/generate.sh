@@ -50,6 +50,12 @@ ${CONTROLLERBUILDER} generate-types \
   --resource BigQueryModel:Model \
   --prepopulate-resource
 
+${CONTROLLERBUILDER} generate-types \
+  --service google.cloud.bigquery.v2 \
+  --api-version bigquery.cnrm.cloud.google.com/v1beta1 \
+  --resource BigQueryTable:Table \
+  --include-skipped-output
+
 ${CONTROLLERBUILDER} generate-identity \
   --service google.cloud.bigquery.v2 \
   --api-version bigquery.cnrm.cloud.google.com/v1alpha1 \
