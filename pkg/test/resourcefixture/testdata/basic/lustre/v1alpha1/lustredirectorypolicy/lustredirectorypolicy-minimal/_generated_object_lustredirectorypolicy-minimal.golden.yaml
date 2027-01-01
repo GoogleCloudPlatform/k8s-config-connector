@@ -1,0 +1,28 @@
+apiVersion: lustre.cnrm.cloud.google.com/v1alpha1
+kind: LustreDirectoryPolicy
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 1
+  labels:
+    cnrm-test: "true"
+  name: lustredirectorypolicy-minimal-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  directoryPath: /lustre/testFolder
+  parentRef:
+    name: lustreinstance-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-east4-b/instances/lustreinstance-${uniqueId}/directoryPolicies/lustredirectorypolicy-minimal-${uniqueId}
+  observedGeneration: 1
+  observedState:
+    lustreProjectID: 1001
+    state: ACTIVE
+    uid: 0123456789abcdef
