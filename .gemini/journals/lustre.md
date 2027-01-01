@@ -117,3 +117,14 @@
   - Updated missing fields golden file in `tests/apichecks/testdata/exceptions/alpha-missingfields.txt`.
   - Verified 200-seed fuzzer round-trip (`FOCUS=LustreDirectoryPolicy go test -v ./pkg/fuzztesting/fuzztests -run TestFocusedMappers`).
   - Real GCP observation: Recording golden logs against real GCP (`cnrm-barni-4`) fails with `googleapi: Error 400: Directory policy is a part of IAM Access Control. This project is not allowlisted for this feature.` Directory Policy is an allowlist-gated feature requiring project enrollment in IAM Access Control.
+- **MockGCP Implementation & Mock-Only Release (Mock-Only Controller & MockGCP)**:
+  - Implemented `mockgcp/mocklustre/directorypolicy.go` with `GetDirectoryPolicy`, `CreateDirectoryPolicy`, `DeleteDirectoryPolicy`, and `ListDirectoryPolicies` supporting LROs and field persistence.
+  - Added `directoryPolicyName` parser in `mockgcp/mocklustre/names.go`.
+  - Enabled `LustreDirectoryPolicy` in `config/tests/samples/create/harness.go`.
+  - Stamped `cnrm.cloud.google.com/experimental=true` label on `LustreDirectoryPolicy` CRD in `apis/lustre/v1alpha1/lustredirectorypolicy_types.go` and regenerated CRD manifests via `./dev/tasks/generate-crds`.
+  - Confirmed `LustreDirectoryPolicy` is listed in `tests/apichecks/testdata/experimental_kinds.txt` and is `v1alpha1`-only.
+  - Verified parent fields conformance: `LustreDirectoryPolicySpec` specifies required immutable `parentRef` and has no `projectRef`, `folderRef`, `organizationRef`, or `location`.
+  - Generated mock golden files (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) for both minimal and maximal fixtures.
+  - Removed `LustreDirectoryPolicy` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
+  - Verified `./dev/ci/presubmits/tests-e2e-fixtures-suite lustre`, `pkg/test/resourcefixture/...`, `tests/apichecks/...`, and `scripts/validate-prereqs.sh` all pass with zero errors.
+

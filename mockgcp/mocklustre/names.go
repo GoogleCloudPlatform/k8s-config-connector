@@ -111,3 +111,32 @@ func (s *MockService) parseMirrorName(name string) (*mirrorName, error) {
 
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
 }
+
+type directoryPolicyName struct {
+	Instance *instanceName
+	Name     string
+}
+
+func (n *directoryPolicyName) String() string {
+	return n.Instance.String() + "/directoryPolicies/" + n.Name
+}
+
+// parseDirectoryPolicyName parses a string into a directoryPolicyName.
+// The expected form is `projects/*/locations/*/instances/*/directoryPolicies/*`.
+func (s *MockService) parseDirectoryPolicyName(name string) (*directoryPolicyName, error) {
+	tokens := strings.Split(name, "/")
+
+	if len(tokens) == 8 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "instances" && tokens[6] == "directoryPolicies" {
+		inst, err := s.parseInstanceName(strings.Join(tokens[:6], "/"))
+		if err != nil {
+			return nil, err
+		}
+
+		return &directoryPolicyName{
+			Instance: inst,
+			Name:     tokens[7],
+		}, nil
+	}
+
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is not valid", name)
+}
