@@ -51,6 +51,21 @@ tar xzf release-bundle.tar.gz
 # Update the operator manifests in the channels / autopilot-channels directory
 echo "Generating channel manifests..."
 
+# Preserve existing copyright years on tracked per-namespace-components.yaml files across year rollovers.
+channels_per_ns_year=""
+autopilot_channels_per_ns_year=""
+for channeldir in channels autopilot-channels; do
+  per_ns_file="${REPO_ROOT}/operator/${channeldir}/packages/configconnector/${VERSION}/namespaced/per-namespace-components.yaml"
+  if [[ -f "${per_ns_file}" ]]; then
+    existing_year=$(sed -nE 's/^# Copyright ([0-9]{4}) Google LLC$/\1/p' "${per_ns_file}" | head -n 1 || true)
+    if [[ "${channeldir}" == "channels" ]]; then
+      channels_per_ns_year="${existing_year}"
+    else
+      autopilot_channels_per_ns_year="${existing_year}"
+    fi
+  fi
+done
+
 for channeldir in channels autopilot-channels; do
   mkdir -p ${REPO_ROOT}/operator/config/${channeldir}/release-bundle
   cd ${REPO_ROOT}/operator/config/${channeldir}/release-bundle
@@ -79,7 +94,13 @@ for channeldir in channels autopilot-channels; do
   find ${REPO_ROOT}/operator/${channeldir}/packages -type f -name "*.yaml" | xargs sed -i -e "s@gcr.io/cnrm-eap/@gcr.io/gke-release/@g"
 done
 
-# Add licenses
+# Add licenses (preserve existing year on tracked per-namespace-components.yaml files)
+if [[ -n "${autopilot_channels_per_ns_year}" ]]; then
+  GOFLAGS= go run github.com/google/addlicense@04bfe4ee9ca5764577b029acc6a1957fd1997153 -c "Google LLC" -l apache -y "${autopilot_channels_per_ns_year}" ${REPO_ROOT}/operator/autopilot-channels/packages/configconnector/${VERSION}/namespaced/per-namespace-components.yaml
+fi
+if [[ -n "${channels_per_ns_year}" ]]; then
+  GOFLAGS= go run github.com/google/addlicense@04bfe4ee9ca5764577b029acc6a1957fd1997153 -c "Google LLC" -l apache -y "${channels_per_ns_year}" ${REPO_ROOT}/operator/channels/packages/configconnector/${VERSION}/namespaced/per-namespace-components.yaml
+fi
 GOFLAGS= go run github.com/google/addlicense@04bfe4ee9ca5764577b029acc6a1957fd1997153 -c "Google LLC" -l apache ${REPO_ROOT}/operator/autopilot-channels/packages/configconnector/${VERSION}
 GOFLAGS= go run github.com/google/addlicense@04bfe4ee9ca5764577b029acc6a1957fd1997153 -c "Google LLC" -l apache ${REPO_ROOT}/operator/channels/packages/configconnector/${VERSION}
 
