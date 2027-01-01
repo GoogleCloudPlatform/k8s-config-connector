@@ -209,6 +209,11 @@ func (in *BigQueryDatasetAccessStatus) DeepCopyInto(out *BigQueryDatasetAccessSt
 		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.ObservedGeneration != nil {
 		in, out := &in.ObservedGeneration, &out.ObservedGeneration
 		*out = new(int64)

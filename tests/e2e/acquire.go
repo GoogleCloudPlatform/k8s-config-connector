@@ -71,6 +71,7 @@ var acquireSingletonKinds = map[string]string{
 	"APIHubStyleGuide":                       "singleton resource without independent lifecycle",
 	"APIQuotaAdjusterSettings":               "singleton resource without independent lifecycle",
 	"AdvisoryNotificationsSetting":           "singleton resource without independent lifecycle",
+	"ApigeeSyncAuthorization":                "singleton resource without independent lifecycle",
 	"AppEngineServiceSplitTraffic":           "singleton / update-only resource",
 	"ArtifactRegistryProjectSettings":        "singleton resource without independent lifecycle",
 	"BigtableMemoryLayer":                    "singleton resource without independent lifecycle",

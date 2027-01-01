@@ -180,13 +180,14 @@ func (a *EndpointAdapter) Create(ctx context.Context, createOp *directbase.Creat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id)
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
-// Update updates the resource in GCP based on `spec` and update the Config Connector object `status` based on the GCP response.
+// Update updates the resource in GCP based on `spec` and updates the Config Connector object `status` based on the GCP response.
 func (a *EndpointAdapter) Update(ctx context.Context, updateOp *directbase.UpdateOperation) error {
 	log := klog.FromContext(ctx)
-	log.V(2).Info("updating user created instance endoints", "name", a.id)
+	log.V(2).Info("updating MemorystoreInstanceEndpoint", "name", a.id)
 
 	if err := resolveEndpointReferences(ctx, a.reader, a.desired); err != nil {
 		return err
@@ -203,6 +204,7 @@ func (a *EndpointAdapter) Update(ctx context.Context, updateOp *directbase.Updat
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id)
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

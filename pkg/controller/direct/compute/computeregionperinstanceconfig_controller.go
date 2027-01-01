@@ -319,6 +319,7 @@ func (a *ComputeRegionPerInstanceConfigAdapter) Delete(ctx context.Context, dele
 
 func (a *ComputeRegionPerInstanceConfigAdapter) updateStatus(ctx context.Context, op directbase.Operation) error {
 	status := &krm.ComputeRegionPerInstanceConfigStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

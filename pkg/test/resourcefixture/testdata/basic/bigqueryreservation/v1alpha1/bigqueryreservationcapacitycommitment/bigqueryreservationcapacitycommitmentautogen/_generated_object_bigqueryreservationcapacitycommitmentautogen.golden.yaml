@@ -28,6 +28,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/us-west2/capacityCommitments/bigqueryreservationcapacitycommitment${uniqueId}
   name: projects/${projectId}/locations/us-west2/capacityCommitments/bigqueryreservationcapacitycommitment${uniqueId}
   observedGeneration: 1
   state: ACTIVE

@@ -297,6 +297,7 @@ func (a *osloginSSHPublicKeyAdapter) updateStatus(ctx context.Context, op direct
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

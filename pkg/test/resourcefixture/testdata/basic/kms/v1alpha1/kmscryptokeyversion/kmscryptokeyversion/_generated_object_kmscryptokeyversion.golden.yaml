@@ -22,6 +22,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/locations/us-central1/keyRings/kmscryptokeyversion-${uniqueId}/cryptoKeys/kmscryptokeyversion-${uniqueId}/cryptoKeyVersions/2
   generateTime: "2024-04-01T12:34:56.123456Z"
   name: projects/${projectId}/locations/us-central1/keyRings/kmscryptokeyversion-${uniqueId}/cryptoKeys/kmscryptokeyversion-${uniqueId}/cryptoKeyVersions/2
   observedGeneration: 2

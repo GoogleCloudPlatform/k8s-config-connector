@@ -20,6 +20,7 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: organizations/${projectId}/instances/apgi-${uniqueId}/natAddresses/apigeenataddress-${uniqueId}
   ipAddress: 10.1.2.3
   observedGeneration: 1
   state: RESERVED

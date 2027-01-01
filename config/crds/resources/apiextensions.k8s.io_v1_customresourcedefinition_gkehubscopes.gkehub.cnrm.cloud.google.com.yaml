@@ -142,6 +142,9 @@ spec:
               deleteTime:
                 description: Output only. The time at which this scope was deleted.
                 type: string
+              externalRef:
+                description: A unique specifier for the GKEHubScope resource in GCP.
+                type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.

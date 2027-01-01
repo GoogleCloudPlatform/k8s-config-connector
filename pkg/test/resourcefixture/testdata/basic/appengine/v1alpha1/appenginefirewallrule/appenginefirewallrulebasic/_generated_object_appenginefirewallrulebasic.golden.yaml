@@ -24,4 +24,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: apps/${projectId}/firewall/ingressRules/1000
   observedGeneration: 2

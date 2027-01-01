@@ -93,9 +93,13 @@ type KMSCryptoKeyVersionStatus struct {
 	Algorithm *string `json:"algorithm,omitempty"`
 
 	/* Statement that was generated and signed by the HSM at key creation time. Use this statement to verify attributes of the key as stored on the HSM, independently of Google.
-	Only provided for key versions with protectionLevel HSM. */
+	   Only provided for key versions with protectionLevel HSM. */
 	// +optional
 	Attestation []CryptokeyversionAttestationStatus `json:"attestation,omitempty"`
+
+	// A unique specifier for the KMSCryptoKeyVersion resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
 
 	/* The time this CryptoKeyVersion key material was generated. */
 	// +optional

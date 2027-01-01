@@ -26,4 +26,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/zones/us-central1-a/disks/${diskID}/${resourcePolicyID}
   observedGeneration: 1

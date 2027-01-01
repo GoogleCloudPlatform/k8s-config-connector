@@ -21,4 +21,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectNumber}/locations/us/processors/2591e9369e934b5
   observedGeneration: 1

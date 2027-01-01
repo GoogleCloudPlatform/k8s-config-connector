@@ -369,6 +369,11 @@ func (in *KMSCryptoKeyVersionStatus) DeepCopyInto(out *KMSCryptoKeyVersionStatus
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.GenerateTime != nil {
 		in, out := &in.GenerateTime, &out.GenerateTime
 		*out = new(string)
@@ -827,6 +832,11 @@ func (in *KMSKeyRingImportJobStatus) DeepCopyInto(out *KMSKeyRingImportJobStatus
 		*out = new(string)
 		**out = **in
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -971,6 +981,11 @@ func (in *KMSSecretCiphertextStatus) DeepCopyInto(out *KMSSecretCiphertextStatus
 	}
 	if in.Ciphertext != nil {
 		in, out := &in.Ciphertext, &out.Ciphertext
+		*out = new(string)
+		**out = **in
+	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
 		*out = new(string)
 		**out = **in
 	}

@@ -36,6 +36,10 @@ type ApigeeNATAddressStatus struct {
 	   ApigeeNATAddress's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the ApigeeNATAddress resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* The allocated NAT IP address. */
 	// +optional
 	IpAddress *string `json:"ipAddress,omitempty"`

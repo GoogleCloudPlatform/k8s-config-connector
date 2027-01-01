@@ -114,6 +114,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: A unique specifier for the OSLoginSSHPublicKey resource
+                  in GCP.
+                type: string
               fingerprint:
                 description: The SHA-256 fingerprint of the SSH public key.
                 type: string

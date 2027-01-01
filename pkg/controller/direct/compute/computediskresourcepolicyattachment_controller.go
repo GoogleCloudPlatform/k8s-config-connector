@@ -160,6 +160,7 @@ func (a *ComputeDiskResourcePolicyAttachmentAdapter) Create(ctx context.Context,
 
 	status := &krm.ComputeDiskResourcePolicyAttachmentStatus{}
 	status.ObservedGeneration = direct.PtrTo(createOp.GetUnstructured().GetGeneration())
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -169,6 +170,7 @@ func (a *ComputeDiskResourcePolicyAttachmentAdapter) Update(ctx context.Context,
 
 	status := &krm.ComputeDiskResourcePolicyAttachmentStatus{}
 	status.ObservedGeneration = direct.PtrTo(updateOp.GetUnstructured().GetGeneration())
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 

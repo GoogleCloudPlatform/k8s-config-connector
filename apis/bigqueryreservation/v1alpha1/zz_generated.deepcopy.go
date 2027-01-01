@@ -319,6 +319,11 @@ func (in *BigQueryReservationCapacityCommitmentStatus) DeepCopyInto(out *BigQuer
 		*out = make([]k8sv1alpha1.Condition, len(*in))
 		copy(*out, *in)
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.CommitmentEndTime != nil {
 		in, out := &in.CommitmentEndTime, &out.CommitmentEndTime
 		*out = new(string)

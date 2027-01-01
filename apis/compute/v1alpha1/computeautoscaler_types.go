@@ -327,6 +327,10 @@ type ComputeAutoscalerStatus struct {
 	   object's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the ComputeAutoscaler resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Creation timestamp in RFC3339 text format. */
 	// +optional
 	CreationTimestamp *string `json:"creationTimestamp,omitempty"`

@@ -147,6 +147,7 @@ func (a *ApigeeSyncAuthorizationAdapter) Create(ctx context.Context, createOp *d
 	log.V(2).Info("successfully created ApigeeSyncAuthorization", "name", a.id)
 
 	status := &krm.ApigeeSyncAuthorizationStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.Etag = direct.LazyPtr(updated.Etag)
 	return createOp.UpdateStatus(ctx, status, nil)
 }
@@ -173,6 +174,7 @@ func (a *ApigeeSyncAuthorizationAdapter) Update(ctx context.Context, updateOp *d
 	if len(report.Fields) == 0 {
 		log.V(2).Info("no field needs update", "name", a.id)
 		status := &krm.ApigeeSyncAuthorizationStatus{}
+		status.ExternalRef = direct.LazyPtr(a.id.String())
 		status.Etag = direct.LazyPtr(a.actual.Etag)
 		return updateOp.UpdateStatus(ctx, status, nil)
 	}
@@ -187,6 +189,7 @@ func (a *ApigeeSyncAuthorizationAdapter) Update(ctx context.Context, updateOp *d
 	log.V(2).Info("successfully updated ApigeeSyncAuthorization", "name", a.id)
 
 	status := &krm.ApigeeSyncAuthorizationStatus{}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	status.Etag = direct.LazyPtr(updated.Etag)
 	return updateOp.UpdateStatus(ctx, status, nil)
 }

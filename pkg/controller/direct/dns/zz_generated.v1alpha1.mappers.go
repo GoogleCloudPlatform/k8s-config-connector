@@ -61,6 +61,7 @@ func DNSResponsePolicyStatus_FromAPI(mapCtx *direct.MapContext, in *api.Response
 	}
 	out := &krm.DNSResponsePolicyStatus{}
 	// MISSING: Conditions
+	// MISSING: ExternalRef
 	// MISSING: ObservedGeneration
 	return out
 }

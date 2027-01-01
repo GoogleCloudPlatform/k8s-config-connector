@@ -117,6 +117,10 @@ spec:
                   as a way to help prevent simultaneous updates from overwriting each
                   other. Used internally during updates.
                 type: string
+              externalRef:
+                description: A unique specifier for the ApigeeSyncAuthorization resource
+                  in GCP.
+                type: string
               observedGeneration:
                 description: ObservedGeneration is the generation of the resource
                   that was most recently observed by the Config Connector controller.

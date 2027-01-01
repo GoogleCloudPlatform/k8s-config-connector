@@ -81,7 +81,7 @@ func (obj *AccessContextManagerGCPUserAccessBinding) GetIdentity(ctx context.Con
 	}
 
 	// Cross-check the identity against the status value, if present.
-	externalRef := common.ValueOf(obj.Status.Name)
+	externalRef := common.ValueOf(obj.Status.ExternalRef)
 	if externalRef != "" {
 		statusIdentity := &AccessContextManagerGCPUserAccessBindingIdentity{}
 		if err := statusIdentity.FromExternal(externalRef); err != nil {

@@ -280,6 +280,11 @@ func (in *FirebaseHostingSiteStatus) DeepCopyInto(out *FirebaseHostingSiteStatus
 		*out = new(string)
 		**out = **in
 	}
+	if in.ExternalRef != nil {
+		in, out := &in.ExternalRef, &out.ExternalRef
+		*out = new(string)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)

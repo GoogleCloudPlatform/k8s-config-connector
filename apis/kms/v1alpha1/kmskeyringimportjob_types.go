@@ -74,17 +74,21 @@ type KMSKeyRingImportJobStatus struct {
 	Conditions []k8sv1alpha1.Condition `json:"conditions,omitempty"`
 
 	/* Statement that was generated and signed by the key creator (for example, an HSM) at key creation time.
-	Use this statement to verify attributes of the key as stored on the HSM, independently of Google.
-	Only present if the chosen ImportMethod is one with a protection level of HSM. */
+	   Use this statement to verify attributes of the key as stored on the HSM, independently of Google.
+	   Only present if the chosen ImportMethod is one with a protection level of HSM. */
 	// +optional
 	// +kcc:proto:field=google.cloud.kms.v1.ImportJob.attestation
 	Attestation []KeyringimportjobAttestationStatus `json:"attestation,omitempty"`
 
 	/* The time at which this resource is scheduled for expiration and can no longer be used.
-	This is in RFC3339 text format. */
+	   This is in RFC3339 text format. */
 	// +optional
 	// +kcc:proto:field=google.cloud.kms.v1.ImportJob.expire_time
 	ExpireTime *string `json:"expireTime,omitempty"`
+
+	// A unique specifier for the KMSKeyRingImportJob resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
 
 	// The resource name for this ImportJob in the format projects/*/locations/*/keyRings/*/importJobs/*.
 	// +optional

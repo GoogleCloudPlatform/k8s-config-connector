@@ -161,6 +161,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: A unique specifier for the KMSCryptoKeyVersion resource
+                  in GCP.
+                type: string
               generateTime:
                 description: The time this CryptoKeyVersion key material was generated.
                 type: string

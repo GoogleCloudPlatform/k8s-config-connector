@@ -243,6 +243,7 @@ func (a *ConsentStoreAdapter) updateStatus(ctx context.Context, op directbase.Op
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	status.ExternalRef = direct.LazyPtr(a.id.String())
 	return op.UpdateStatus(ctx, status, nil)
 }
 

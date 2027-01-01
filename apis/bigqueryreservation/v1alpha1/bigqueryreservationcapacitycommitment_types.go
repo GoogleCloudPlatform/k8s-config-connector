@@ -68,6 +68,10 @@ type BigQueryReservationCapacityCommitmentStatus struct {
 	   BigQueryReservationCapacityCommitment's current state. */
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the BigQueryReservationCapacityCommitment resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	// The start of the current commitment period. It is applicable only for ACTIVE capacity commitments.
 	// +optional
 	// +kcc:proto:field=google.cloud.bigquery.reservation.v1.CapacityCommitment.commitment_end_time

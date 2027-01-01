@@ -145,6 +145,10 @@ spec:
                       type: string
                   type: object
                 type: array
+              externalRef:
+                description: A unique specifier for the AccessContextManagerGCPUserAccessBinding
+                  resource in GCP.
+                type: string
               name:
                 description: 'Immutable. Assigned by the server during creation. The
                   last segment has an arbitrary length and has only URI unreserved

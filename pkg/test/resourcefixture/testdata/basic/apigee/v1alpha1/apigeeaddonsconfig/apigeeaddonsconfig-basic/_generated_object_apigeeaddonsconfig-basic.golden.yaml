@@ -23,4 +23,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: organizations/${projectId}/addonsConfig
   observedGeneration: 1

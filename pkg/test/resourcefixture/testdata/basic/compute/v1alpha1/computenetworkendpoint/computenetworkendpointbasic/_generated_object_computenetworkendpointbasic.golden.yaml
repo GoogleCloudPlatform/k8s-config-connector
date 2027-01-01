@@ -28,4 +28,5 @@ status:
     reason: UpToDate
     status: "True"
     type: Ready
+  externalRef: projects/${projectId}/zones/us-central1-a/networkEndpointGroups/${networkEndpointGroupID}/${instanceID}/10.0.0.2/90
   observedGeneration: 1

@@ -59,6 +59,10 @@ type AccessContextManagerGCPUserAccessBindingStatus struct {
 	// +optional
 	Conditions []v1alpha1.Condition `json:"conditions,omitempty"`
 
+	// A unique specifier for the AccessContextManagerGCPUserAccessBinding resource in GCP.
+	// +optional
+	ExternalRef *string `json:"externalRef,omitempty"`
+
 	/* Immutable. Assigned by the server during creation. The last segment has an arbitrary length and has only URI unreserved characters (as defined by RFC 3986 Section 2.3). Should not be specified by the client during creation. Example: "organizations/256/gcpUserAccessBindings/b3-BhcX_Ud5N". */
 	// +optional
 	Name *string `json:"name,omitempty"`

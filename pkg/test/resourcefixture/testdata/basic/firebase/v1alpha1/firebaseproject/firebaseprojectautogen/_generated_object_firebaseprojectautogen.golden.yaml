@@ -23,5 +23,6 @@ status:
     status: "True"
     type: Ready
   displayName: ${projectId}
+  externalRef: projects/${projectId}
   observedGeneration: 1
   projectNumber: ${projectNumber}
