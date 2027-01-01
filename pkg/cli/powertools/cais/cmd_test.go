@@ -398,6 +398,52 @@ func TestGoldenIdentitiesYamlFiles(t *testing.T) {
 						}
 					}
 				}
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					datasetID := "490e724afa41cdec"
+					if displayName, _, _ := unstructured.NestedString(u.Object, "spec", "displayName"); strings.HasPrefix(displayName, "dsmax") || strings.Contains(displayName, "-max-") || strings.Contains(displayName, "maximal") {
+						datasetID = "44137ec33dbf6f80"
+					}
+					projectID := annotations["cnrm.cloud.google.com/project-id"]
+					if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+						projectID = strings.TrimPrefix(proj, "projects/")
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/datasets/%s", projectID, location, datasetID)
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
+			}
+
+			// Inject status.externalRef for TranslateModel to simulate a reconciled model in static unit tests.
+			if u.GetKind() == "TranslateModel" && u.GroupVersionKind().Group == "translate.cnrm.cloud.google.com" {
+				goldens, _ := filepath.Glob(filepath.Join(dir, "_generated_object_*.golden.yaml"))
+				for _, gPath := range goldens {
+					for _, gu := range parseFixtureYAML(t, gPath, gcpProject) {
+						if gu.GetKind() == u.GetKind() && gu.GetName() == u.GetName() {
+							if extRef, ok, _ := unstructured.NestedString(gu.Object, "status", "externalRef"); ok && extRef != "" {
+								_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+							}
+						}
+					}
+				}
+				if extRef, ok, _ := unstructured.NestedString(u.Object, "status", "externalRef"); !ok || extRef == "" {
+					modelID := "TRL490e724afa41cdec"
+					if displayName, _, _ := unstructured.NestedString(u.Object, "spec", "displayName"); strings.HasPrefix(displayName, "modmax") || strings.Contains(displayName, "-max-") || strings.Contains(displayName, "maximal") {
+						modelID = "TRL44137ec33dbf6f80"
+					}
+					projectID := annotations["cnrm.cloud.google.com/project-id"]
+					if proj, _, _ := unstructured.NestedString(u.Object, "spec", "projectRef", "external"); proj != "" {
+						projectID = strings.TrimPrefix(proj, "projects/")
+					}
+					location, _, _ := unstructured.NestedString(u.Object, "spec", "location")
+					if location == "" {
+						location = "us-central1"
+					}
+					extRef := fmt.Sprintf("projects/%s/locations/%s/models/%s", projectID, location, modelID)
+					_ = unstructured.SetNestedField(u.Object, extRef, "status", "externalRef")
+				}
 			}
 
 			// Inject status.externalRef for DLPJob to simulate a reconciled job in static unit tests.

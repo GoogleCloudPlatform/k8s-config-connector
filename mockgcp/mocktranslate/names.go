@@ -140,3 +140,35 @@ func (s *MockService) parseAdaptiveMtDatasetName(name string) (*adaptiveMtDatase
 	}
 	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
 }
+
+type modelName struct {
+	Project         *projects.ProjectData
+	OriginalProject string
+	Location        string
+	ModelID         string
+}
+
+func (n *modelName) String() string {
+	return fmt.Sprintf("projects/%s/locations/%s/models/%s", n.OriginalProject, n.Location, n.ModelID)
+}
+
+func (n *modelName) StorageKey() string {
+	return fmt.Sprintf("projects/%d/locations/%s/models/%s", n.Project.Number, n.Location, n.ModelID)
+}
+
+func (s *MockService) parseModelName(name string) (*modelName, error) {
+	tokens := strings.Split(name, "/")
+	if len(tokens) == 6 && tokens[0] == "projects" && tokens[2] == "locations" && tokens[4] == "models" {
+		project, err := s.Projects.GetProjectByIDOrNumber(tokens[1])
+		if err != nil {
+			return nil, err
+		}
+		return &modelName{
+			Project:         project,
+			OriginalProject: tokens[1],
+			Location:        tokens[3],
+			ModelID:         tokens[5],
+		}, nil
+	}
+	return nil, status.Errorf(codes.InvalidArgument, "name %q is malformed", name)
+}
