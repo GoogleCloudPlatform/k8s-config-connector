@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -74,31 +74,31 @@ func CertificateAuthorizationAttemptInfoStatus_v1beta1_ToProto(mapCtx *direct.Ma
 	out.Details = direct.ValueOf(in.Details)
 	return out
 }
-func CertificateIssuanceConfig_CertificateAuthorityConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig_CertificateAuthorityConfig) *krmcertificatemanagerv1alpha1.CertificateIssuanceConfig_CertificateAuthorityConfig {
+func CertificateIssuanceConfig_CertificateAuthorityConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig_CertificateAuthorityConfig) *krmcertificatemanagerv1beta1.CertificateIssuanceConfig_CertificateAuthorityConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krmcertificatemanagerv1alpha1.CertificateIssuanceConfig_CertificateAuthorityConfig{}
-	out.CertificateAuthorityServiceConfig = CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1alpha1_FromProto(mapCtx, in.GetCertificateAuthorityServiceConfig())
+	out := &krmcertificatemanagerv1beta1.CertificateIssuanceConfig_CertificateAuthorityConfig{}
+	out.CertificateAuthorityServiceConfig = CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1beta1_FromProto(mapCtx, in.GetCertificateAuthorityServiceConfig())
 	return out
 }
-func CertificateIssuanceConfig_CertificateAuthorityConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1alpha1.CertificateIssuanceConfig_CertificateAuthorityConfig) *pb.CertificateIssuanceConfig_CertificateAuthorityConfig {
+func CertificateIssuanceConfig_CertificateAuthorityConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1beta1.CertificateIssuanceConfig_CertificateAuthorityConfig) *pb.CertificateIssuanceConfig_CertificateAuthorityConfig {
 	if in == nil {
 		return nil
 	}
 	out := &pb.CertificateIssuanceConfig_CertificateAuthorityConfig{}
-	if oneof := CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1alpha1_ToProto(mapCtx, in.CertificateAuthorityServiceConfig); oneof != nil {
+	if oneof := CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1beta1_ToProto(mapCtx, in.CertificateAuthorityServiceConfig); oneof != nil {
 		out.Kind = &pb.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_{CertificateAuthorityServiceConfig: oneof}
 	}
 	return out
 }
 
-/* found existing non-generated mapping function "CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1alpha1_FromProto", skipping
-func CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig) *krmcertificatemanagerv1alpha1.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig {
+/* found existing non-generated mapping function "CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1beta1_FromProto", skipping
+func CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig) *krmcertificatemanagerv1beta1.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig {
 	if in == nil {
 		return nil
 	}
-	out := &krmcertificatemanagerv1alpha1.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig{}
+	out := &krmcertificatemanagerv1beta1.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig{}
 	if in.GetCaPool() != "" {
 		out.CAPoolRef = &krmprivatecaprivatecarefs.PrivateCACAPoolRef{External: in.GetCaPool()}
 	}
@@ -106,8 +106,8 @@ func CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthoritySe
 }
 */
 
-/* found existing non-generated mapping function "CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1alpha1_ToProto", skipping
-func CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1alpha1.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig) *pb.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig {
+/* found existing non-generated mapping function "CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1beta1_ToProto", skipping
+func CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1beta1.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig) *pb.CertificateIssuanceConfig_CertificateAuthorityConfig_CertificateAuthorityServiceConfig {
 	if in == nil {
 		return nil
 	}
@@ -128,7 +128,7 @@ func CertificateManaged_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Cert
 	out.Domains = in.Domains
 	// MISSING: DNSAuthorizations
 	if in.GetIssuanceConfig() != "" {
-		out.IssuanceConfigRef = &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigRef{External: in.GetIssuanceConfig()}
+		out.IssuanceConfigRef = &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigRef{External: in.GetIssuanceConfig()}
 	}
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	if v := in.GetProvisioningIssue(); v != nil {
@@ -196,18 +196,18 @@ found existing non-generated mapping function "CertificateManagedStatus_v1beta1_
 		return out
 	}
 */
-func CertificateManagerCertificateIssuanceConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig) *krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigObservedState {
+func CertificateManagerCertificateIssuanceConfigObservedState_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig) *krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigObservedState {
 	if in == nil {
 		return nil
 	}
-	out := &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigObservedState{}
+	out := &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigObservedState{}
 	// MISSING: Name
 	out.CreateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetCreateTime())
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	// MISSING: Labels
 	return out
 }
-func CertificateManagerCertificateIssuanceConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigObservedState) *pb.CertificateIssuanceConfig {
+func CertificateManagerCertificateIssuanceConfigObservedState_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigObservedState) *pb.CertificateIssuanceConfig {
 	if in == nil {
 		return nil
 	}
@@ -218,21 +218,21 @@ func CertificateManagerCertificateIssuanceConfigObservedState_v1alpha1_ToProto(m
 	// MISSING: Labels
 	return out
 }
-func CertificateManagerCertificateIssuanceConfigSpec_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig) *krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigSpec {
+func CertificateManagerCertificateIssuanceConfigSpec_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.CertificateIssuanceConfig) *krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigSpec {
 	if in == nil {
 		return nil
 	}
-	out := &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigSpec{}
+	out := &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigSpec{}
 	// MISSING: Name
 	// MISSING: Labels
 	out.Description = direct.LazyPtr(in.GetDescription())
-	out.CertificateAuthorityConfig = CertificateIssuanceConfig_CertificateAuthorityConfig_v1alpha1_FromProto(mapCtx, in.GetCertificateAuthorityConfig())
+	out.CertificateAuthorityConfig = CertificateIssuanceConfig_CertificateAuthorityConfig_v1beta1_FromProto(mapCtx, in.GetCertificateAuthorityConfig())
 	out.Lifetime = direct.StringDuration_FromProto(mapCtx, in.GetLifetime())
 	out.RotationWindowPercentage = direct.LazyPtr(in.GetRotationWindowPercentage())
 	out.KeyAlgorithm = direct.Enum_FromProto(mapCtx, in.GetKeyAlgorithm())
 	return out
 }
-func CertificateManagerCertificateIssuanceConfigSpec_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigSpec) *pb.CertificateIssuanceConfig {
+func CertificateManagerCertificateIssuanceConfigSpec_v1beta1_ToProto(mapCtx *direct.MapContext, in *krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigSpec) *pb.CertificateIssuanceConfig {
 	if in == nil {
 		return nil
 	}
@@ -240,7 +240,7 @@ func CertificateManagerCertificateIssuanceConfigSpec_v1alpha1_ToProto(mapCtx *di
 	// MISSING: Name
 	// MISSING: Labels
 	out.Description = direct.ValueOf(in.Description)
-	out.CertificateAuthorityConfig = CertificateIssuanceConfig_CertificateAuthorityConfig_v1alpha1_ToProto(mapCtx, in.CertificateAuthorityConfig)
+	out.CertificateAuthorityConfig = CertificateIssuanceConfig_CertificateAuthorityConfig_v1beta1_ToProto(mapCtx, in.CertificateAuthorityConfig)
 	out.Lifetime = direct.StringDuration_ToProto(mapCtx, in.Lifetime)
 	out.RotationWindowPercentage = direct.ValueOf(in.RotationWindowPercentage)
 	out.KeyAlgorithm = direct.Enum_ToProto[pb.CertificateIssuanceConfig_KeyAlgorithm](mapCtx, in.KeyAlgorithm)

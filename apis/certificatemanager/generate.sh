@@ -36,7 +36,6 @@ ${CONTROLLERBUILDER} generate-types \
     --service google.cloud.certificatemanager.v1 \
     --api-version "certificatemanager.cnrm.cloud.google.com/v1alpha1" \
     --include-skipped-output \
-    --resource CertificateManagerCertificateIssuanceConfig:CertificateIssuanceConfig \
     --resource CertificateManagerTrustConfig:TrustConfig
 
 # Fix acronym for IntermediateCas -> IntermediateCAs
@@ -50,6 +49,7 @@ ${CONTROLLERBUILDER} generate-types \
     --service google.cloud.certificatemanager.v1 \
     --api-version "certificatemanager.cnrm.cloud.google.com/v1beta1" \
     --include-skipped-output \
+    --resource CertificateManagerCertificateIssuanceConfig:CertificateIssuanceConfig \
     --resource CertificateManagerDNSAuthorization:DnsAuthorization \
     --resource CertificateManagerCertificate:Certificate \
     --resource CertificateManagerCertificateMap:CertificateMap \

@@ -20,7 +20,7 @@ import (
 
 	gcp "cloud.google.com/go/certificatemanager/apiv1"
 	pb "cloud.google.com/go/certificatemanager/apiv1/certificatemanagerpb"
-	krmcertificatemanagerv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1alpha1"
+	krmcertificatemanagerv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
 	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/config"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
@@ -37,7 +37,7 @@ import (
 )
 
 func init() {
-	registry.RegisterModel(krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigGVK, NewCertificateIssuanceConfigModel)
+	registry.RegisterModel(krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigGVK, NewCertificateIssuanceConfigModel)
 }
 
 func NewCertificateIssuanceConfigModel(ctx context.Context, config *config.ControllerConfig) (directbase.Model, error) {
@@ -64,7 +64,7 @@ func (m *certificateIssuanceConfigModel) client(ctx context.Context) (*gcp.Clien
 func (m *certificateIssuanceConfigModel) AdapterForObject(ctx context.Context, op *directbase.AdapterForObjectOperation) (directbase.Adapter, error) {
 	u := op.GetUnstructured()
 	reader := op.Reader
-	obj := &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfig{}
+	obj := &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfig{}
 	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, &obj); err != nil {
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
@@ -84,7 +84,7 @@ func (m *certificateIssuanceConfigModel) AdapterForObject(ctx context.Context, o
 	}
 
 	mapCtx := &direct.MapContext{}
-	desiredPb := CertificateManagerCertificateIssuanceConfigSpec_v1alpha1_ToProto(mapCtx, &obj.Spec)
+	desiredPb := CertificateManagerCertificateIssuanceConfigSpec_v1beta1_ToProto(mapCtx, &obj.Spec)
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
@@ -92,14 +92,14 @@ func (m *certificateIssuanceConfigModel) AdapterForObject(ctx context.Context, o
 	desiredPb.Labels = label.NewGCPLabelsFromK8sLabels(u.GetLabels())
 
 	return &CertificateIssuanceConfigAdapter{
-		id:        identity.(*krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigIdentity),
+		id:        identity.(*krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigIdentity),
 		gcpClient: gcpClient,
 		desired:   desiredPb,
 	}, nil
 }
 
 func (m *certificateIssuanceConfigModel) AdapterForURL(ctx context.Context, url string) (directbase.Adapter, error) {
-	id := &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigIdentity{}
+	id := &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigIdentity{}
 	if err := id.FromExternal(url); err != nil {
 		// Not recognized
 		return nil, nil
@@ -117,7 +117,7 @@ func (m *certificateIssuanceConfigModel) AdapterForURL(ctx context.Context, url 
 }
 
 type CertificateIssuanceConfigAdapter struct {
-	id        *krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigIdentity
+	id        *krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigIdentity
 	gcpClient *gcp.Client
 	desired   *pb.CertificateIssuanceConfig
 	actual    *pb.CertificateIssuanceConfig
@@ -175,12 +175,12 @@ func (a *CertificateIssuanceConfigAdapter) Update(ctx context.Context, updateOp 
 
 func (a *CertificateIssuanceConfigAdapter) updateStatus(ctx context.Context, op directbase.Operation, latest *pb.CertificateIssuanceConfig) error {
 	mapCtx := &direct.MapContext{}
-	observedState := CertificateManagerCertificateIssuanceConfigObservedState_v1alpha1_FromProto(mapCtx, latest)
+	observedState := CertificateManagerCertificateIssuanceConfigObservedState_v1beta1_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
 
-	status := &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigStatus{}
+	status := &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigStatus{}
 	status.ObservedState = observedState
 	status.ExternalRef = direct.LazyPtr(a.id.String())
 
@@ -193,9 +193,9 @@ func (a *CertificateIssuanceConfigAdapter) Export(ctx context.Context) (*unstruc
 	}
 	u := &unstructured.Unstructured{}
 
-	obj := &krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfig{}
+	obj := &krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfig{}
 	mapCtx := &direct.MapContext{}
-	obj.Spec = direct.ValueOf(CertificateManagerCertificateIssuanceConfigSpec_v1alpha1_FromProto(mapCtx, a.actual))
+	obj.Spec = direct.ValueOf(CertificateManagerCertificateIssuanceConfigSpec_v1beta1_FromProto(mapCtx, a.actual))
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
@@ -210,7 +210,7 @@ func (a *CertificateIssuanceConfigAdapter) Export(ctx context.Context) (*unstruc
 	}
 	u.Object = uObj
 	u.SetName(a.id.CertificateIssuanceConfig)
-	u.SetGroupVersionKind(krmcertificatemanagerv1alpha1.CertificateManagerCertificateIssuanceConfigGVK)
+	u.SetGroupVersionKind(krmcertificatemanagerv1beta1.CertificateManagerCertificateIssuanceConfigGVK)
 
 	export.SetLabels(u, a.actual.Labels)
 

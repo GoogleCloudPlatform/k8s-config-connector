@@ -1,4 +1,4 @@
-apiVersion: certificatemanager.cnrm.cloud.google.com/v1alpha1
+apiVersion: certificatemanager.cnrm.cloud.google.com/v1beta1
 kind: CertificateManagerCertificateIssuanceConfig
 metadata:
   name: certissuanceconfig-${uniqueId}

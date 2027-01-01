@@ -16,7 +16,6 @@ package certificatemanager
 
 import (
 	pb "cloud.google.com/go/certificatemanager/apiv1/certificatemanagerpb"
-	krmv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1alpha1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/certificatemanager/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -64,7 +63,7 @@ func CertificateManaged_v1beta1_FromProto(mapCtx *direct.MapContext, in *pb.Cert
 		}
 	}
 	if in.IssuanceConfig != "" {
-		out.IssuanceConfigRef = &krmv1alpha1.CertificateManagerCertificateIssuanceConfigRef{External: in.IssuanceConfig}
+		out.IssuanceConfigRef = &krm.CertificateManagerCertificateIssuanceConfigRef{External: in.IssuanceConfig}
 	}
 	return out
 }
