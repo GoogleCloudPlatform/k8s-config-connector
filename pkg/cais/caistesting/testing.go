@@ -88,6 +88,10 @@ func NormalizeDynamicIDs(s string) string {
 		if idx := strings.Index(line, "/supportEventSubscriptions/"); idx != -1 {
 			lines[i] = line[:idx+len("/supportEventSubscriptions/")] + "${subscriptionId}"
 		}
+		// Normalize DialogflowConversationModel server-generated IDs: .../conversationModels/<modelId>
+		if idx := strings.Index(line, "/conversationModels/"); idx != -1 {
+			lines[i] = line[:idx+len("/conversationModels/")] + "${conversationModelID}"
+		}
 		// Normalize CloudTalentSolutionCompany server-generated company IDs
 		if idx := strings.Index(line, "/companies/"); idx != -1 {
 			if strings.Contains(line, "max") {
