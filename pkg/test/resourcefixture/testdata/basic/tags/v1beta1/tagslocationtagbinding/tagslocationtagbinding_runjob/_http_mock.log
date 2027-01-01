@@ -217,7 +217,7 @@ User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-confi
 
 {
   "description": "For keyname resources.",
-  "parent": "organizations/${organizationID}",
+  "parent": "projects/${projectNumber}",
   "shortName": "keyname${uniqueId}"
 }
 
@@ -266,8 +266,8 @@ X-Xss-Protection: 0
     "description": "For keyname resources.",
     "etag": "abcdef0123A=",
     "name": "tagKeys/${tagKeyID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}",
-    "parent": "organizations/${organizationID}",
+    "namespacedName": "${projectId}/keyname${uniqueId}",
+    "parent": "projects/${projectNumber}",
     "shortName": "keyname${uniqueId}",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
@@ -294,8 +294,8 @@ X-Xss-Protection: 0
   "description": "For keyname resources.",
   "etag": "abcdef0123A=",
   "name": "tagKeys/${tagKeyID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}",
-  "parent": "organizations/${organizationID}",
+  "namespacedName": "${projectId}/keyname${uniqueId}",
+  "parent": "projects/${projectNumber}",
   "shortName": "keyname${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -357,7 +357,7 @@ X-Xss-Protection: 0
     "description": "For valuename resources.",
     "etag": "abcdef0123A=",
     "name": "tagValues/${tagValueID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+    "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
     "parent": "tagKeys/${tagKeyID}",
     "shortName": "valuename",
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -385,7 +385,7 @@ X-Xss-Protection: 0
   "description": "For valuename resources.",
   "etag": "abcdef0123A=",
   "name": "tagValues/${tagValueID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+  "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
   "parent": "tagKeys/${tagKeyID}",
   "shortName": "valuename",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -419,7 +419,7 @@ X-Xss-Protection: 0
     "name": "tagBindings/%2F%2Frun.googleapis.com%2Fprojects%2F${projectNumber}%2Flocations%2Fus-central1%2Fjobs%2Frunjob-${uniqueId}/tagValues/${tagValueID}",
     "parent": "//run.googleapis.com/projects/${projectNumber}/locations/us-central1/jobs/runjob-${uniqueId}",
     "tagValue": "tagValues/${tagValueID}",
-    "tagValueNamespacedName": "${organizationID}/keyname${uniqueId}/valuename"
+    "tagValueNamespacedName": "${projectId}/keyname${uniqueId}/valuename"
   }
 }
 
@@ -445,7 +445,7 @@ X-Xss-Protection: 0
       "name": "tagBindings/%2F%2Frun.googleapis.com%2Fprojects%2F${projectNumber}%2Flocations%2Fus-central1%2Fjobs%2Frunjob-${uniqueId}/tagValues/${tagValueID}",
       "parent": "//run.googleapis.com/projects/${projectNumber}/locations/us-central1/jobs/runjob-${uniqueId}",
       "tagValue": "tagValues/${tagValueID}",
-      "tagValueNamespacedName": "${organizationID}/keyname${uniqueId}/valuename"
+      "tagValueNamespacedName": "${projectId}/keyname${uniqueId}/valuename"
     }
   ]
 }
@@ -498,7 +498,7 @@ X-Xss-Protection: 0
       "name": "tagBindings/%2F%2Frun.googleapis.com%2Fprojects%2F${projectNumber}%2Flocations%2Fus-central1%2Fjobs%2Frunjob-${uniqueId}/tagValues/${tagValueID}",
       "parent": "//run.googleapis.com/projects/${projectNumber}/locations/us-central1/jobs/runjob-${uniqueId}",
       "tagValue": "tagValues/${tagValueID}",
-      "tagValueNamespacedName": "${organizationID}/keyname${uniqueId}/valuename"
+      "tagValueNamespacedName": "${projectId}/keyname${uniqueId}/valuename"
     }
   ]
 }
@@ -548,7 +548,7 @@ X-Xss-Protection: 0
   "description": "For valuename resources.",
   "etag": "abcdef0123A=",
   "name": "tagValues/${tagValueID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+  "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
   "parent": "tagKeys/${tagKeyID}",
   "shortName": "valuename",
   "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -605,7 +605,7 @@ X-Xss-Protection: 0
     "description": "For valuename resources.",
     "etag": "abcdef0123A=",
     "name": "tagValues/${tagValueID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}/valuename",
+    "namespacedName": "${projectId}/keyname${uniqueId}/valuename",
     "parent": "tagKeys/${tagKeyID}",
     "shortName": "valuename",
     "updateTime": "2024-04-01T12:34:56.123456Z"
@@ -633,8 +633,8 @@ X-Xss-Protection: 0
   "description": "For keyname resources.",
   "etag": "abcdef0123A=",
   "name": "tagKeys/${tagKeyID}",
-  "namespacedName": "${organizationID}/keyname${uniqueId}",
-  "parent": "organizations/${organizationID}",
+  "namespacedName": "${projectId}/keyname${uniqueId}",
+  "parent": "projects/${projectNumber}",
   "shortName": "keyname${uniqueId}",
   "updateTime": "2024-04-01T12:34:56.123456Z"
 }
@@ -690,8 +690,8 @@ X-Xss-Protection: 0
     "description": "For keyname resources.",
     "etag": "abcdef0123A=",
     "name": "tagKeys/${tagKeyID}",
-    "namespacedName": "${organizationID}/keyname${uniqueId}",
-    "parent": "organizations/${organizationID}",
+    "namespacedName": "${projectId}/keyname${uniqueId}",
+    "parent": "projects/${projectNumber}",
     "shortName": "keyname${uniqueId}",
     "updateTime": "2024-04-01T12:34:56.123456Z"
   }
