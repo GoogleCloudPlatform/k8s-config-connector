@@ -40,7 +40,7 @@ func webSecurityScannerScanConfigFuzzer() fuzztesting.KRMFuzzer {
 	)
 
 	// Spec fields
-	f.SpecField(".authentication")
+	f.SpecField(".authentication") // HINT: KRM field Password is a struct (*refsv1beta1secret.Legacy) for a scalar proto field: the mapper must convert it both ways
 	f.SpecField(".blacklist_patterns")
 	f.SpecField(".display_name")
 	f.SpecField(".export_to_security_command_center")
@@ -57,10 +57,6 @@ func webSecurityScannerScanConfigFuzzer() fuzztesting.KRMFuzzer {
 
 	// Identity / Special fields
 	f.Unimplemented_Identity(".name")
-
-	// Unimplemented / Not Yet Triaged fields
-	f.Unimplemented_NotYetTriaged(".authentication.custom_account.password")
-	f.Unimplemented_NotYetTriaged(".authentication.google_account.password")
 
 	return f
 }

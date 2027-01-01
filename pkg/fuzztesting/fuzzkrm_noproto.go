@@ -102,6 +102,7 @@ func NewKRMTypedFuzzer_NoProto[APIType any, SpecType any, StatusType any](
 }
 
 func (f *KRMTypedFuzzer_NoProto[APIType, SpecType, StatusType]) FuzzSpec(t *testing.T, seed int64) {
+	requireValidFieldSets(t, f)
 	fuzzer := NewFuzzTest_NoProto(f.APIType, f.SpecFromAPI, f.SpecToAPI)
 	fuzzer.IgnoreFields = f.StatusFields
 	fuzzer.UnimplementedFields = f.UnimplementedFields
@@ -114,11 +115,30 @@ func (f *KRMTypedFuzzer_NoProto[APIType, SpecType, StatusType]) FuzzStatus(t *te
 		t.Skip("Status FromAPI or ToAPI is nil, skipping status fuzz test")
 		return
 	}
+	requireValidFieldSets(t, f)
 	fuzzer := NewFuzzTest_NoProto(f.APIType, f.StatusFromAPI, f.StatusToAPI)
 	fuzzer.IgnoreFields = f.SpecFields
 	fuzzer.UnimplementedFields = f.UnimplementedFields
 	fuzzer.Filter = f.FilterStatus
 	fuzzer.Fuzz(t, seed)
+}
+
+// FuzzerID identifies the fuzzer in known_fieldset_violations.txt.
+func (f *KRMTypedFuzzer_NoProto[APIType, SpecType, StatusType]) FuzzerID() string {
+	return krmTypeID(reflect.TypeFor[SpecType]()) + ":" + goTypeID(reflect.TypeFor[APIType]())
+}
+
+// ValidateFieldSets returns the FieldSetCollision and FieldSetShadowed
+// violations of the fuzzer. Unlike KRMTypedFuzzer, the reflection-based filler
+// skips a whole ignored field, so a target nested below it is never filled.
+func (f *KRMTypedFuzzer_NoProto[APIType, SpecType, StatusType]) ValidateFieldSets() []FieldSetViolation {
+	d := newFieldDeclarations(f.SpecFields, f.StatusFields, f.UnimplementedFields, nil)
+	return sortViolations(append(d.collisions(), d.shadowed()...))
+}
+
+// ExplainFieldSetViolations renders violations as an actionable report.
+func (f *KRMTypedFuzzer_NoProto[APIType, SpecType, StatusType]) ExplainFieldSetViolations(violations []FieldSetViolation) string {
+	return explainViolations(f.FuzzerID(), violations, knownViolationsFor(f.FuzzerID()), nil)
 }
 
 // NewKRMTypedSpecFuzzer_NoProto is a convenience function for creating a fuzzer that only

@@ -124,12 +124,16 @@ type fuzzerMapperPair struct {
 }
 
 type fuzzerMapperCoverage struct {
+	name             string
 	isStub           bool
 	fromReads        map[string]bool
 	toWrites         map[string]bool
 	conditionalGuard map[string]bool
 }
 
+// roundTrips reports whether the mapper appears to read fd in FromProto and
+// write it in ToProto. It is a static approximation, so it is only used for
+// hints: it must never decide whether a field is fuzzed.
 func (c *fuzzerMapperCoverage) roundTrips(fd protoreflect.FieldDescriptor) bool {
 	if c == nil || c.isStub {
 		return true
@@ -143,6 +147,21 @@ func (c *fuzzerMapperCoverage) hintFor(fd protoreflect.FieldDescriptor) string {
 		return "mapper guards this field behind a value-dependent 'if' condition; map unconditionally or configure f.FilterSpec / f.FilterStatus"
 	}
 	return ""
+}
+
+// gapHint explains that the KRM type exposes fd as krmField but the mapper
+// does not round-trip it.
+func (c *fuzzerMapperCoverage) gapHint(fd protoreflect.FieldDescriptor, krmField string) string {
+	var missing []string
+	norm := normProtoIdent(string(fd.Name()))
+	if !c.fromReads[norm] {
+		missing = append(missing, "FromProto does not read it")
+	}
+	if !c.toWrites[norm] {
+		missing = append(missing, "ToProto does not write it")
+	}
+	return fmt.Sprintf("KRM field %s exposes %s, but %s (%s): fix the mapper; until then this entry fails fuzzing instead of hiding the field in Unimplemented_NotYetTriaged",
+		krmField, fd.Name(), c.name, strings.Join(missing, ", "))
 }
 
 func loadGoPackageIndex(dir string) (*goPackageIndex, error) {
@@ -343,6 +362,7 @@ func (idx *goPackageIndex) inspectMapperPair(pair *fuzzerMapperPair) *fuzzerMapp
 		return nil
 	}
 	cov := &fuzzerMapperCoverage{
+		name:             strings.TrimSuffix(pair.FromProto, "_FromProto") + "_FromProto/_ToProto",
 		fromReads:        make(map[string]bool),
 		toWrites:         make(map[string]bool),
 		conditionalGuard: make(map[string]bool),

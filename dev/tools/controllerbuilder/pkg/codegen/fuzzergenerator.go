@@ -423,6 +423,9 @@ type fuzzerSide struct {
 	mapper   *fuzzerMapperCoverage
 	rootMsg  bool
 	hint     string
+	// gapHint is set below a KRM-exposed field that the mapper does not
+	// round-trip, so the entries of its descendants explain why they fail.
+	gapHint string
 }
 
 func (s fuzzerSide) covered() bool { return s.coverage != fuzzerNotCovered }
@@ -483,25 +486,50 @@ func buildFuzzerNode(prefix string, fd protoreflect.FieldDescriptor, spec, statu
 	n := &fuzzerNode{
 		path:   prefix + "." + string(fd.Name()),
 		field:  fd,
-		spec:   pairFuzzerField(fd, spec, depth, onPath),
-		status: pairFuzzerField(fd, status, depth, onPath),
+		spec:   pairFuzzerField(fd, spec),
+		status: pairFuzzerField(fd, status),
 	}
 	if depth < fuzzerMaxDepth && (n.spec.coverage == fuzzerCoveredStruct || n.status.coverage == fuzzerCoveredStruct) {
-		key := fuzzerPathKey{message: fd.Message().FullName(), spec: n.spec.goStruct, status: n.status.goStruct}
+		msg := fd.Message()
+		if fd.IsMap() {
+			msg = fd.MapValue().Message()
+		}
+		key := fuzzerPathKey{message: msg.FullName(), spec: n.spec.goStruct, status: n.status.goStruct}
 		if onPath[key] {
-			n.spec, n.status = fuzzerSide{}, fuzzerSide{}
+			// A recursive KRM type exposes the field too: fuzz it as a whole
+			// value instead of hiding it in Unimplemented_NotYetTriaged.
+			n.spec, n.status = n.spec.asRecursive(), n.status.asRecursive()
 		} else {
 			onPath[key] = true
 			childPrefix := n.path
-			if fd.IsList() {
+			if fd.IsList() || fd.IsMap() {
 				childPrefix += "[]"
 			}
-			n.children = buildFuzzerNodes(childPrefix, fd.Message(), n.spec, n.status, depth+1, onPath)
+			n.children = buildFuzzerNodes(childPrefix, msg, n.spec, n.status, depth+1, onPath)
 			delete(onPath, key)
 		}
 	}
 	n.classes = computeNodeClasses(n)
 	return n
+}
+
+// asRecursive turns a covered side into an opaque one, for a field whose
+// message recursively contains itself.
+func (s fuzzerSide) asRecursive() fuzzerSide {
+	if !s.covered() {
+		return s
+	}
+	return fuzzerSide{coverage: fuzzerCoveredOpaque, hint: joinHints(s.hint, "recursive message: fuzzed as a whole value, so every nesting level must round-trip (clear deeper levels in a FilterSpec/FilterStatus hook if needed)")}
+}
+
+func joinHints(hints ...string) string {
+	var out []string
+	for _, h := range hints {
+		if h != "" {
+			out = append(out, h)
+		}
+	}
+	return strings.Join(out, "; ")
 }
 
 func computeNodeClasses(n *fuzzerNode) fuzzerClass {
@@ -522,88 +550,113 @@ func computeNodeClasses(n *fuzzerNode) fuzzerClass {
 	}
 }
 
-func pairFuzzerField(fd protoreflect.FieldDescriptor, parent fuzzerSide, depth int, onPath map[fuzzerPathKey]bool) fuzzerSide {
+// pairFuzzerField pairs proto field fd with the KRM type of one side (spec or
+// status).
+//
+// A field is covered if and only if the KRM type exposes it: the KRM type is
+// what users can set or read, and the fuzzer exists to check that the mapper
+// preserves all of it. Neither the static mapper analysis nor a KRM shape the
+// generator cannot pair field-by-field may hide such a field in
+// Unimplemented_NotYetTriaged (which runtime validation rejects, see
+// pkg/fuzztesting/fieldsets.go); they only add a HINT to the generated entry.
+func pairFuzzerField(fd protoreflect.FieldDescriptor, parent fuzzerSide) fuzzerSide {
 	if parent.coverage == fuzzerNotCovered {
 		return fuzzerSide{}
 	}
 	if parent.coverage == fuzzerCoveredOpaque {
 		return fuzzerSide{coverage: fuzzerCoveredOpaque}
 	}
-	if parent.mapper != nil && !parent.mapper.roundTrips(fd) {
+	krmField, isRef := lookupKRMFieldForProto(fd, parent)
+	if krmField == nil {
+		// Not exposed by the KRM type: Unimplemented_NotYetTriaged is accurate.
 		return fuzzerSide{}
-	}
-	var hint string
-	if parent.mapper != nil {
-		hint = parent.mapper.hintFor(fd)
 	}
 
-	krmField, isRef := lookupKRMFieldForProto(fd, parent)
+	hint := parent.gapHint
+	dropped := false
+	if parent.mapper != nil {
+		if h := parent.mapper.hintFor(fd); h != "" {
+			hint = h
+		}
+		if !parent.mapper.roundTrips(fd) {
+			hint, dropped = parent.mapper.gapHint(fd, krmField.Name), true
+		}
+	}
+	side := pairExposedFuzzerField(fd, parent, krmField, isRef, hint)
+	side.gapHint = parent.gapHint
+	if dropped {
+		side.gapHint = hint
+	}
+	return side
+}
+
+// pairExposedFuzzerField pairs a proto field that the KRM type exposes (as
+// krmField, or as a reference if isRef).
+func pairExposedFuzzerField(fd protoreflect.FieldDescriptor, parent fuzzerSide, krmField *gocode.StructField, isRef bool, hint string) fuzzerSide {
+	opaque := func(shapeHints ...string) fuzzerSide {
+		return fuzzerSide{coverage: fuzzerCoveredOpaque, hint: joinHints(append([]string{hint}, shapeHints...)...)}
+	}
 	if isRef {
 		if fd.Kind() == protoreflect.MessageKind && fd.Message().Fields().Len() > 1 {
-			return fuzzerSide{}
+			return opaque(fmt.Sprintf("the KRM type represents this %d-field message as a reference: map the referenced sub-field, and clear the others in a FilterSpec/FilterStatus hook", fd.Message().Fields().Len()))
 		}
-		return fuzzerSide{coverage: fuzzerCoveredOpaque, hint: hint}
-	}
-	if krmField == nil {
-		return fuzzerSide{}
+		return opaque()
 	}
 
 	isKRMSlice := strings.HasPrefix(krmField.Type, "[]") && krmField.Type != "[]byte"
 	if fd.IsList() && !isKRMSlice {
-		return fuzzerSide{}
+		return opaque(fmt.Sprintf("KRM field %s (%s) is not a list: the mapper must preserve every element, or limit the list in a FilterSpec/FilterStatus hook", krmField.Name, krmField.Type))
 	}
 	typeName := strings.TrimLeft(krmField.Type, "[]*")
-	if fd.Kind() != protoreflect.MessageKind || fd.IsMap() {
-		if !fd.IsMap() {
-			if st, _ := parent.pkg.lookupStruct(krmField, typeName); st != nil && findStructField(st, goFieldName(fd)) == nil {
-				return fuzzerSide{}
-			}
-		} else if fd.MapValue().Kind() == protoreflect.MessageKind && !isOpaqueFuzzerMessage(fd.MapValue().Message()) {
+	if fd.IsMap() {
+		if fd.MapValue().Kind() == protoreflect.MessageKind && !isOpaqueFuzzerMessage(fd.MapValue().Message()) {
 			if idx := strings.Index(krmField.Type, "]"); idx >= 0 {
 				valType := strings.TrimLeft(krmField.Type[idx+1:], "*")
 				if st, stPkg := parent.pkg.lookupStruct(krmField, valType); st != nil {
-					valKey := fuzzerPathKey{message: fd.MapValue().Message().FullName(), spec: st}
-					if depth >= fuzzerMaxDepth || onPath[valKey] {
-						return fuzzerSide{}
-					}
-					var valMapper *fuzzerMapperCoverage
-					if parent.direct != nil {
-						if pair := parent.direct.findStructMapperPair(protoNameForType(fd.MapValue().Message()), parent.version, st.Name); pair != nil {
-							valMapper = parent.direct.inspectMapperPair(pair)
-						}
-					}
-					valSide := fuzzerSide{coverage: fuzzerCoveredStruct, goStruct: st, pkg: stPkg, direct: parent.direct, version: parent.version, mapper: valMapper}
-					onPath[valKey] = true
-					children := buildFuzzerNodes("", fd.MapValue().Message(), valSide, fuzzerSide{}, depth+1, onPath)
-					delete(onPath, valKey)
-					for _, child := range children {
-						if child.classes&fuzzerClassUnimplemented != 0 {
-							return fuzzerSide{}
-						}
-					}
+					// Pair the map values field by field, like list elements.
+					return fuzzerSide{coverage: fuzzerCoveredStruct, goStruct: st, pkg: stPkg, direct: parent.direct, version: parent.version, mapper: parent.direct.structMapper(fd.MapValue().Message(), parent.version, st.Name), hint: hint}
 				}
 			}
 		}
-		return fuzzerSide{coverage: fuzzerCoveredOpaque, hint: hint}
+		return opaque()
+	}
+	if fd.Kind() != protoreflect.MessageKind {
+		if st, _ := parent.pkg.lookupStruct(krmField, typeName); st != nil && findStructField(st, goFieldName(fd)) == nil {
+			return opaque(fmt.Sprintf("KRM field %s is a struct (%s) for a scalar proto field: the mapper must convert it both ways", krmField.Name, krmField.Type))
+		}
+		return opaque()
 	}
 	if st, stPkg := parent.pkg.lookupStruct(krmField, typeName); st != nil && fd.Message().Fields().Len() > 0 {
-		var childMapper *fuzzerMapperCoverage
-		if parent.direct != nil {
-			if pair := parent.direct.findStructMapperPair(protoNameForType(fd.Message()), parent.version, st.Name); pair != nil {
-				childMapper = parent.direct.inspectMapperPair(pair)
-			}
-		}
-		return fuzzerSide{coverage: fuzzerCoveredStruct, goStruct: st, pkg: stPkg, direct: parent.direct, version: parent.version, mapper: childMapper, hint: hint}
+		return fuzzerSide{coverage: fuzzerCoveredStruct, goStruct: st, pkg: stPkg, direct: parent.direct, version: parent.version, mapper: parent.direct.structMapper(fd.Message(), parent.version, st.Name), hint: hint}
 	}
 	if string(fd.Message().FullName()) == "google.rpc.Status" {
 		return fuzzerSide{coverage: fuzzerCoveredStruct, goStruct: commonStatusGoStruct, pkg: parent.pkg, hint: hint}
 	}
 	if isUnresolvedLocalKRMType(fd.Message(), typeName) {
-		return fuzzerSide{}
+		return opaque(fmt.Sprintf("cannot resolve the KRM type %s of field %s: the mapper must round-trip the whole message", typeName, krmField.Name))
 	}
-	return fuzzerSide{coverage: fuzzerCoveredOpaque, hint: hint}
+	return opaque()
 }
 
+// structMapper returns the coverage of the mapper pair converting proto
+// message msg to KRM struct krmType, or nil.
+func (idx *goPackageIndex) structMapper(msg protoreflect.MessageDescriptor, version, krmType string) *fuzzerMapperCoverage {
+	if idx == nil {
+		return nil
+	}
+	if pair := idx.findStructMapperPair(protoNameForType(msg), version, krmType); pair != nil {
+		return idx.inspectMapperPair(pair)
+	}
+	return nil
+}
+
+// lookupKRMFieldForProto returns the KRM field that exposes fd, or nil. isRef
+// reports whether it is a KRM reference, which stands for the whole proto field.
+//
+// A name matches a reference after trimming an ID / URI / Name suffix, unless
+// the proto message also has a field with the trimmed name: with "network" and
+// "network_id", NetworkRef stands for "network". Keep these rules in sync with
+// resolveKRMField in pkg/fuzztesting/krmfields.go.
 func lookupKRMFieldForProto(fd protoreflect.FieldDescriptor, parent fuzzerSide) (field *gocode.StructField, isRef bool) {
 	if parent.rootMsg && parent.mapper == nil && string(fd.Name()) == "name" {
 		return nil, false
@@ -612,14 +665,30 @@ func lookupKRMFieldForProto(fd protoreflect.FieldDescriptor, parent fuzzerSide) 
 	if f := findStructField(parent.goStruct, krmFieldName); f != nil {
 		return f, isKRMReferenceField(f)
 	}
-	for _, suffix := range []string{"", "ID", "Id", "IDs", "Ids", "URI", "Uri"} {
-		if base := strings.TrimSuffix(krmFieldName, suffix); base != "" {
-			if findStructField(parent.goStruct, base+"Ref") != nil || findStructField(parent.goStruct, strings.TrimSuffix(base, "s")+"Refs") != nil {
-				return nil, true
-			}
+	for _, suffix := range []string{"", "ID", "Id", "IDs", "Ids", "URI", "Uri", "Name", "Names"} {
+		base := strings.TrimSuffix(krmFieldName, suffix)
+		if base == "" || (suffix != "" && (base == krmFieldName || hasProtoField(fd.ContainingMessage(), base) || hasProtoField(fd.ContainingMessage(), base+"s"))) {
+			continue
+		}
+		if f := findStructField(parent.goStruct, base+"Ref"); f != nil {
+			return f, true
+		}
+		if f := findStructField(parent.goStruct, strings.TrimSuffix(base, "s")+"Refs"); f != nil {
+			return f, true
 		}
 	}
 	return nil, false
+}
+
+// hasProtoField reports whether msg has a field called name, ignoring case and
+// underscores.
+func hasProtoField(msg protoreflect.MessageDescriptor, name string) bool {
+	for i := 0; i < msg.Fields().Len(); i++ {
+		if normProtoIdent(string(msg.Fields().Get(i).Name())) == normProtoIdent(name) {
+			return true
+		}
+	}
+	return false
 }
 
 func isKRMReferenceField(f *gocode.StructField) bool {

@@ -44,7 +44,7 @@ func serviceConnectionPolicyFuzzer() fuzztesting.KRMFuzzer {
 	fuzzer.SpecFields.Insert(".network")
 	fuzzer.SpecFields.Insert(".service_class")
 	fuzzer.SpecFields.Insert(".psc_config")
-	fuzzer.SpecFields.Insert(".psc_connections[].error.details")
+	fuzzer.Unimplemented_NotYetTriaged(".psc_connections[].error.details")
 
 	fuzzer.StatusFields.Insert(".create_time")
 	fuzzer.StatusFields.Insert(".update_time")

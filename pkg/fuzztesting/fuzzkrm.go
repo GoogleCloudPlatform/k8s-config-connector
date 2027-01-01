@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"reflect"
 	"regexp"
 	"runtime"
 	"strconv"
@@ -161,6 +162,26 @@ type KRMTypedFuzzer[ProtoT proto.Message, SpecType any, StatusType any] struct {
 
 	FilterSpec   func(in ProtoT)
 	FilterStatus func(in ProtoT)
+
+	// unimplementedReasons records which helper method declared each
+	// unimplemented path; paths inserted directly into UnimplementedFields
+	// have no entry.
+	unimplementedReasons map[string]sets.Set[string]
+}
+
+// markUnimplemented declares fieldPath unimplemented for the given reason.
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) markUnimplemented(fieldPath, reason string) {
+	if f.UnimplementedFields == nil {
+		f.UnimplementedFields = sets.New[string]()
+	}
+	f.UnimplementedFields.Insert(fieldPath)
+	if f.unimplementedReasons == nil {
+		f.unimplementedReasons = map[string]sets.Set[string]{}
+	}
+	if f.unimplementedReasons[fieldPath] == nil {
+		f.unimplementedReasons[fieldPath] = sets.New[string]()
+	}
+	f.unimplementedReasons[fieldPath].Insert(reason)
 }
 
 // SpecField marks the specified fieldPath as round-tripping to/from the Spec
@@ -176,41 +197,45 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) StatusField(fieldPath str
 // Unimplemented_Internal marks the specified fieldPath as not round-tripped,
 // and should be used for fields that are considered internal implementation details of the service
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) Unimplemented_Internal(fieldPath string) {
-	f.UnimplementedFields.Insert(fieldPath)
+	f.markUnimplemented(fieldPath, reasonInternal)
 }
 
 // Unimplemented_Identity marks the specified fieldPath as not round-tripped,
 // and should be used for fields that are considered identity (URL) rather than being part of the object itself.
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) Unimplemented_Identity(fieldPath string) {
-	f.UnimplementedFields.Insert(fieldPath)
+	f.markUnimplemented(fieldPath, reasonIdentity)
 }
 
 // Unimplemented_LabelsAnnotations marks the specified fieldPath as not round-tripped,
 // and should be used for fields that are either labels or annotations
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) Unimplemented_LabelsAnnotations(fieldPath string) {
-	f.UnimplementedFields.Insert(fieldPath)
+	f.markUnimplemented(fieldPath, reasonLabelsAnnotations)
 }
 
 // Unimplemented_Etag marks the 'etag' field as not round-tripped.
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) Unimplemented_Etag() {
-	f.UnimplementedFields.Insert(".etag")
+	f.markUnimplemented(".etag", reasonEtag)
 }
 
 // Ignore_JSONBookkeeping marks the specified fieldPath as fields we expect to be missing, such as ServerResponse or ForceSendFields.
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) Ignore_JSONBookkeeping(fieldPath string) {
-	f.UnimplementedFields.Insert(fieldPath)
+	f.markUnimplemented(fieldPath, reasonJSONBookkeeping)
 }
 
 // Unimplemented_NotYetTriaged marks the specified fieldPath as not round-tripped,
 // and should be used for fields that are added by the service and where we haven't decided whether or not to implement them.
 // This should be the "starting point" for new fields added by services.
+//
+// It must not be used for fields that the KRM Spec/Status types expose: such a
+// field can be set by users, so the mapper must round-trip it (see
+// FieldSetKRMExposed).
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) Unimplemented_NotYetTriaged(fieldPath string) {
-	f.UnimplementedFields.Insert(fieldPath)
+	f.markUnimplemented(fieldPath, reasonNotYetTriaged)
 }
 
 // IdentityField marks a field as not supported in the mapper, because it is part of the identity (URL) rather than being part of the object itself.
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) IdentityField(fieldPath string) {
-	f.UnimplementedFields.Insert(fieldPath)
+	f.markUnimplemented(fieldPath, reasonIdentityField)
 }
 
 type KRMFuzzer interface {
@@ -236,12 +261,8 @@ func NewKRMTypedFuzzer[ProtoT proto.Message, SpecType any, StatusType any](
 }
 
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) FuzzSpec(t *testing.T, seed int64) {
-	fuzzer := NewFuzzTest(f.ProtoType, f.SpecFromProto, f.SpecToProto)
-	fuzzer.TargetFields = f.SpecFields
-	fuzzer.IgnoreFields = f.StatusFields
-	fuzzer.UnimplementedFields = f.UnimplementedFields
-	fuzzer.Filter = f.FilterSpec
-	fuzzer.Fuzz(t, seed)
+	requireValidFieldSets(t, f)
+	f.specFuzzTest().Fuzz(t, seed)
 }
 
 func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) FuzzStatus(t *testing.T, seed int64) {
@@ -249,12 +270,92 @@ func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) FuzzStatus(t *testing.T, 
 		t.Skip("Status FromProto or ToProto is nil, skipping status fuzz test")
 		return
 	}
+	requireValidFieldSets(t, f)
+	f.statusFuzzTest().Fuzz(t, seed)
+}
+
+// specFuzzTest clears the StatusFields and UnimplementedFields, and fuzzes
+// everything else (SpecFields, and fields that are not declared at all).
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) specFuzzTest() *FuzzTest[ProtoT, SpecType] {
+	fuzzer := NewFuzzTest(f.ProtoType, f.SpecFromProto, f.SpecToProto)
+	fuzzer.TargetFields = f.SpecFields
+	fuzzer.IgnoreFields = f.StatusFields
+	fuzzer.UnimplementedFields = f.UnimplementedFields
+	fuzzer.Filter = f.FilterSpec
+	return fuzzer
+}
+
+// statusFuzzTest clears the SpecFields and UnimplementedFields, and fuzzes
+// everything else (StatusFields, and fields that are not declared at all).
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) statusFuzzTest() *FuzzTest[ProtoT, StatusType] {
 	fuzzer := NewFuzzTest(f.ProtoType, f.StatusFromProto, f.StatusToProto)
 	fuzzer.TargetFields = f.StatusFields
 	fuzzer.IgnoreFields = f.SpecFields
 	fuzzer.UnimplementedFields = f.UnimplementedFields
 	fuzzer.Filter = f.FilterStatus
-	fuzzer.Fuzz(t, seed)
+	return fuzzer
+}
+
+// FuzzerID identifies the fuzzer in known_fieldset_violations.txt, e.g.
+// "batch.BatchJobSpec:google.cloud.batch.v1.Job".
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) FuzzerID() string {
+	return krmTypeID(reflect.TypeFor[SpecType]()) + ":" + string(f.ProtoType.ProtoReflect().Descriptor().FullName())
+}
+
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) declarations() fieldDeclarations {
+	return newFieldDeclarations(f.SpecFields, f.StatusFields, f.UnimplementedFields, f.unimplementedReasons)
+}
+
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) krmExposure() krmExposure {
+	return newKRMExposure(f.ProtoType.ProtoReflect().Descriptor(), reflect.TypeFor[SpecType](), reflect.TypeFor[StatusType]())
+}
+
+// ValidateFieldSets returns the field-set violations of the fuzzer.
+//
+// Nested declarations in different sets (e.g. f.SpecField(".config") plus
+// f.StatusField(".config.state")) are valid: FuzzSpec / FuzzStatus resolve
+// them "most specific wins" and fuzz the nested target.
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) ValidateFieldSets() []FieldSetViolation {
+	d := f.declarations()
+	violations := d.collisions()
+	violations = append(violations, d.krmExposed(f.krmExposure())...)
+	return sortViolations(violations)
+}
+
+// ExplainFieldSetViolations renders violations, probing the hidden fields
+// through the fuzzer's mappers.
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) ExplainFieldSetViolations(violations []FieldSetViolation) string {
+	return explainViolations(f.FuzzerID(), violations, knownViolationsFor(f.FuzzerID()), f.probeViolation)
+}
+
+func (f *KRMTypedFuzzer[ProtoT, SpecType, StatusType]) probeViolation(v FieldSetViolation) []string {
+	e := f.krmExposure()
+	sides := []probeSide{{
+		name:    "spec",
+		mappers: funcName(f.SpecFromProto) + "/" + funcName(f.SpecToProto),
+		roots:   e.spec,
+		runProbe: func(leaf probeLeaf) probeResult {
+			return runProbe(f.ProtoType, f.SpecFromProto, f.SpecToProto, f.FilterSpec, leaf)
+		},
+	}}
+	if f.StatusFromProto != nil && f.StatusToProto != nil {
+		sides = append(sides, probeSide{
+			name:    "status",
+			mappers: funcName(f.StatusFromProto) + "/" + funcName(f.StatusToProto),
+			roots:   e.status,
+			runProbe: func(leaf probeLeaf) probeResult {
+				return runProbe(f.ProtoType, f.StatusFromProto, f.StatusToProto, f.FilterStatus, leaf)
+			},
+		})
+	}
+	// Sub-paths declared unimplemented are reported (or accepted) on their own.
+	d := f.declarations()
+	skip := func(path string) bool { return path != v.Path && d.unimplemented.Has(path) }
+	staleHint := ""
+	if v.Kind == FieldSetKRMExposed {
+		staleHint = "the mapper already handles it, so only the declaration is wrong"
+	}
+	return describeProbes(f.ProtoType.ProtoReflect().Descriptor(), v.Path, sides, skip, staleHint)
 }
 
 type NoStatus struct{}
@@ -303,36 +404,11 @@ func NewFuzzTest[ProtoT proto.Message, KRMType any](protoType ProtoT, fromProto 
 }
 
 func (f *FuzzTest[ProtoT, KRMType]) Fuzz(t *testing.T, seed int64) {
-	randStream := rand.New(rand.NewSource(seed))
-
-	p1 := proto.CloneOf(f.ProtoType)
-	fuzz.FillWithRandom(t, randStream, p1)
-
-	ignoreFields := sets.New[string]()
-	ignoreFields = ignoreFields.Union(f.IgnoreFields)
-	ignoreFields = ignoreFields.Union(f.UnimplementedFields)
-
-	// Remove any output only or known-unimplemented fields
-	clearFields := &fuzz.ClearFields{
-		Paths: ignoreFields,
-	}
-	fuzz.Visit("", p1.ProtoReflect(), nil, clearFields)
-
-	if f.Filter != nil {
-		f.Filter(p1)
-	}
-
-	ctx := &direct.MapContext{}
-	krm := f.FromProto(ctx, p1)
-	if ctx.Err() != nil {
+	p1 := f.input(t, seed)
+	krm, p2, err := f.roundTrip(p1)
+	if err != nil {
 		t.Logf("p1 = %v", prototext.Format(p1))
-		t.Fatalf("error mapping from proto to krm: %v", ctx.Err())
-	}
-
-	p2 := f.ToProto(ctx, krm)
-	if ctx.Err() != nil {
-		t.Logf("p1 = %v", prototext.Format(p1))
-		t.Fatalf("error mapping from krm to proto: %v", ctx.Err())
+		t.Fatal(err)
 	}
 
 	if diff := cmp.Diff(p1, p2, protocmp.Transform()); diff != "" {
@@ -346,6 +422,43 @@ func (f *FuzzTest[ProtoT, KRMType]) Fuzz(t *testing.T, seed int64) {
 			fmt.Fprintf(os.Stderr, "<hint_for_agent>%s</hint_for_agent>", strings.Join(hints, "\n"))
 		}
 	}
+}
+
+// input returns the proto message fuzzed for seed: filled with random values,
+// with the fields that must not be fuzzed cleared, and filtered.
+func (f *FuzzTest[ProtoT, KRMType]) input(t *testing.T, seed int64) ProtoT {
+	randStream := rand.New(rand.NewSource(seed))
+
+	p1 := proto.CloneOf(f.ProtoType)
+	fuzz.FillWithRandom(t, randStream, p1)
+
+	ignoreFields := sets.New[string]()
+	ignoreFields = ignoreFields.Union(f.IgnoreFields)
+	ignoreFields = ignoreFields.Union(f.UnimplementedFields)
+
+	// Remove any output only or known-unimplemented fields, but never a
+	// TargetField nested below one of them (most specific declaration wins).
+	newFieldClearer(f.TargetFields, ignoreFields).Clear(p1.ProtoReflect())
+
+	if f.Filter != nil {
+		f.Filter(p1)
+	}
+	return p1
+}
+
+// roundTrip maps p1 to KRM and back to proto.
+func (f *FuzzTest[ProtoT, KRMType]) roundTrip(p1 ProtoT) (*KRMType, ProtoT, error) {
+	ctx := &direct.MapContext{}
+	krm := f.FromProto(ctx, p1)
+	if err := ctx.Err(); err != nil {
+		var zero ProtoT
+		return krm, zero, fmt.Errorf("error mapping from proto to krm: %w", err)
+	}
+	p2 := f.ToProto(ctx, krm)
+	if err := ctx.Err(); err != nil {
+		return krm, p2, fmt.Errorf("error mapping from krm to proto: %w", err)
+	}
+	return krm, p2, nil
 }
 
 type roundtripDiffContext struct {
@@ -459,8 +572,8 @@ func (d roundtripDiffContext) diffScalarField(path string, fd protoreflect.Field
 	if fd.HasPresence() && has1 && !has2 && isZeroProtoScalar(fd, m1.Get(fd)) {
 		if fd.Kind() == protoreflect.EnumKind {
 			return fmt.Sprintf(
-				"Proto optional enum %q lost zero-value (0 / UNSPECIFIED) presence on roundtrip for %s because direct.Enum_FromProto maps 0 to nil. Either preserve zero-value enum presence in the mapper or mark %q with f.Unimplemented_NotYetTriaged(%q).",
-				path, d.krmType, path, path,
+				"Proto optional enum %q lost zero-value (0 / UNSPECIFIED) presence on roundtrip for %s because direct.Enum_FromProto maps 0 to nil. Preserve zero-value enum presence in the mapper, or clear an explicit zero value of %q in f.FilterSpec / f.FilterStatus.",
+				path, d.krmType, path,
 			)
 		}
 		return fmt.Sprintf(
@@ -486,8 +599,8 @@ func (d roundtripDiffContext) fieldMissingOrModifiedHint(path string) string {
 		)
 	}
 	return fmt.Sprintf(
-		"Add `f.Unimplemented_NotYetTriaged(%q)` (or `f.SpecField(%q)` / `f.StatusField(%q)` if mapped) to the fuzzer for the proto type %v.",
-		path, path, path, d.rootProto,
+		"Field %q of proto type %v was lost or modified on roundtrip for %s, and the fuzzer does not declare it for this direction. If the KRM type exposes it or a field below it, map it in _FromProto / _ToProto and declare it with `f.SpecField(%q)` or `f.StatusField(%q)`. Only if the KRM types do not expose it, add `f.Unimplemented_NotYetTriaged(%q)`.",
+		path, d.rootProto, d.krmType, path, path, path,
 	)
 }
 
