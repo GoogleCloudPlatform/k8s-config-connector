@@ -155,7 +155,11 @@ func (a *ProcessorAdapter) Create(ctx context.Context, createOp *directbase.Crea
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
-	status.ExternalRef = direct.LazyPtr(created.Name)
+	externalRef := created.Name
+	if externalRef == "" {
+		externalRef = a.id.String()
+	}
+	status.ExternalRef = direct.LazyPtr(externalRef)
 	return createOp.UpdateStatus(ctx, status, nil)
 }
 
@@ -182,46 +186,48 @@ func (a *ProcessorAdapter) Update(ctx context.Context, updateOp *directbase.Upda
 		return fmt.Errorf("KmsKeyName cannot be updated")
 	}
 
+	latest := a.actual
+
 	// ONLY allow updating DefaultProcessorVersion
-	if desiredPb.DefaultProcessorVersion == a.actual.DefaultProcessorVersion {
-		log.V(2).Info("no field needs update", "name", a.id.String())
-		status := &krm.DocumentAIProcessorStatus{}
-		status.ObservedState = DocumentAIProcessorObservedState_v1alpha1_FromProto(mapCtx, a.actual)
-		if mapCtx.Err() != nil {
-			return mapCtx.Err()
+	if desiredPb.DefaultProcessorVersion != a.actual.DefaultProcessorVersion {
+		report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
+		report.AddField("default_processor_version", a.actual.DefaultProcessorVersion, desiredPb.DefaultProcessorVersion)
+		structuredreporting.ReportDiff(ctx, report)
+
+		req := &pb.SetDefaultProcessorVersionRequest{
+			Processor:               a.id.String(),
+			DefaultProcessorVersion: desiredPb.DefaultProcessorVersion,
 		}
-		return updateOp.UpdateStatus(ctx, status, nil)
-	}
+		op, err := a.gcpClient.SetDefaultProcessorVersion(ctx, req)
+		if err != nil {
+			return fmt.Errorf("updating Processor %s: %w", a.id.String(), err)
+		}
+		_, err = op.Wait(ctx)
+		if err != nil {
+			return fmt.Errorf("waiting update for Processor %s: %w", a.id.String(), err)
+		}
+		log.V(2).Info("successfully updated Processor", "name", a.id.String())
 
-	report := &structuredreporting.Diff{Object: updateOp.GetUnstructured()}
-	report.AddField("default_processor_version", a.actual.DefaultProcessorVersion, desiredPb.DefaultProcessorVersion)
-	structuredreporting.ReportDiff(ctx, report)
-
-	req := &pb.SetDefaultProcessorVersionRequest{
-		Processor:               a.id.String(),
-		DefaultProcessorVersion: desiredPb.DefaultProcessorVersion,
-	}
-	op, err := a.gcpClient.SetDefaultProcessorVersion(ctx, req)
-	if err != nil {
-		return fmt.Errorf("updating Processor %s: %w", a.id.String(), err)
-	}
-	_, err = op.Wait(ctx)
-	if err != nil {
-		return fmt.Errorf("waiting update for Processor %s: %w", a.id.String(), err)
-	}
-	log.V(2).Info("successfully updated Processor", "name", a.id.String())
-
-	// the SetDefaultProcessorVersion API does not return the updated Processor, so we need to read it again.
-	updated, err := a.gcpClient.GetProcessor(ctx, &pb.GetProcessorRequest{Name: a.id.String()})
-	if err != nil {
-		return fmt.Errorf("getting updated Processor %s: %w", a.id.String(), err)
+		// the SetDefaultProcessorVersion API does not return the updated Processor, so we need to read it again.
+		updated, err := a.gcpClient.GetProcessor(ctx, &pb.GetProcessorRequest{Name: a.id.String()})
+		if err != nil {
+			return fmt.Errorf("getting updated Processor %s: %w", a.id.String(), err)
+		}
+		latest = updated
+	} else {
+		log.V(2).Info("no field needs update", "name", a.id.String())
 	}
 
 	status := &krm.DocumentAIProcessorStatus{}
-	status.ObservedState = DocumentAIProcessorObservedState_v1alpha1_FromProto(mapCtx, updated)
+	status.ObservedState = DocumentAIProcessorObservedState_v1alpha1_FromProto(mapCtx, latest)
 	if mapCtx.Err() != nil {
 		return mapCtx.Err()
 	}
+	externalRef := latest.Name
+	if externalRef == "" {
+		externalRef = a.id.String()
+	}
+	status.ExternalRef = direct.LazyPtr(externalRef)
 	return updateOp.UpdateStatus(ctx, status, nil)
 }
 
