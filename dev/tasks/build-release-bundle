@@ -160,7 +160,6 @@ BLOCKED_KINDS=(
     "OracleDatabaseDatabaseConnection"
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
-    "SQLAdminCustomerManagedCertificateConfig"
     "StorageBatchOperationsJob"
     "StorageRapidCache"
     "TestingDeviceSession"

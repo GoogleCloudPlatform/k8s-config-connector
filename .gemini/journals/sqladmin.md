@@ -36,6 +36,15 @@
   3. Resolved all 5 entries in `apis/sqladmin/judgement_queue.yaml`: `untriaged-bulk-generation`, `identity-not-in-cai`, `identity-root-unknown`, `verify-resource-docs-link`, and `location-parent-unknown`. Removed the guess comment and updated resource-docs link.
   4. Re-ran `./apis/sqladmin/generate.sh` to regenerate CRD, identity, and mappers. Added unit tests for `SQLInstanceRef` normalization and `SQLAdminCustomerManagedCertificateConfig.GetIdentity()`.
 
+### [2027-01-01] SQLAdminCustomerManagedCertificateConfig Direct Controller, MockGCP, and Release (Mock-Only)
+- **Context**: Implementing mock-only direct controller, fuzzer, MockGCP service, E2E fixtures, and releasing `SQLAdminCustomerManagedCertificateConfig` under Issue #20263.
+- **Details**:
+  1. The Cloud SQL Admin API manages customer managed certificate configurations through `UpdateCustomerManagedCertificate` (`allow_missing = true` for creation, `update_mask` for in-place updates), `ListCustomerManagedCertificates`, and `DeleteCustomerManagedCertificate` in `cloud.google.com/go/sql/apiv1`.
+  2. Implemented direct controller using `gcp.NewSqlSslCertsRESTClient` and `gcp.NewSqlOperationsRESTClient`. Reconciler calls `common.NormalizeGreenfieldReferences`, compares desired and actual specs using `common.CompareSpecifiedSpec`, and polls LRO operations to completion.
+  3. Extended `mocksql` MockGCP service with `sqlSslCertsV1Server` and REST request routing for `/customerManagedCertificates` endpoints, checking parent SQLInstance existence via `s.buildInstanceName`.
+  4. Generated minimal and maximal E2E fixtures with a parent `SQLInstance` dependency, verified re-reconciliation without spurious updates, marked CRD with experimental label `cnrm.cloud.google.com/experimental=true`, verified parent fields (`spec.parentRef` only), and removed `SQLAdminCustomerManagedCertificateConfig` from `BLOCKED_KINDS`.
+
+
 
 
 
