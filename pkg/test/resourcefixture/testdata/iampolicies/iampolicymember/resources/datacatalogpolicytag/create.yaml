@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: iampolicymember-${uniqueId}
+spec:
+  memberFrom:
+    serviceAccountRef:
+      name: sa-${uniqueId}
+  role: roles/datacatalog.categoryFineGrainedReader
+  resourceRef:
+    apiVersion: datacatalog.cnrm.cloud.google.com/v1beta1
+    kind: DataCatalogPolicyTag
+    name: datacatalogpolicytag-${uniqueId}

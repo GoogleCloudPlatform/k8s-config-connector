@@ -21,6 +21,7 @@ package mockdatacatalog
 import (
 	"context"
 	"net/http"
+	"strings"
 
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
@@ -29,7 +30,6 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/httpmux"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/common/operations"
 	pb "github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/generated/mockgcp/cloud/datacatalog/v1"
-
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/mockgcpregistry"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/mockgcp/pkg/storage"
 )
@@ -45,7 +45,8 @@ type MockService struct {
 
 	operations *operations.Operations
 
-	v1 *DataCatalogV1
+	v1               *DataCatalogV1
+	policyTagManager *PolicyTagManagerV1
 }
 
 // New creates a MockService.
@@ -56,6 +57,7 @@ func New(env *common.MockEnvironment, storage storage.Storage) mockgcpregistry.M
 		operations:      operations.NewOperationsService(storage),
 	}
 	s.v1 = &DataCatalogV1{MockService: s}
+	s.policyTagManager = &PolicyTagManagerV1{MockService: s}
 	return s
 }
 
@@ -65,11 +67,13 @@ func (s *MockService) ExpectedHosts() []string {
 
 func (s *MockService) Register(grpcServer *grpc.Server) {
 	pb.RegisterDataCatalogServer(grpcServer, s.v1)
+	pb.RegisterPolicyTagManagerServer(grpcServer, s.policyTagManager)
 }
 
 func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (http.Handler, error) {
 	mux, err := httpmux.NewServeMux(ctx, conn, httpmux.Options{},
 		pb.RegisterDataCatalogHandler,
+		pb.RegisterPolicyTagManagerHandler,
 		s.operations.RegisterOperationsPath("/v1/{prefix=**}/operations/{name}"),
 	)
 	if err != nil {
@@ -79,5 +83,16 @@ func (s *MockService) NewHTTPMux(ctx context.Context, conn *grpc.ClientConn) (ht
 		response.Header().Del("Cache-Control")
 	}
 
-	return mux, nil
+	rewriteBetaToV1 := func(w http.ResponseWriter, r *http.Request) {
+		u := r.URL
+		if strings.HasPrefix(u.Path, "/v1beta1/") {
+			u2 := *u
+			u2.Path = "/v1/" + strings.TrimPrefix(u.Path, "/v1beta1/")
+			r = httpmux.RewriteRequest(r, &u2)
+		}
+
+		mux.ServeHTTP(w, r)
+	}
+
+	return http.HandlerFunc(rewriteBetaToV1), nil
 }
