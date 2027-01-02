@@ -121,6 +121,7 @@ func TestRegisteredTemplatesMatchCAI(t *testing.T) {
 		"//cloudsecuritycompliance.googleapis.com/organizations/{}/locations/{}/frameworkDeployments/{}": true,
 
 		// Compute
+		"//compute.googleapis.com/locations/global/firewallPolicies/{}/associations/{}":   true,
 		"//compute.googleapis.com/global/publicDelegatedPrefixes/{}":                      true,
 		"//compute.googleapis.com/locations/global/securityPolicies/{}/associations/{}":   true,
 		"//compute.googleapis.com/locations/global/securityPolicies/{}/rules/{}":          true,
