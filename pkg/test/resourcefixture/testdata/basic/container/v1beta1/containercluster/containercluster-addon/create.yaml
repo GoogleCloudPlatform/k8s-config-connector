@@ -54,3 +54,6 @@ spec:
       enabled: false
     rayOperatorConfig:
       enabled: false
+    lustreCsiDriverConfig:
+      enabled: false
+      enableLegacyLustrePort: false

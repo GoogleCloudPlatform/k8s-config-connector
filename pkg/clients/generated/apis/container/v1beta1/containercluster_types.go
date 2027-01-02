@@ -101,6 +101,10 @@ type ClusterAddonsConfig struct {
 	// +optional
 	KalmConfig *ClusterKalmConfig `json:"kalmConfig,omitempty"`
 
+	/* The status of the Lustre CSI driver addon, which allows the usage of Lustre instances as volumes. Defaults to disabled; set enabled = true to enable. */
+	// +optional
+	LustreCsiDriverConfig *ClusterLustreCsiDriverConfig `json:"lustreCsiDriverConfig,omitempty"`
+
 	/* Whether we should enable the network policy addon for the master. This must be enabled in order to enable network policy for the nodes. To enable this, you must also define a network_policy block, otherwise nothing will happen. It can only be disabled if the nodes already do not have network policies enabled. Defaults to disabled; set disabled = false to enable. */
 	// +optional
 	NetworkPolicyConfig *ClusterNetworkPolicyConfig `json:"networkPolicyConfig,omitempty"`
@@ -687,6 +691,13 @@ type ClusterLocalNvmeSsdBlockConfig struct {
 type ClusterLoggingConfig struct {
 	/* GKE components exposing logs. Valid values include SYSTEM_COMPONENTS, APISERVER, CONTROLLER_MANAGER, SCHEDULER, and WORKLOADS. */
 	EnableComponents []string `json:"enableComponents"`
+}
+
+type ClusterLustreCsiDriverConfig struct {
+	// +optional
+	EnableLegacyLustrePort *bool `json:"enableLegacyLustrePort,omitempty"`
+
+	Enabled bool `json:"enabled"`
 }
 
 type ClusterMaintenanceExclusion struct {
