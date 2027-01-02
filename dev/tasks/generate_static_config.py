@@ -89,7 +89,11 @@ def main():
             supported_controllers.add('k8s.ReconcilerTypeTerraform')
 
         # Determine default controller
-        if kind in ('IAMPolicy', 'IAMPartialPolicy', 'IAMPolicyMember', 'IAMAuditConfig'):
+        if kind == 'IAMPartialPolicy':
+            default_controller = 'k8s.ReconcilerTypeDirect'
+            supported_controllers.add('k8s.ReconcilerTypeDirect')
+            supported_controllers.add('k8s.ReconcilerTypeIAMPartialPolicy')
+        elif kind in ('IAMPolicy', 'IAMPolicyMember', 'IAMAuditConfig'):
             default_controller = f'k8s.ReconcilerType{kind}'
             supported_controllers.add(default_controller)
         elif not supported_controllers:

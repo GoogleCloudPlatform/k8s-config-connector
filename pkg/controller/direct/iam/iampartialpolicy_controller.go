@@ -148,6 +148,9 @@ func (t IAMMemberIdentityResolver) Resolve(member krm.Member, memberFrom *krm.Me
 	oldMember := krm.Member(member)
 	var oldMemberFrom *krm.MemberSource
 	if memberFrom != nil {
+		if t.IAMClient == nil {
+			return "", fmt.Errorf("IAM client is not initialized; cannot resolve memberFrom reference")
+		}
 		oldMemberFrom = &krm.MemberSource{}
 		if memberFrom.BigQueryConnectionConnectionRef != nil {
 			oldMemberFrom.BigQueryConnectionConnectionRef = memberFrom.BigQueryConnectionConnectionRef
@@ -179,7 +182,11 @@ func (t IAMMemberIdentityResolver) Resolve(member krm.Member, memberFrom *krm.Me
 
 	}
 
-	return kcciamclient.ResolveMemberIdentity(t.Ctx, oldMember, oldMemberFrom, defaultNamespace, t.IAMClient.TFIAMClient)
+	var tfIAMClient *kcciamclient.TFIAMClient
+	if t.IAMClient != nil {
+		tfIAMClient = t.IAMClient.TFIAMClient
+	}
+	return kcciamclient.ResolveMemberIdentity(t.Ctx, oldMember, oldMemberFrom, defaultNamespace, tfIAMClient)
 }
 
 func (a *IAMPartialPolicyAdapter) Create(ctx context.Context, createOp *directbase.CreateOperation) error {
