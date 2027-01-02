@@ -68,6 +68,9 @@ func (i *JobIdentity) Host() string {
 func NewJobIdentity(ctx context.Context, reader client.Reader, obj *RunJob) (*JobIdentity, error) {
 
 	// Get Parent
+	if obj.Spec.ProjectRef == nil {
+		return nil, fmt.Errorf("spec.projectRef is required")
+	}
 	projectRef, err := refsv1beta1.ResolveProject(ctx, reader, obj.GetNamespace(), obj.Spec.ProjectRef)
 	if err != nil {
 		return nil, err
@@ -76,7 +79,11 @@ func NewJobIdentity(ctx context.Context, reader client.Reader, obj *RunJob) (*Jo
 	if projectID == "" {
 		return nil, fmt.Errorf("cannot resolve project")
 	}
-	location := obj.Spec.Location
+	// spec.location is optional in the CRD schema; return an error rather than dereferencing nil.
+	location := common.ValueOf(obj.Spec.Location)
+	if location == "" {
+		return nil, fmt.Errorf("spec.location is required")
+	}
 
 	// Get desired ID
 	resourceID := common.ValueOf(obj.Spec.ResourceID)
@@ -98,8 +105,8 @@ func NewJobIdentity(ctx context.Context, reader client.Reader, obj *RunJob) (*Jo
 		if actualIdentity.ProjectID != projectID {
 			return nil, fmt.Errorf("spec.projectRef changed, expect %s, got %s", actualIdentity.ProjectID, projectID)
 		}
-		if actualIdentity.Location != *location {
-			return nil, fmt.Errorf("spec.location changed, expect %s, got %s", actualIdentity.Location, *location)
+		if actualIdentity.Location != location {
+			return nil, fmt.Errorf("spec.location changed, expect %s, got %s", actualIdentity.Location, location)
 		}
 		if actualIdentity.JobID != resourceID {
 			return nil, fmt.Errorf("cannot reset `metadata.name` or `spec.resourceID` to %s, since it has already assigned to %s",
@@ -108,7 +115,7 @@ func NewJobIdentity(ctx context.Context, reader client.Reader, obj *RunJob) (*Jo
 	}
 	return &JobIdentity{
 		ProjectID: projectID,
-		Location:  *location,
+		Location:  location,
 		JobID:     resourceID,
 	}, nil
 }

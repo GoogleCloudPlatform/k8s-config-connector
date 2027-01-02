@@ -15,7 +15,14 @@
 package v1beta1
 
 import (
+	"context"
+	"fmt"
 	"testing"
+
+	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
+	"github.com/google/go-cmp/cmp"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/utils/ptr"
 )
 
 func TestJobIdentity_FromExternal(t *testing.T) {
@@ -60,6 +67,109 @@ func TestJobIdentity_FromExternal(t *testing.T) {
 				if got := i.String(); got != tt.ref {
 					t.Errorf("JobIdentity.String() = %v, want %v", got, tt.ref)
 				}
+			}
+		})
+	}
+}
+
+func TestNewJobIdentity(t *testing.T) {
+	tests := []struct {
+		name        string
+		spec        RunJobSpec
+		externalRef *string
+		want        *JobIdentity
+	}{
+		{
+			name: "new job",
+			spec: RunJobSpec{
+				ProjectRef: &refsv1beta1.ProjectRef{External: "my-project"},
+				Location:   ptr.To("us-central1"),
+			},
+			want: &JobIdentity{ProjectID: "my-project", Location: "us-central1", JobID: "my-job"},
+		},
+		{
+			name: "existing job with matching externalRef",
+			spec: RunJobSpec{
+				ProjectRef: &refsv1beta1.ProjectRef{External: "my-project"},
+				Location:   ptr.To("us-central1"),
+			},
+			externalRef: ptr.To("projects/my-project/locations/us-central1/jobs/my-job"),
+			want:        &JobIdentity{ProjectID: "my-project", Location: "us-central1", JobID: "my-job"},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			obj := &RunJob{
+				ObjectMeta: metav1.ObjectMeta{Name: "my-job", Namespace: "default"},
+				Spec:       tc.spec,
+			}
+			obj.Status.ExternalRef = tc.externalRef
+
+			got, err := NewJobIdentity(context.Background(), nil, obj)
+
+			if err != nil {
+				t.Fatalf("NewJobIdentity() unexpected error: %v", err)
+			}
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("NewJobIdentity() mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestNewJobIdentity_InvalidSpec(t *testing.T) {
+	tests := []struct {
+		name        string
+		spec        RunJobSpec
+		externalRef *string
+		wantErr     string
+	}{
+		{
+			name:    "missing location",
+			spec:    RunJobSpec{ProjectRef: &refsv1beta1.ProjectRef{External: "my-project"}},
+			wantErr: "spec.location is required",
+		},
+		{
+			name: "empty location",
+			spec: RunJobSpec{
+				ProjectRef: &refsv1beta1.ProjectRef{External: "my-project"},
+				Location:   ptr.To(""),
+			},
+			wantErr: "spec.location is required",
+		},
+		{
+			name:        "location removed after creation",
+			spec:        RunJobSpec{ProjectRef: &refsv1beta1.ProjectRef{External: "my-project"}},
+			externalRef: ptr.To("projects/my-project/locations/us-central1/jobs/my-job"),
+			wantErr:     "spec.location is required",
+		},
+		{
+			name: "location changed after creation",
+			spec: RunJobSpec{
+				ProjectRef: &refsv1beta1.ProjectRef{External: "my-project"},
+				Location:   ptr.To("us-east1"),
+			},
+			externalRef: ptr.To("projects/my-project/locations/us-central1/jobs/my-job"),
+			wantErr:     "spec.location changed, expect us-central1, got us-east1",
+		},
+		{
+			name:    "missing projectRef",
+			spec:    RunJobSpec{Location: ptr.To("us-central1")},
+			wantErr: "spec.projectRef is required",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			obj := &RunJob{
+				ObjectMeta: metav1.ObjectMeta{Name: "my-job", Namespace: "default"},
+				Spec:       tc.spec,
+			}
+			obj.Status.ExternalRef = tc.externalRef
+
+			_, err := NewJobIdentity(context.Background(), nil, obj)
+
+			if got := fmt.Sprint(err); got != tc.wantErr {
+				t.Errorf("NewJobIdentity() error = %q, want %q", got, tc.wantErr)
 			}
 		})
 	}
