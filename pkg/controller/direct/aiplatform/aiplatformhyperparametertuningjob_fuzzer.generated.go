@@ -69,7 +69,6 @@ func aiPlatformHyperparameterTuningJobFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".study_spec.study_stopping_config.max_num_trials")
 	f.Unimplemented_NotYetTriaged(".study_spec.study_stopping_config.max_num_trials_no_progress")
 	f.Unimplemented_NotYetTriaged(".study_spec.study_stopping_config.min_num_trials")
-	f.Unimplemented_NotYetTriaged(".trial_job_spec.persistent_resource_id")
 	f.Unimplemented_NotYetTriaged(".trial_job_spec.worker_pool_specs[].lustre_mounts")
 	f.Unimplemented_NotYetTriaged(".trial_job_spec.worker_pool_specs[].machine_spec.gpu_partition_size")
 	f.Unimplemented_NotYetTriaged(".trial_job_spec.worker_pool_specs[].python_package_spec.env")

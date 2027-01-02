@@ -62,15 +62,12 @@ func aiPlatformNasJobFuzzer() fuzztesting.KRMFuzzer {
 	f.Unimplemented_NotYetTriaged(".enable_restricted_image_training")
 	f.Unimplemented_NotYetTriaged(".encryption_spec")
 	f.Unimplemented_NotYetTriaged(".error.details")
-	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.search_trial_spec.search_trial_job_spec.persistent_resource_id")
 	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.search_trial_spec.search_trial_job_spec.worker_pool_specs[].lustre_mounts")
 	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.search_trial_spec.search_trial_job_spec.worker_pool_specs[].machine_spec.gpu_partition_size")
 	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.search_trial_spec.search_trial_job_spec.worker_pool_specs[].python_package_spec.env")
-	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.train_trial_spec.train_trial_job_spec.persistent_resource_id")
 	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.train_trial_spec.train_trial_job_spec.worker_pool_specs[].lustre_mounts")
 	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.train_trial_spec.train_trial_job_spec.worker_pool_specs[].machine_spec.gpu_partition_size")
 	f.Unimplemented_NotYetTriaged(".nas_job_spec.multi_trial_algorithm_spec.train_trial_spec.train_trial_job_spec.worker_pool_specs[].python_package_spec.env")
-	f.Unimplemented_NotYetTriaged(".nas_job_spec.resume_nas_job_id")
 
 	return f
 }
