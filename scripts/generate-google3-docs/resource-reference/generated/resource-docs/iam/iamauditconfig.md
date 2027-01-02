@@ -15,6 +15,8 @@ resource's IAM policy.
 
 If you want to manage multiple audit configs, use
 <a href="https://docs.cloud.google.com/config-connector/docs/reference/resource-docs/iam/iampolicy">IAMPolicy</a>.
+For guidance on choosing the right IAM resource, see the
+[IAM policy user guide](https://github.com/GoogleCloudPlatform/k8s-config-connector/blob/master/docs/guides/iam-policies.md).
 
 Warning: <code>IAMAuditConfig</code> **should not** be used in conjunction with
 <code>IAMPolicy</code> for the same resource.
