@@ -30,6 +30,7 @@ import (
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/servicemapping/servicemappingloader"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/util"
 
+	mmdcl "github.com/GoogleCloudPlatform/declarative-resource-client-library/dcl"
 	dcliam "github.com/GoogleCloudPlatform/declarative-resource-client-library/services/google/iam"
 	dclunstruct "github.com/GoogleCloudPlatform/declarative-resource-client-library/unstructured"
 	dclunstructiam "github.com/GoogleCloudPlatform/declarative-resource-client-library/unstructured/google/iam"
@@ -78,7 +79,13 @@ func (d *DCLIAMClient) GetPolicyMember(ctx context.Context, tfIAMClient *TFIAMCl
 	dclPolicyResource, err := dclunstruct.GetPolicyMember(ctx, d.dclClient.Config,
 		dclResource, policyMember.Spec.Role, id)
 	if err != nil {
+		if mmdcl.IsNotFound(err) {
+			return nil, ErrNotFound
+		}
 		return nil, fmt.Errorf("error getting IAMPolicyMember for resource %v: %w", nn, err)
+	}
+	if dclPolicyResource == nil {
+		return nil, ErrNotFound
 	}
 	return newIAMPolicyMemberFromDCLResource(dclPolicyResource, policyMember)
 }
@@ -97,6 +104,9 @@ func (d *DCLIAMClient) DeletePolicyMember(ctx context.Context, tfIAMClient *TFIA
 
 	err = dclunstruct.DeletePolicyMember(ctx, d.dclClient.Config, dclResource, dclPolicyMemberResource)
 	if err != nil {
+		if mmdcl.IsNotFound(err) {
+			return ErrNotFound
+		}
 		return fmt.Errorf("error deleting IAMPolicyMember for resource: %w", err)
 	}
 	return nil
@@ -214,6 +224,9 @@ func (d *DCLIAMClient) DeletePolicy(ctx context.Context, policy *v1beta1.IAMPoli
 
 	dclPolicyResource, err := dclunstruct.GetPolicy(ctx, d.dclClient.Config, dclResource)
 	if err != nil {
+		if mmdcl.IsNotFound(err) {
+			return ErrNotFound
+		}
 		return fmt.Errorf("error getting IAMPolicy for resource%v: %w", nn, err)
 	}
 
@@ -222,6 +235,9 @@ func (d *DCLIAMClient) DeletePolicy(ctx context.Context, policy *v1beta1.IAMPoli
 	emptyPolicy := setEmptyPolicyForDeletion(dclPolicyResource)
 	_, err = dclunstruct.SetPolicy(ctx, d.dclClient.Config, dclResource, emptyPolicy)
 	if err != nil {
+		if mmdcl.IsNotFound(err) {
+			return ErrNotFound
+		}
 		return fmt.Errorf("error deleting IAMPolicy for resource: %w", err)
 	}
 	return nil
