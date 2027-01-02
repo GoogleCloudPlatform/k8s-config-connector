@@ -19,7 +19,7 @@ Please enforce all of the following review criteria and invariants.
     *   The root entry for `kind: <Kind>` with `reason: untriaged-bulk-generation` **must** have `status: resolved`.
 *   **All Actionable Entries for `<Kind>` Must Be Resolved**:
     *   Every entry in `<Kind>`'s contiguous block (`kind: <Kind>`) and any legacy `protoMessage:` entry reachable from `<Kind>Spec` or `<Kind>ObservedState` must have `status: resolved`.
-    *   **Allowed Exceptions**: Entries with `reason: well-known-proto-type` or `reason: sensitive-field` are allowed to remain `status: open` (or be marked `status: resolved` with `resolution: deferred` and a note) while team-wide conventions are finalized.
+    *   **Well-Known Proto Types & Deferred Items**: Entries with `reason: well-known-proto-type` (such as `google.protobuf.Value` -> `struct Value`) must be `status: resolved` with `resolution: accepted` once the KRM representation and mappers are verified and finalized. Reject PRs leaving them `status: open` upon completing Step 1b without justification. Only `sensitive-field` entries may remain `status: open` pending team-wide conventions.
 *   **Matching Statuses Across Contiguous Multi-Signal Field Entries & Required Notes**:
     *   All contiguous reference entries (`authoritative-proto-reference`, `possible-reference`, `possible-reference-by-name`, `possible-reference-by-description`, `possible-reference-by-sibling`) for the same `(kind, group, field)` must have the exact same status (`resolved`).
     *   Every entry resolved with `edited`, `deferred`, or `not-applicable` must include a non-empty, accurate `note` explaining the decision.
@@ -59,11 +59,14 @@ Compare `<kind>_types.go`, `<kind>_identity.generated.go` (or `<kind>_identity.g
     *   Handwritten `<kind>_identity.go` / `<kind>_reference.go` should only be used when a custom URL pattern cannot be represented by `controllerbuilder generate-identity`.
 *   **Singleton & Multi-Pattern Resources (`identity-root-unknown`, `identity-multi-pattern`, `parent-multiple-patterns`)**:
     *   If the proto resource pattern ends in a literal segment without a `{variable}` placeholder (e.g., `projects/{project}/locations/{location}/config`), verify `<Kind>IdentityFormat` uses the exact literal suffix without inventing a trailing `{config}` variable.
+    *   **Preserve `Spec.ResourceID`**: Verify `ResourceID *string json:"resourceID,omitempty"` is present on `<Kind>Spec`. Reject any PR that removes `ResourceID`, even for singleton or fixed-name config resources.
     *   If the resource supports multiple root parents (`projects/{project}/...`, `folders/{folder}/...`, `organizations/{organization}/...`), verify `<Kind>Spec` includes optional `ProjectRef`, `FolderRef`, and/or `OrganizationRef` fields matching the supported patterns and that `<kind>_identity*.go` supports all root formats.
 *   **Server-Generated ID vs. Client-Specified ID (`identity-server-generated-id`)**:
     *   Emitted when `Create<Resource>Request` has no `*_id` parameter or when the resource `.name` field is marked `OUTPUT_ONLY` in the proto. Inspect `Create<Resource>Request` (or equivalent creation RPC request such as `Insert<Resource>Request`) in the service proto:
         *   If `Create<Resource>Request` has **no** `<resource>_id` field and the server assigns the ID on creation, `<Kind>Identity` must implement `identity.ServerGeneratedIdentity`.
         *   If `Create<Resource>Request` has a `<resource>_id` field (even if `.name` is marked `OUTPUT_ONLY` in the proto) or allows setting the ID via `name`, `<Kind>Identity` must implement `identity.IdentityV2`.
+*   **Field Immutability**:
+    *   If GCP API documentation or testing indicates specific spec fields cannot be updated after creation (such as `labels` or immutable configurations), verify they are annotated with `// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="<field> is immutable"`. Reject PRs that simply omit fields from `update.yaml` without enforcing immutability in the CRD schema.
 *   **Reference File Conventions**:
     *   Every new `<TargetKind>Ref` must be defined in its own `apis/<target_service>/v1alpha1/<targetkind>_reference*.go` file (with a matching `<targetkind>_identity*.go`), **never** inside `_types.go` and **never** under the deprecated `apis/refs/v1beta1/` directory.
     *   Greenfield reference types for resources that have a full KCC CRD must delegate `Normalize` strictly to `refs.Normalize` (never `refs.NormalizeWithFallback`). External-only reference types (for target resources without a KCC CRD yet) must validate `r.External` via `ValidateExternal`.
