@@ -130,6 +130,12 @@ When you promote a resource from alpha to beta, you will typically make the `dir
     hack/compare-mock fixtures/<your_resource_test>
     ```
 
+## 4.4 Add Direct IAM support (if supported by GCP API)
+
+If the GCP service API for your resource supports IAM policy management (`getIamPolicy` and `setIamPolicy`), implement the `direct.IAMAdapter` interface and register IAM support using `registry.WithIAM`.
+
+For detailed instructions, see [6. Add Direct IAM Support](./6-add-direct-iam.md).
+
 ## Exit Criteria
 
 * The PRs shall pass the MockGCP tests.
