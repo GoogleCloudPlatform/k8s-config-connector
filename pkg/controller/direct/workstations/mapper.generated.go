@@ -23,6 +23,12 @@
 
 package workstations
 
+import (
+	pb "cloud.google.com/go/workstations/apiv1/workstationspb"
+	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/workstations/v1beta1"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
+)
+
 /* found existing non-generated mapping function "WorkstationClusterObservedState_FromProto", skipping
 func WorkstationClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb.WorkstationCluster) *krm.WorkstationClusterObservedState {
 	if in == nil {
@@ -37,8 +43,13 @@ func WorkstationClusterObservedState_FromProto(mapCtx *direct.MapContext, in *pb
 	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
 	out.Etag = direct.LazyPtr(in.GetEtag())
 	out.ControlPlaneIP = direct.LazyPtr(in.GetControlPlaneIp())
+	// MISSING: DomainConfig
 	out.Degraded = direct.LazyPtr(in.GetDegraded())
 	// MISSING: Conditions
+	// MISSING: Tags
+	// MISSING: GatewayConfig
+	// MISSING: WorkstationAuthorizationURL
+	// MISSING: WorkstationLaunchURL
 	return out
 }
 */
@@ -57,8 +68,13 @@ func WorkstationClusterObservedState_ToProto(mapCtx *direct.MapContext, in *krm.
 	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
 	out.Etag = direct.ValueOf(in.Etag)
 	out.ControlPlaneIp = direct.ValueOf(in.ControlPlaneIP)
+	// MISSING: DomainConfig
 	out.Degraded = direct.ValueOf(in.Degraded)
 	// MISSING: Conditions
+	// MISSING: Tags
+	// MISSING: GatewayConfig
+	// MISSING: WorkstationAuthorizationURL
+	// MISSING: WorkstationLaunchURL
 	return out
 }
 */
@@ -80,7 +96,12 @@ func WorkstationClusterSpec_FromProto(mapCtx *direct.MapContext, in *pb.Workstat
 		out.SubnetworkRef = &krmcomputev1beta1.ComputeSubnetworkRef{External: in.GetSubnetwork()}
 	}
 	out.PrivateClusterConfig = WorkstationCluster_PrivateClusterConfig_FromProto(mapCtx, in.GetPrivateClusterConfig())
+	// MISSING: DomainConfig
 	// MISSING: Conditions
+	// MISSING: Tags
+	// MISSING: GatewayConfig
+	// MISSING: WorkstationAuthorizationURL
+	// MISSING: WorkstationLaunchURL
 	return out
 }
 */
@@ -102,7 +123,12 @@ func WorkstationClusterSpec_ToProto(mapCtx *direct.MapContext, in *krm.Workstati
 		out.Subnetwork = in.SubnetworkRef.External
 	}
 	out.PrivateClusterConfig = WorkstationCluster_PrivateClusterConfig_ToProto(mapCtx, in.PrivateClusterConfig)
+	// MISSING: DomainConfig
 	// MISSING: Conditions
+	// MISSING: Tags
+	// MISSING: GatewayConfig
+	// MISSING: WorkstationAuthorizationURL
+	// MISSING: WorkstationLaunchURL
 	return out
 }
 */
@@ -149,9 +175,15 @@ func WorkstationConfigObservedState_FromProto(mapCtx *direct.MapContext, in *pb.
 	out.UpdateTime = direct.StringTimestamp_FromProto(mapCtx, in.GetUpdateTime())
 	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
 	out.Etag = direct.LazyPtr(in.GetEtag())
+	// MISSING: MaxUsableWorkstations
 	out.Host = WorkstationConfig_HostObservedState_FromProto(mapCtx, in.GetHost())
+	// MISSING: EphemeralDirectories
 	out.Degraded = direct.LazyPtr(in.GetDegraded())
 	// MISSING: Conditions
+	// MISSING: EnableAuditAgent
+	// MISSING: DisableTCPConnections
+	// MISSING: AllowedPorts
+	// MISSING: GrantWorkstationAdminRoleOnCreate
 	return out
 }
 */
@@ -170,9 +202,15 @@ func WorkstationConfigObservedState_ToProto(mapCtx *direct.MapContext, in *krm.W
 	out.UpdateTime = direct.StringTimestamp_ToProto(mapCtx, in.UpdateTime)
 	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
 	out.Etag = direct.ValueOf(in.Etag)
+	// MISSING: MaxUsableWorkstations
 	out.Host = WorkstationConfig_HostObservedState_ToProto(mapCtx, in.Host)
+	// MISSING: EphemeralDirectories
 	out.Degraded = direct.ValueOf(in.Degraded)
 	// MISSING: Conditions
+	// MISSING: EnableAuditAgent
+	// MISSING: DisableTCPConnections
+	// MISSING: AllowedPorts
+	// MISSING: GrantWorkstationAdminRoleOnCreate
 	return out
 }
 */
@@ -191,13 +229,19 @@ func WorkstationConfigSpec_FromProto(mapCtx *direct.MapContext, in *pb.Workstati
 	out.Labels = in.Labels
 	out.IdleTimeout = direct.StringDuration_FromProto(mapCtx, in.GetIdleTimeout())
 	out.RunningTimeout = direct.StringDuration_FromProto(mapCtx, in.GetRunningTimeout())
+	// MISSING: MaxUsableWorkstations
 	out.Host = WorkstationConfig_Host_FromProto(mapCtx, in.GetHost())
 	out.PersistentDirectories = direct.Slice_FromProto(mapCtx, in.PersistentDirectories, WorkstationConfig_PersistentDirectory_FromProto)
+	// MISSING: EphemeralDirectories
 	out.Container = WorkstationConfig_Container_FromProto(mapCtx, in.GetContainer())
 	out.EncryptionKey = WorkstationConfig_CustomerEncryptionKey_FromProto(mapCtx, in.GetEncryptionKey())
 	out.ReadinessChecks = direct.Slice_FromProto(mapCtx, in.ReadinessChecks, WorkstationConfig_ReadinessCheck_FromProto)
 	out.ReplicaZones = in.ReplicaZones
 	// MISSING: Conditions
+	// MISSING: EnableAuditAgent
+	// MISSING: DisableTCPConnections
+	// MISSING: AllowedPorts
+	// MISSING: GrantWorkstationAdminRoleOnCreate
 	return out
 }
 */
@@ -216,13 +260,19 @@ func WorkstationConfigSpec_ToProto(mapCtx *direct.MapContext, in *krm.Workstatio
 	out.Labels = in.Labels
 	out.IdleTimeout = direct.StringDuration_ToProto(mapCtx, in.IdleTimeout)
 	out.RunningTimeout = direct.StringDuration_ToProto(mapCtx, in.RunningTimeout)
+	// MISSING: MaxUsableWorkstations
 	out.Host = WorkstationConfig_Host_ToProto(mapCtx, in.Host)
 	out.PersistentDirectories = direct.Slice_ToProto(mapCtx, in.PersistentDirectories, WorkstationConfig_PersistentDirectory_ToProto)
+	// MISSING: EphemeralDirectories
 	out.Container = WorkstationConfig_Container_ToProto(mapCtx, in.Container)
 	out.EncryptionKey = WorkstationConfig_CustomerEncryptionKey_ToProto(mapCtx, in.EncryptionKey)
 	out.ReadinessChecks = direct.Slice_ToProto(mapCtx, in.ReadinessChecks, WorkstationConfig_ReadinessCheck_ToProto)
 	out.ReplicaZones = in.ReplicaZones
 	// MISSING: Conditions
+	// MISSING: EnableAuditAgent
+	// MISSING: DisableTCPConnections
+	// MISSING: AllowedPorts
+	// MISSING: GrantWorkstationAdminRoleOnCreate
 	return out
 }
 */
@@ -350,6 +400,12 @@ func WorkstationConfig_Host_GceInstance_FromProto(mapCtx *direct.MapContext, in 
 	out.ShieldedInstanceConfig = WorkstationConfig_Host_GceInstance_GceShieldedInstanceConfig_FromProto(mapCtx, in.GetShieldedInstanceConfig())
 	out.ConfidentialInstanceConfig = WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto(mapCtx, in.GetConfidentialInstanceConfig())
 	out.BootDiskSizeGB = direct.LazyPtr(in.GetBootDiskSizeGb())
+	out.Accelerators = direct.Slice_FromProto(mapCtx, in.Accelerators, WorkstationConfig_Host_GceInstance_Accelerator_FromProto)
+	// MISSING: BoostConfigs
+	// MISSING: DisableSSH
+	// MISSING: VMTags
+	out.StartupScriptURI = direct.LazyPtr(in.GetStartupScriptUri())
+	// MISSING: InstanceMetadata
 	return out
 }
 */
@@ -373,6 +429,12 @@ func WorkstationConfig_Host_GceInstance_ToProto(mapCtx *direct.MapContext, in *k
 	out.ShieldedInstanceConfig = WorkstationConfig_Host_GceInstance_GceShieldedInstanceConfig_ToProto(mapCtx, in.ShieldedInstanceConfig)
 	out.ConfidentialInstanceConfig = WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_ToProto(mapCtx, in.ConfidentialInstanceConfig)
 	out.BootDiskSizeGb = direct.ValueOf(in.BootDiskSizeGB)
+	out.Accelerators = direct.Slice_ToProto(mapCtx, in.Accelerators, WorkstationConfig_Host_GceInstance_Accelerator_ToProto)
+	// MISSING: BoostConfigs
+	// MISSING: DisableSSH
+	// MISSING: VMTags
+	out.StartupScriptUri = direct.ValueOf(in.StartupScriptURI)
+	// MISSING: InstanceMetadata
 	return out
 }
 */
@@ -394,30 +456,62 @@ func WorkstationConfig_Host_GceInstanceObservedState_FromProto(mapCtx *direct.Ma
 	// MISSING: ShieldedInstanceConfig
 	// MISSING: ConfidentialInstanceConfig
 	// MISSING: BootDiskSizeGB
+	// MISSING: Accelerators
+	// MISSING: BoostConfigs
+	// MISSING: DisableSSH
+	// MISSING: VMTags
+	// MISSING: StartupScriptURI
+	// MISSING: InstanceMetadata
 	return out
 }
 */
 
-/* found existing non-generated mapping function "WorkstationConfig_Host_GceInstanceObservedState_ToProto", skipping
-func WorkstationConfig_Host_GceInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationConfig_Host_GceInstanceObservedState) *pb.WorkstationConfig_Host_GceInstance {
+/*
+found existing non-generated mapping function "WorkstationConfig_Host_GceInstanceObservedState_ToProto", skipping
+
+	func WorkstationConfig_Host_GceInstanceObservedState_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationConfig_Host_GceInstanceObservedState) *pb.WorkstationConfig_Host_GceInstance {
+		if in == nil {
+			return nil
+		}
+		out := &pb.WorkstationConfig_Host_GceInstance{}
+		// MISSING: MachineType
+		// MISSING: ServiceAccount
+		// MISSING: ServiceAccountScopes
+		// MISSING: Tags
+		// MISSING: PoolSize
+		out.PooledInstances = direct.ValueOf(in.PooledInstances)
+		// MISSING: DisablePublicIPAddresses
+		// MISSING: EnableNestedVirtualization
+		// MISSING: ShieldedInstanceConfig
+		// MISSING: ConfidentialInstanceConfig
+		// MISSING: BootDiskSizeGB
+		// MISSING: Accelerators
+		// MISSING: BoostConfigs
+		// MISSING: DisableSSH
+		// MISSING: VMTags
+		// MISSING: StartupScriptURI
+		// MISSING: InstanceMetadata
+		return out
+	}
+*/
+func WorkstationConfig_Host_GceInstance_Accelerator_FromProto(mapCtx *direct.MapContext, in *pb.WorkstationConfig_Host_GceInstance_Accelerator) *krm.WorkstationConfig_Host_GceInstance_Accelerator {
 	if in == nil {
 		return nil
 	}
-	out := &pb.WorkstationConfig_Host_GceInstance{}
-	// MISSING: MachineType
-	// MISSING: ServiceAccount
-	// MISSING: ServiceAccountScopes
-	// MISSING: Tags
-	// MISSING: PoolSize
-	out.PooledInstances = direct.ValueOf(in.PooledInstances)
-	// MISSING: DisablePublicIPAddresses
-	// MISSING: EnableNestedVirtualization
-	// MISSING: ShieldedInstanceConfig
-	// MISSING: ConfidentialInstanceConfig
-	// MISSING: BootDiskSizeGB
+	out := &krm.WorkstationConfig_Host_GceInstance_Accelerator{}
+	out.Type = direct.LazyPtr(in.GetType())
+	out.Count = direct.LazyPtr(in.GetCount())
 	return out
 }
-*/
+func WorkstationConfig_Host_GceInstance_Accelerator_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationConfig_Host_GceInstance_Accelerator) *pb.WorkstationConfig_Host_GceInstance_Accelerator {
+	if in == nil {
+		return nil
+	}
+	out := &pb.WorkstationConfig_Host_GceInstance_Accelerator{}
+	out.Type = direct.ValueOf(in.Type)
+	out.Count = direct.ValueOf(in.Count)
+	return out
+}
 
 /* found existing non-generated mapping function "WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto", skipping
 func WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig_FromProto(mapCtx *direct.MapContext, in *pb.WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig) *krm.WorkstationConfig_Host_GceInstance_GceConfidentialInstanceConfig {
@@ -475,6 +569,7 @@ func WorkstationConfig_PersistentDirectory_FromProto(mapCtx *direct.MapContext, 
 	out := &krm.WorkstationConfig_PersistentDirectory{}
 	// MISSING: GCEPD
 	// (near miss): "GCEPD" vs "GcePD"
+	// MISSING: GCEHd
 	out.MountPath = direct.LazyPtr(in.GetMountPath())
 	return out
 }
@@ -488,6 +583,7 @@ func WorkstationConfig_PersistentDirectory_ToProto(mapCtx *direct.MapContext, in
 	out := &pb.WorkstationConfig_PersistentDirectory{}
 	// MISSING: GCEPD
 	// (near miss): "GCEPD" vs "GcePD"
+	// MISSING: GCEHd
 	out.MountPath = direct.ValueOf(in.MountPath)
 	return out
 }
@@ -500,10 +596,12 @@ func WorkstationConfig_PersistentDirectory_GceRegionalPersistentDisk_FromProto(m
 	}
 	out := &krm.WorkstationConfig_PersistentDirectory_GceRegionalPersistentDisk{}
 	out.SizeGB = direct.LazyPtr(in.GetSizeGb())
+	// MISSING: MaxSizeGB
 	out.FSType = direct.LazyPtr(in.GetFsType())
 	out.DiskType = direct.LazyPtr(in.GetDiskType())
 	out.SourceSnapshot = direct.LazyPtr(in.GetSourceSnapshot())
 	out.ReclaimPolicy = direct.Enum_FromProto(mapCtx, in.GetReclaimPolicy())
+	// MISSING: ArchiveTimeout
 	return out
 }
 */
@@ -515,10 +613,12 @@ func WorkstationConfig_PersistentDirectory_GceRegionalPersistentDisk_ToProto(map
 	}
 	out := &pb.WorkstationConfig_PersistentDirectory_GceRegionalPersistentDisk{}
 	out.SizeGb = direct.ValueOf(in.SizeGB)
+	// MISSING: MaxSizeGB
 	out.FsType = direct.ValueOf(in.FSType)
 	out.DiskType = direct.ValueOf(in.DiskType)
 	out.SourceSnapshot = direct.ValueOf(in.SourceSnapshot)
 	out.ReclaimPolicy = direct.Enum_ToProto[pb.WorkstationConfig_PersistentDirectory_GceRegionalPersistentDisk_ReclaimPolicy](mapCtx, in.ReclaimPolicy)
+	// MISSING: ArchiveTimeout
 	return out
 }
 */
@@ -562,8 +662,13 @@ func WorkstationObservedState_FromProto(mapCtx *direct.MapContext, in *pb.Workst
 	out.StartTime = direct.StringTimestamp_FromProto(mapCtx, in.GetStartTime())
 	out.DeleteTime = direct.StringTimestamp_FromProto(mapCtx, in.GetDeleteTime())
 	out.Etag = direct.LazyPtr(in.GetEtag())
+	// MISSING: PersistentDirectories
 	out.State = direct.Enum_FromProto(mapCtx, in.GetState())
 	out.Host = direct.LazyPtr(in.GetHost())
+	// MISSING: Env
+	// MISSING: KMSKey
+	// MISSING: SourceWorkstation
+	// MISSING: RuntimeHost
 	return out
 }
 */
@@ -583,8 +688,13 @@ func WorkstationObservedState_ToProto(mapCtx *direct.MapContext, in *krm.Worksta
 	out.StartTime = direct.StringTimestamp_ToProto(mapCtx, in.StartTime)
 	out.DeleteTime = direct.StringTimestamp_ToProto(mapCtx, in.DeleteTime)
 	out.Etag = direct.ValueOf(in.Etag)
+	// MISSING: PersistentDirectories
 	out.State = direct.Enum_ToProto[pb.Workstation_State](mapCtx, in.State)
 	out.Host = direct.ValueOf(in.Host)
+	// MISSING: Env
+	// MISSING: KMSKey
+	// MISSING: SourceWorkstation
+	// MISSING: RuntimeHost
 	return out
 }
 */
@@ -601,6 +711,11 @@ func WorkstationSpec_FromProto(mapCtx *direct.MapContext, in *pb.Workstation) *k
 	// MISSING: Reconciling
 	out.Annotations = in.Annotations
 	out.Labels = in.Labels
+	// MISSING: PersistentDirectories
+	// MISSING: Env
+	// MISSING: KMSKey
+	// MISSING: SourceWorkstation
+	// MISSING: RuntimeHost
 	return out
 }
 */
@@ -617,6 +732,11 @@ func WorkstationSpec_ToProto(mapCtx *direct.MapContext, in *krm.WorkstationSpec)
 	// MISSING: Reconciling
 	out.Annotations = in.Annotations
 	out.Labels = in.Labels
+	// MISSING: PersistentDirectories
+	// MISSING: Env
+	// MISSING: KMSKey
+	// MISSING: SourceWorkstation
+	// MISSING: RuntimeHost
 	return out
 }
 */

@@ -218,6 +218,22 @@ spec:
                   gceInstance:
                     description: Specifies a Compute Engine instance as the host.
                     properties:
+                      accelerators:
+                        description: Optional. A list of the type and count of accelerator
+                          cards attached to the instance.
+                        items:
+                          properties:
+                            count:
+                              description: Optional. Number of accelerator cards exposed
+                                to the instance.
+                              format: int32
+                              type: integer
+                            type:
+                              description: Optional. Type of accelerator resource
+                                to attach to the instance, for example, `"nvidia-tesla-p100"`.
+                              type: string
+                          type: object
+                        type: array
                       bootDiskSizeGB:
                         description: Optional. The size of the boot disk for the VM
                           in gigabytes (GB). The minimum boot disk size is `30` GB.
@@ -363,6 +379,18 @@ spec:
                               enabled.
                             type: boolean
                         type: object
+                      startupScriptURI:
+                        description: Optional. Link to the startup script stored in
+                          Cloud Storage. This script will be run on the host workstation
+                          VM when the VM is created. The URI must be of the form gs://{bucket-name}/{object-name}.
+                          If specifying a startup script, the service account must
+                          have [Permission to access the bucket and script file in
+                          Cloud Storage](https://cloud.google.com/storage/docs/access-control/iam-permissions).
+                          Otherwise, the script must be publicly accessible. Note
+                          that the service regularly updates the OS version of the
+                          host VM, and it is the responsibility of the user to ensure
+                          the script stays compatible with the OS version.
+                        type: string
                       tags:
                         description: Optional. Network tags to add to the Compute
                           Engine VMs backing the workstations. This option applies
@@ -845,6 +873,22 @@ spec:
                   gceInstance:
                     description: Specifies a Compute Engine instance as the host.
                     properties:
+                      accelerators:
+                        description: Optional. A list of the type and count of accelerator
+                          cards attached to the instance.
+                        items:
+                          properties:
+                            count:
+                              description: Optional. Number of accelerator cards exposed
+                                to the instance.
+                              format: int32
+                              type: integer
+                            type:
+                              description: Optional. Type of accelerator resource
+                                to attach to the instance, for example, `"nvidia-tesla-p100"`.
+                              type: string
+                          type: object
+                        type: array
                       bootDiskSizeGB:
                         description: Optional. The size of the boot disk for the VM
                           in gigabytes (GB). The minimum boot disk size is `30` GB.
@@ -990,6 +1034,18 @@ spec:
                               enabled.
                             type: boolean
                         type: object
+                      startupScriptURI:
+                        description: Optional. Link to the startup script stored in
+                          Cloud Storage. This script will be run on the host workstation
+                          VM when the VM is created. The URI must be of the form gs://{bucket-name}/{object-name}.
+                          If specifying a startup script, the service account must
+                          have [Permission to access the bucket and script file in
+                          Cloud Storage](https://cloud.google.com/storage/docs/access-control/iam-permissions).
+                          Otherwise, the script must be publicly accessible. Note
+                          that the service regularly updates the OS version of the
+                          host VM, and it is the responsibility of the user to ensure
+                          the script stays compatible with the OS version.
+                        type: string
                       tags:
                         description: Optional. Network tags to add to the Compute
                           Engine VMs backing the workstations. This option applies

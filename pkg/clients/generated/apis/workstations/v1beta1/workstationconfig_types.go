@@ -38,6 +38,16 @@ import (
 
 var _ = apiextensionsv1.JSON{}
 
+type WorkstationconfigAccelerators struct {
+	/* Optional. Number of accelerator cards exposed to the instance. */
+	// +optional
+	Count *int32 `json:"count,omitempty"`
+
+	/* Optional. Type of accelerator resource to attach to the instance, for example, `"nvidia-tesla-p100"`. */
+	// +optional
+	Type *string `json:"type,omitempty"`
+}
+
 type WorkstationconfigAnnotations struct {
 	/* Key for the annotation. */
 	// +optional
@@ -112,6 +122,10 @@ type WorkstationconfigEnv struct {
 }
 
 type WorkstationconfigGceInstance struct {
+	/* Optional. A list of the type and count of accelerator cards attached to the instance. */
+	// +optional
+	Accelerators []WorkstationconfigAccelerators `json:"accelerators,omitempty"`
+
 	/* Optional. The size of the boot disk for the VM in gigabytes (GB). The minimum boot disk size is `30` GB. Defaults to `50` GB. */
 	// +optional
 	BootDiskSizeGB *int32 `json:"bootDiskSizeGB,omitempty"`
@@ -196,6 +210,10 @@ type WorkstationconfigGceInstance struct {
 	/* Optional. A set of Compute Engine Shielded instance options. */
 	// +optional
 	ShieldedInstanceConfig *WorkstationconfigShieldedInstanceConfig `json:"shieldedInstanceConfig,omitempty"`
+
+	/* Optional. Link to the startup script stored in Cloud Storage. This script will be run on the host workstation VM when the VM is created. The URI must be of the form gs://{bucket-name}/{object-name}. If specifying a startup script, the service account must have [Permission to access the bucket and script file in Cloud Storage](https://cloud.google.com/storage/docs/access-control/iam-permissions). Otherwise, the script must be publicly accessible. Note that the service regularly updates the OS version of the host VM, and it is the responsibility of the user to ensure the script stays compatible with the OS version. */
+	// +optional
+	StartupScriptURI *string `json:"startupScriptURI,omitempty"`
 
 	/* Optional. Network tags to add to the Compute Engine VMs backing the workstations. This option applies [network tags](https://cloud.google.com/vpc/docs/add-remove-network-tags) to VMs created with this configuration. These network tags enable the creation of [firewall rules](https://cloud.google.com/workstations/docs/configure-firewall-rules). */
 	// +optional
