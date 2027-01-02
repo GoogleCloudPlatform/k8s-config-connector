@@ -21,6 +21,7 @@ import (
 	pb "cloud.google.com/go/networksecurity/apiv1/networksecuritypb"
 	computev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/compute/v1beta1"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1alpha1"
+	refs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	tagsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/tags/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct"
 )
@@ -28,7 +29,7 @@ import (
 func AuthzPolicy_Target_Resources_FromProto(mapCtx *direct.MapContext, in []string) []computev1beta1.ForwardingRuleRef {
 	out := make([]computev1beta1.ForwardingRuleRef, len(in))
 	for i, r := range in {
-		out[i] = computev1beta1.ForwardingRuleRef{External: r}
+		out[i] = computev1beta1.ForwardingRuleRef{External: refs.TrimComputeURIPrefix(r)}
 	}
 	return out
 }
@@ -36,7 +37,7 @@ func AuthzPolicy_Target_Resources_FromProto(mapCtx *direct.MapContext, in []stri
 func AuthzPolicy_Target_Resources_ToProto(mapCtx *direct.MapContext, in []computev1beta1.ForwardingRuleRef) []string {
 	out := make([]string, len(in))
 	for i, r := range in {
-		out[i] = r.External
+		out[i] = refs.TrimComputeURIPrefix(r.External)
 	}
 	return out
 }

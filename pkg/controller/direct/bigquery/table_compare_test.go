@@ -460,3 +460,59 @@ func TestExternalDataConfigurationEqual_DecimalTargetTypes(t *testing.T) {
 		})
 	}
 }
+
+func TestTableEq_ViewSchemaDescription(t *testing.T) {
+	// For standard tables (non-views), schema description difference is detected as diff.
+	standardActual := &bigquery.Table{
+		Schema: &bigquery.TableSchema{
+			Fields: []*bigquery.TableFieldSchema{
+				{Name: "col1", Type: "STRING", Description: ""},
+			},
+		},
+	}
+	standardDesired := &bigquery.Table{
+		Schema: &bigquery.TableSchema{
+			Fields: []*bigquery.TableFieldSchema{
+				{Name: "col1", Type: "STRING", Description: "user description"},
+			},
+		},
+	}
+	diffStandard := &structuredreporting.Diff{}
+	eqStandard, err := TableEq(standardActual, standardDesired, diffStandard)
+	if err != nil {
+		t.Fatalf("TableEq returned error: %v", err)
+	}
+	if eqStandard {
+		t.Errorf("expected diff for standard table with differing column descriptions, got equal")
+	}
+
+	// For views, column descriptions dropped by GCP should be ignored so re-reconciliation is idempotent.
+	viewActual := &bigquery.Table{
+		View: &bigquery.ViewDefinition{
+			Query: "SELECT 1 as col1",
+		},
+		Schema: &bigquery.TableSchema{
+			Fields: []*bigquery.TableFieldSchema{
+				{Name: "col1", Type: "STRING", Description: ""},
+			},
+		},
+	}
+	viewDesired := &bigquery.Table{
+		View: &bigquery.ViewDefinition{
+			Query: "SELECT 1 as col1",
+		},
+		Schema: &bigquery.TableSchema{
+			Fields: []*bigquery.TableFieldSchema{
+				{Name: "col1", Type: "STRING", Description: "user description"},
+			},
+		},
+	}
+	diffView := &structuredreporting.Diff{}
+	eqView, err := TableEq(viewActual, viewDesired, diffView)
+	if err != nil {
+		t.Fatalf("TableEq returned error: %v", err)
+	}
+	if !eqView {
+		t.Errorf("expected view table with dropped column descriptions to be equal, got diff")
+	}
+}
