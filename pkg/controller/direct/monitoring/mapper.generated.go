@@ -460,7 +460,7 @@ func AlertpolicyDocumentation_FromProto(mapCtx *direct.MapContext, in *pb.AlertP
 	out := &krm.AlertpolicyDocumentation{}
 	out.Content = direct.LazyPtr(in.GetContent())
 	out.MimeType = direct.LazyPtr(in.GetMimeType())
-	// MISSING: Subject
+	out.Subject = direct.LazyPtr(in.GetSubject())
 	// MISSING: Links
 	return out
 }
@@ -471,7 +471,7 @@ func AlertpolicyDocumentation_ToProto(mapCtx *direct.MapContext, in *krm.Alertpo
 	out := &pb.AlertPolicy_Documentation{}
 	out.Content = direct.ValueOf(in.Content)
 	out.MimeType = direct.ValueOf(in.MimeType)
-	// MISSING: Subject
+	out.Subject = direct.ValueOf(in.Subject)
 	// MISSING: Links
 	return out
 }
