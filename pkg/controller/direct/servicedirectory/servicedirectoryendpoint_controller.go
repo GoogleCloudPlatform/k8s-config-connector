@@ -17,6 +17,7 @@ package servicedirectory
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	gcp "cloud.google.com/go/servicedirectory/apiv1beta1"
 	pb "cloud.google.com/go/servicedirectory/apiv1beta1/servicedirectorypb"
@@ -187,7 +188,7 @@ func (a *ServiceDirectoryEndpointAdapter) Update(ctx context.Context, updateOp *
 	}
 
 	latest := a.actual
-	if diffs.HasDiff() {
+	if diffs.HasDiff() && updateMask != nil && len(updateMask.Paths) > 0 {
 		diffs.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffs)
 
@@ -260,15 +261,42 @@ func (a *ServiceDirectoryEndpointAdapter) Delete(ctx context.Context, deleteOp *
 	return true, nil
 }
 
+func normalizeNetwork(network string) string {
+	network = strings.TrimPrefix(network, "https://www.googleapis.com/compute/v1/")
+	network = strings.TrimPrefix(network, "/")
+	network = strings.Replace(network, "/locations/global/networks/", "/global/networks/", 1)
+	return network
+}
+
 func compareEndpoint(ctx context.Context, actual, desired *pb.Endpoint) (*structuredreporting.Diff, *fieldmaskpb.FieldMask, error) {
 	maskedActual, err := mappers.OnlySpecFields(actual, ServiceDirectoryEndpointSpec_FromProto, ServiceDirectoryEndpointSpec_ToProto)
 	if err != nil {
 		return nil, nil, err
 	}
 	maskedActual.Metadata = actual.Metadata
+	maskedActual.Name = desired.Name
+
+	// Normalize network path format to avoid false diffs between
+	// "projects/<project>/locations/global/networks/<name>" and "projects/<project>/global/networks/<name>".
+	if normalizeNetwork(desired.Network) == normalizeNetwork(maskedActual.Network) {
+		maskedActual.Network = desired.Network
+	}
+
 	diffs, updateMask, err := common.DiffForTopLevelFields(ctx, desired.ProtoReflect(), maskedActual.ProtoReflect())
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Network is immutable in ServiceDirectory Endpoint and must never be included in updateMask.
+	if updateMask != nil {
+		var filteredPaths []string
+		for _, p := range updateMask.Paths {
+			if p != "network" {
+				filteredPaths = append(filteredPaths, p)
+			}
+		}
+		updateMask.Paths = filteredPaths
+	}
+
 	return diffs, updateMask, nil
 }
