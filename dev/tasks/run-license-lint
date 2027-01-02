@@ -22,6 +22,9 @@ cd ${REPO_ROOT}
 
 export GOPATH="$HOME/go"
 PATH="$GOPATH/bin:$PATH"
+# Avoid HTTP/2 RST_STREAM INTERNAL_ERROR flakes against proxy.golang.org / sum.golang.org
+# when installing license-lint or resolving workspace packages.
+export GODEBUG=http2client=0
 
 # Install license-lint if not present
 if ! command -v license-lint &> /dev/null; then

@@ -101,10 +101,14 @@ LEAF_TEST_PKGS = {"tests/apichecks", "hack"}
 
 # Unit test packages that read data from paths rather than importing it.
 APICHECKS_UNIT = "./tests/apichecks/..."
+CAIS_UNIT = "./pkg/cli/powertools/cais/..."
+HTTPLOGREPORT_UNIT = "./pkg/test/httplogreport/..."
 FIXTURE_DATA_UNIT = [
     "./pkg/test/resourcefixture/...",
     "./pkg/controller/kccmanager/...",
     "./hack/find-test-targets/...",
+    HTTPLOGREPORT_UNIT,
+    CAIS_UNIT,
     APICHECKS_UNIT,
 ]
 
@@ -421,6 +425,7 @@ def classify_file(repo, path, impact, fixture_services):
         impact.go_pkgs.add(pkg)
         if pkg.startswith("apis/"):
             impact.unit.add(APICHECKS_UNIT)
+            impact.unit.add(CAIS_UNIT)
         return
 
     # Non-Go files inside a service package (generate.sh, judgement_queue.yaml,

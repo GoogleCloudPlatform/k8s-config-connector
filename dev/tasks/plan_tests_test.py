@@ -193,8 +193,23 @@ class PlanTestsTest(unittest.TestCase):
         self.assertIn("./pkg/controller/direct/vectorsearch", plan["unit_packages"])
         self.assertIn("./apis/vectorsearch/v1alpha1", plan["unit_packages"])
         self.assertIn(pt.APICHECKS_UNIT, plan["unit_packages"])
+        self.assertIn(pt.HTTPLOGREPORT_UNIT, plan["unit_packages"])
+        self.assertIn(pt.CAIS_UNIT, plan["unit_packages"])
         self.assertIn("./pkg/test/resourcefixture/...", plan["unit_packages"])
         self.assertEqual(plan["unit_shards"], ["1-of-1"])
+
+    def test_apis_change_runs_cais_identity_tests(self):
+        plan = self.plan(["apis/vectorsearch/v1alpha1/types.go"])
+        self.assertEqual(plan["scope"], "scoped", plan["reason"])
+        self.assertIn(pt.APICHECKS_UNIT, plan["unit_packages"])
+        self.assertIn(pt.CAIS_UNIT, plan["unit_packages"])
+        self.assertNotIn(pt.HTTPLOGREPORT_UNIT, plan["unit_packages"])
+
+    def test_fixture_change_runs_httplogreport_and_cais_tests(self):
+        plan = self.plan(["pkg/test/resourcefixture/testdata/basic/vectorsearch/v1alpha1/x/_http_report.md"])
+        self.assertEqual(plan["scope"], "scoped", plan["reason"])
+        self.assertIn(pt.HTTPLOGREPORT_UNIT, plan["unit_packages"])
+        self.assertIn(pt.CAIS_UNIT, plan["unit_packages"])
 
     def test_cross_service_import_is_followed(self):
         plan = self.plan(["apis/kms/v1beta1/types.go"])
