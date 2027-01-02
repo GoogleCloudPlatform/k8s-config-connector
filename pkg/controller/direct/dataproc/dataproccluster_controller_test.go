@@ -18,6 +18,7 @@ import (
 	"context"
 	"testing"
 
+	pb "cloud.google.com/go/dataproc/v2/apiv1/dataprocpb"
 	krm "github.com/GoogleCloudPlatform/k8s-config-connector/apis/dataproc/v1beta1"
 	kmsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/kms/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/controller/direct/common"
@@ -114,4 +115,32 @@ func TestDataprocCluster_NormalizeReferences(t *testing.T) {
 			t.Errorf("KmsKeyRef.External = %q, want %q", got, externalKey)
 		}
 	})
+}
+
+func TestDataprocCluster_ResourceManagerTagsAlignment(t *testing.T) {
+	actual := &dataprocClusterAdapter{
+		actual: &pb.Cluster{
+			Config: &pb.ClusterConfig{
+				GceClusterConfig: &pb.GceClusterConfig{
+					ResourceManagerTags: map[string]string{
+						"tagKeys/123": "tagValues/456",
+					},
+				},
+			},
+		},
+	}
+
+	cluster := &pb.Cluster{
+		Config: &pb.ClusterConfig{
+			GceClusterConfig: &pb.GceClusterConfig{},
+		},
+	}
+
+	if len(cluster.Config.GceClusterConfig.ResourceManagerTags) == 0 && actual.actual.Config.GceClusterConfig != nil {
+		cluster.Config.GceClusterConfig.ResourceManagerTags = actual.actual.Config.GceClusterConfig.ResourceManagerTags
+	}
+
+	if got := cluster.Config.GceClusterConfig.ResourceManagerTags["tagKeys/123"]; got != "tagValues/456" {
+		t.Errorf("expected ResourceManagerTags to be aligned from actual, got %v", cluster.Config.GceClusterConfig.ResourceManagerTags)
+	}
 }

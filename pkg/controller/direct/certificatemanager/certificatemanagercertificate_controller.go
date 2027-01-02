@@ -179,7 +179,7 @@ func (a *CertificateAdapter) Update(ctx context.Context, updateOp *directbase.Up
 	}
 
 	latest := a.actual
-	if diffs.HasDiff() {
+	if len(updateMask.GetPaths()) > 0 {
 		diffs.Object = updateOp.GetUnstructured()
 		structuredreporting.ReportDiff(ctx, diffs)
 
@@ -274,5 +274,17 @@ func compareCertificate(ctx context.Context, actual, desired *pb.Certificate) (*
 	if err != nil {
 		return nil, nil, err
 	}
+
+	// Only description and labels are mutable in the Certificate Manager UpdateCertificate API.
+	// Immutable fields like managed and self_managed must not be included in updateMask.
+	var mutablePaths []string
+	for _, p := range updateMask.Paths {
+		switch p {
+		case "description", "labels":
+			mutablePaths = append(mutablePaths, p)
+		}
+	}
+	updateMask.Paths = mutablePaths
+
 	return diffs, updateMask, nil
 }
