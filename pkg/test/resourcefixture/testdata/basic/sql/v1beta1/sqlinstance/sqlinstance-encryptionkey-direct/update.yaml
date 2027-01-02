@@ -45,7 +45,7 @@ spec:
     edition: ENTERPRISE
     insightsConfig:
       queryInsightsEnabled: true
-      queryPlansPerMinute: 40
+      queryPlansPerMinute: 10
       queryStringLength: 4500
       recordApplicationTags: true
       recordClientAddress: true

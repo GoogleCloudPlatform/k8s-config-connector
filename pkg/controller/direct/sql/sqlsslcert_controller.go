@@ -280,12 +280,19 @@ func (a *sqlSSLCertAdapter) pollForLROCompletion(ctx context.Context, op *api.Op
 		log.V(2).Info("polling", "op", op)
 
 		if op.Status == "DONE" {
-			if op.Error != nil && len(op.Error.Errors) > 0 {
+			if op.Error != nil {
 				var errMsgs []string
 				for _, opErr := range op.Error.Errors {
-					errMsgs = append(errMsgs, opErr.Message)
+					if opErr.Code != "" {
+						errMsgs = append(errMsgs, fmt.Sprintf("[%s] %s", opErr.Code, opErr.Message))
+					} else {
+						errMsgs = append(errMsgs, opErr.Message)
+					}
 				}
-				return fmt.Errorf("operation failed: %s", strings.Join(errMsgs, "; "))
+				if len(errMsgs) > 0 {
+					return fmt.Errorf("operation failed: %s", strings.Join(errMsgs, "; "))
+				}
+				return fmt.Errorf("operation failed with error")
 			}
 			break
 		}

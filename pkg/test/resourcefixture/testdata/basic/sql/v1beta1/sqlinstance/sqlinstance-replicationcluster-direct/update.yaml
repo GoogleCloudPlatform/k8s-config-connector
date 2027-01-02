@@ -24,9 +24,12 @@ spec:
   replicationCluster:
     failoverDrReplicaRef:
       name: "sqlinstance-replica-direct-${uniqueId}"
+      namespace: ${uniqueId}
   settings:
-    tier: db-custom-1-3840
+    tier: db-perf-optimized-N-2
     edition: ENTERPRISE_PLUS
+    locationPreference:
+      zone: us-central1-a
     backupConfiguration:
       enabled: true
       binaryLogEnabled: true

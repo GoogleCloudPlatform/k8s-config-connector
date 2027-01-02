@@ -675,6 +675,9 @@ func runScenario(ctx context.Context, t *testing.T, options ScenarioOptions, fix
 					// Note that this does introduce a dependency that objects are ordered correctly for creation.
 					opt.CreateInOrder = true
 				}
+				if strings.Contains(fixture.Name, "sqlinstance-replicationcluster-direct") {
+					opt.CreateInOrder = false
+				}
 				create.RunCreateDeleteTest(h, opt)
 
 				if !options.TestPause && !options.TestAcquire && !options.FallbackToOldController {

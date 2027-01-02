@@ -19,6 +19,7 @@ spec:
   replicationCluster:
     failoverDrReplicaRef:
       name: sqlinstance-replica-direct-${uniqueId}
+      namespace: ${uniqueId}
   settings:
     backupConfiguration:
       backupRetentionSettings:
@@ -29,7 +30,9 @@ spec:
       startTime: "12:00"
       transactionLogRetentionDays: 14
     edition: ENTERPRISE_PLUS
-    tier: db-custom-1-3840
+    locationPreference:
+      zone: us-central1-a
+    tier: db-perf-optimized-N-2
 status:
   conditions:
   - lastTransitionTime: "1970-01-01T00:00:00Z"
@@ -46,7 +49,7 @@ status:
   observedState:
     replicationCluster:
       drReplica: false
-      failoverDRReplicaName: sqlinstance-replica-direct-${uniqueId}
+      failoverDRReplicaName: ${projectId}:sqlinstance-replica-direct-${uniqueId}
   publicIpAddress: 10.1.2.3
   selfLink: https://sqladmin.googleapis.com/sql/v1beta4/projects/${projectId}/instances/sqlinstance-primary-direct-${uniqueId}
   serverCaCert:
