@@ -339,6 +339,9 @@ func (c *Classifier) matchDependencyFromList(e *logparser.Entry, uPath string, p
 		if dep.Kind == primaryKind {
 			continue
 		}
+		if dep.Kind == "ContainerCluster" && (strings.Contains(uPath, "/instanceGroupManagers/gke-") || strings.Contains(uPath, "/instanceGroups/gke-")) {
+			return dep.Kind
+		}
 		// If uPath's leaf collection specifically targets a different dependency in the fixture
 		// (e.g. /keyRings/<kr>/cryptoKeys targets KMSCryptoKey rather than parent KMSKeyRing),
 		// let the more specific child dependency claim it.

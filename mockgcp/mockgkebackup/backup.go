@@ -52,6 +52,30 @@ func (s *BackupForGKEV1) GetBackup(ctx context.Context, req *pb.GetBackupRequest
 		return nil, err
 	}
 
+	now := time.Now()
+	if obj.State == pb.Backup_CREATING {
+		obj.State = pb.Backup_IN_PROGRESS
+		obj.StateReason = "Starting to back up Kubernetes resources"
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
+	} else if obj.State == pb.Backup_IN_PROGRESS {
+		if obj.ConfigBackupSizeBytes == 0 {
+			obj.ConfigBackupSizeBytes = 28350
+			obj.SizeBytes = 28350
+		} else {
+			obj.State = pb.Backup_SUCCEEDED
+			obj.StateReason = ""
+			obj.CompleteTime = timestamppb.New(now)
+			obj.ConfigBackupSizeBytes = 688830
+			obj.SizeBytes = 688830
+			obj.ResourceCount = 574
+		}
+		if err := s.storage.Update(ctx, fqn, obj); err != nil {
+			return nil, err
+		}
+	}
+
 	return obj, nil
 }
 
@@ -109,8 +133,8 @@ func (s *BackupForGKEV1) CreateBackup(ctx context.Context, req *pb.CreateBackupR
 
 		setBackupDefaultValuesAndInherit(obj, parentPlan)
 
-		obj.State = pb.Backup_IN_PROGRESS
-		obj.StateReason = "Starting to back up Kubernetes resources"
+		obj.State = pb.Backup_CREATING
+		obj.StateReason = "BackupJob is being pushed to target cluster."
 		obj.UpdateTime = timestamppb.New(now)
 		obj.DeleteLockExpireTime = timestamppb.New(now.Add(time.Duration(obj.DeleteLockDays) * 24 * time.Hour))
 
@@ -275,9 +299,9 @@ func setBackupDefaultValuesAndInherit(obj *pb.Backup, parentPlan *pb.BackupPlan)
 	obj.ClusterMetadata = &pb.Backup_ClusterMetadata{
 		Cluster: parentPlan.Cluster,
 		PlatformVersion: &pb.Backup_ClusterMetadata_GkeVersion{
-			GkeVersion: "v1.31.6-gke.1020000",
+			GkeVersion: "v1.30.5-gke.1014001",
 		},
-		K8SVersion: "1.31",
+		K8SVersion: "1.36",
 		BackupCrdVersions: map[string]string{
 			"backupjobs.gkebackup.gke.io":                 "v1",
 			"protectedapplicationgroups.gkebackup.gke.io": "v1",
