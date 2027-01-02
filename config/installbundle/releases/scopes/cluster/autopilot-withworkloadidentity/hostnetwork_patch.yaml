@@ -20,4 +20,5 @@ metadata:
 spec:
   template:
     spec:
-      hostNetwork: false
+      # The API omits false; remove the field to avoid a patch on every reconcile.
+      hostNetwork: null
