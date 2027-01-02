@@ -20,5 +20,6 @@ metadata:
     alpha.cnrm.cloud.google.com/reconciler: direct
   name: computeimage-test-${uniqueId}
 spec:
+  diskSizeGb: 500
   diskRef:
     name: computedisk-${uniqueId}
