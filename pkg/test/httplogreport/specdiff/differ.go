@@ -292,7 +292,7 @@ func (d *Differ) populateUpdateCoverage(diffs []Item) {
 		var matchedRpcs []string
 		for _, mut := range updateMuts {
 			body, _ := mut.Entry.Request.ParseJSONBody()
-			if requestMatchesDiffItem(mut, body, *item) {
+			if requestMatchesDiffItem(mut, body, *item) || d.requestMatchesRefTarget(body, *item) {
 				matchedRpcs = append(matchedRpcs, fmt.Sprintf("#%d `%s`", mut.Index, mut.Entry.Request.Method))
 			}
 		}
@@ -361,6 +361,65 @@ func requestMatchesDiffItem(ce *classifier.ClassifiedEntry, body map[string]any,
 		}
 	}
 
+	return false
+}
+
+func (d *Differ) resolvedRefValues(val any) []string {
+	s, ok := val.(string)
+	if !ok || s == "" {
+		return nil
+	}
+	res := []string{s}
+	if d.fix != nil {
+		for _, dep := range d.fix.Dependencies {
+			if dep != nil && dep.Name == s && dep.ResourceID != "" && dep.ResourceID != s {
+				res = append(res, dep.ResourceID)
+			}
+		}
+	}
+	return res
+}
+
+func (d *Differ) requestMatchesRefTarget(body map[string]any, item Item) bool {
+	if body == nil || !strings.HasSuffix(item.Path, "Ref") {
+		return false
+	}
+	updateTargets := d.resolvedRefValues(item.UpdateVal)
+	if len(updateTargets) == 0 {
+		return false
+	}
+	createTargets := d.resolvedRefValues(item.CreateVal)
+	return containsRefTargetAnywhere(body, updateTargets, createTargets)
+}
+
+func stringMatchesRefTargets(s string, targets []string) bool {
+	for _, t := range targets {
+		if s == t || strings.HasSuffix(s, "/"+t) || strings.Contains(s, "/"+t+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+func containsRefTargetAnywhere(curr any, updateTargets, createTargets []string) bool {
+	switch v := curr.(type) {
+	case map[string]any:
+		for _, child := range v {
+			if containsRefTargetAnywhere(child, updateTargets, createTargets) {
+				return true
+			}
+		}
+	case []any:
+		for _, elem := range v {
+			if containsRefTargetAnywhere(elem, updateTargets, createTargets) {
+				return true
+			}
+		}
+	case string:
+		if stringMatchesRefTargets(v, updateTargets) && !stringMatchesRefTargets(v, createTargets) {
+			return true
+		}
+	}
 	return false
 }
 

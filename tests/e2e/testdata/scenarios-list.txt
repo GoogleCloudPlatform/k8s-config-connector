@@ -11,6 +11,7 @@ alloydbinstance/basic_primary_no_change
 always-add-finalizers
 bigquerydatatransferconfig_duplication
 bigqueryreservationreservation/failovertononfailover
+bigqueryreservationreservation/labels
 bigqueryreservationreservation/nonfailovertofailover
 bigtableinstance/unchanged-absent
 bigtableinstance/unchanged-merge
