@@ -234,6 +234,7 @@ func (a *NasJobAdapter) Export(ctx context.Context) (*unstructured.Unstructured,
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	expandNasJobSpecRefs(obj.Spec.NasJobSpec, a.id.Project, a.id.Location)
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err

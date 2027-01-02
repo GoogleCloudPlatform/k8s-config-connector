@@ -233,6 +233,7 @@ func (a *HyperparameterTuningJobAdapter) Export(ctx context.Context) (*unstructu
 	if mapCtx.Err() != nil {
 		return nil, mapCtx.Err()
 	}
+	expandPersistentResourceRef(obj.Spec.TrialJobSpec, a.id.Project, a.id.Location)
 	uObj, err := runtime.DefaultUnstructuredConverter.ToUnstructured(obj)
 	if err != nil {
 		return nil, err

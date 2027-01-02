@@ -2411,6 +2411,7 @@ func CustomJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.CustomJobSpec) *pb
 	return out
 }
 
+/* found existing non-generated mapping function "CustomJobSpecWithRequired_FromProto", skipping
 func CustomJobSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.CustomJobSpec) *krm.CustomJobSpecWithRequired {
 	if in == nil {
 		return nil
@@ -2449,7 +2450,9 @@ func CustomJobSpecWithRequired_FromProto(mapCtx *direct.MapContext, in *pb.Custo
 
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "CustomJobSpecWithRequired_ToProto", skipping
 func CustomJobSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.CustomJobSpecWithRequired) *pb.CustomJobSpec {
 	if in == nil {
 		return nil
@@ -2488,6 +2491,7 @@ func CustomJobSpecWithRequired_ToProto(mapCtx *direct.MapContext, in *krm.Custom
 
 	return out
 }
+*/
 
 func CustomOutputFormatConfig_FromProto(mapCtx *direct.MapContext, in *pb.CustomOutputFormatConfig) *krm.CustomOutputFormatConfig {
 	if in == nil {
@@ -5582,6 +5586,7 @@ func NasJobOutput_MultiTrialJobOutputObservedState_ToProto(mapCtx *direct.MapCon
 	return out
 }
 
+/* found existing non-generated mapping function "NasJobSpec_FromProto", skipping
 func NasJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec) *krm.NasJobSpec {
 	if in == nil {
 		return nil
@@ -5592,7 +5597,9 @@ func NasJobSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec) *krm.Nas
 	out.SearchSpaceSpec = direct.LazyPtr(in.GetSearchSpaceSpec())
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "NasJobSpec_ToProto", skipping
 func NasJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec) *pb.NasJobSpec {
 	if in == nil {
 		return nil
@@ -5605,6 +5612,7 @@ func NasJobSpec_ToProto(mapCtx *direct.MapContext, in *krm.NasJobSpec) *pb.NasJo
 	out.SearchSpaceSpec = direct.ValueOf(in.SearchSpaceSpec)
 	return out
 }
+*/
 
 func NasJobSpec_MultiTrialAlgorithmSpec_FromProto(mapCtx *direct.MapContext, in *pb.NasJobSpec_MultiTrialAlgorithmSpec) *krm.NasJobSpec_MultiTrialAlgorithmSpec {
 	if in == nil {
