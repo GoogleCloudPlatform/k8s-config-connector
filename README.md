@@ -31,6 +31,8 @@ See [Config Connector CLI](./docs/cli/README.md) for documentation on the `confi
 
 See [Managing Config Connector with GitOps (ArgoCD)](./docs/guides/gitops-argocd.md) for instructions on deploying and upgrading via GitOps.
 
+See [Managing GCP IAM with Config Connector](./docs/guides/iam-policies.md) for a guide on IAM policies, member bindings, and resource support.
+
 See
 [Choosing an installation type](https://cloud.google.com/config-connector/docs/concepts/installation-types)
 to decide how you want to install Config Connector.
