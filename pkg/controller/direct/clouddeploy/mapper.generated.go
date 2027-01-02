@@ -1492,6 +1492,7 @@ func ExecutionConfig_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmclouddep
 	return out
 }
 
+/* found existing non-generated mapping function "ExecutionConfigObservedState_v1alpha1_FromProto", skipping
 func ExecutionConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.ExecutionConfig) *krmclouddeployv1alpha1.ExecutionConfigObservedState {
 	if in == nil {
 		return nil
@@ -1507,7 +1508,9 @@ func ExecutionConfigObservedState_v1alpha1_FromProto(mapCtx *direct.MapContext, 
 	out.Verbose = direct.LazyPtr(in.GetVerbose())
 	return out
 }
+*/
 
+/* found existing non-generated mapping function "ExecutionConfigObservedState_v1alpha1_ToProto", skipping
 func ExecutionConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in *krmclouddeployv1alpha1.ExecutionConfigObservedState) *pb.ExecutionConfig {
 	if in == nil {
 		return nil
@@ -1527,6 +1530,7 @@ func ExecutionConfigObservedState_v1alpha1_ToProto(mapCtx *direct.MapContext, in
 	out.Verbose = direct.ValueOf(in.Verbose)
 	return out
 }
+*/
 
 /* found existing non-generated mapping function "GKECluster_v1alpha1_FromProto", skipping
 func GKECluster_v1alpha1_FromProto(mapCtx *direct.MapContext, in *pb.GkeCluster) *krmclouddeployv1alpha1.GKECluster {

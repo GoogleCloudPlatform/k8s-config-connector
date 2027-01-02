@@ -107,7 +107,12 @@ func (m *SnapshotModel) AdapterForObject(ctx context.Context, op *directbase.Ada
 	}
 
 	desired.Name = snapshotId.String()
-	desired.Labels = label.GCPLabels(obj)
+	if desired.Labels == nil {
+		desired.Labels = make(map[string]string)
+	}
+	for k, v := range label.GCPLabels(obj) {
+		desired.Labels[k] = v
+	}
 
 	// pubSubSubscriptionRef is required when creating a snapshot, but it is not part
 	// of the standard pb.Snapshot proto structure returned from GET or updated via PATCH.
