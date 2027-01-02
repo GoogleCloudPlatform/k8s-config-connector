@@ -15,6 +15,8 @@
 package networkservices
 
 import (
+	"strings"
+
 	pb "cloud.google.com/go/networkservices/apiv1/networkservicespb"
 	krmnetworkservicesv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1alpha1"
 	krmnetworkservicesv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1beta1"
@@ -153,9 +155,40 @@ func HttprouteDestinations_ToProto(mapCtx *direct.MapContext, in *krmnetworkserv
 	out := &pb.HttpRoute_Destination{}
 	if in.ServiceRef != nil {
 		out.ServiceName = in.ServiceRef.External
+	} else if in.StorageBucketRef != nil {
+		out.ServiceName = normalizeStorageBucketName(in.StorageBucketRef.External)
 	}
 	out.Weight = int32(direct.ValueOf(in.Weight))
 	return out
+}
+
+// normalizeStorageBucketName extracts the bare bucket name from a StorageBucket external reference.
+// In KCC, StorageBucketRef is normalized to "projects/{project}/buckets/{bucket}", or users may supply
+// "gs://{bucket}" or URL formats. The GCP NetworkServices HTTPRoute API requires only the bucket name
+// (e.g. "my-bucket") for Destination.ServiceName when routing to Cloud Storage buckets.
+func normalizeStorageBucketName(val string) string {
+	val = strings.TrimPrefix(val, "https://")
+	val = strings.TrimPrefix(val, "http://")
+	val = strings.TrimPrefix(val, "//")
+
+	prefixes := []string{
+		"storage.googleapis.com/storage/v1/b/",
+		"storage.googleapis.com/b/",
+		"storage.googleapis.com/",
+		"www.googleapis.com/storage/v1/b/",
+	}
+	for _, prefix := range prefixes {
+		if strings.HasPrefix(val, prefix) {
+			val = strings.TrimPrefix(val, prefix)
+			break
+		}
+	}
+	val = strings.TrimPrefix(val, "gs://")
+	if strings.Contains(val, "/buckets/") {
+		parts := strings.Split(val, "/buckets/")
+		val = parts[len(parts)-1]
+	}
+	return val
 }
 
 func HttprouteAbort_FromProto(mapCtx *direct.MapContext, in *pb.HttpRoute_FaultInjectionPolicy_Abort) *krmnetworkservicesv1beta1.HttprouteAbort {

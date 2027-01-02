@@ -26,6 +26,7 @@ import (
 	networksecurityv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networksecurity/v1beta1"
 	networkservicesv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1alpha1"
 	apisrefs "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
+	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 )
@@ -388,6 +389,11 @@ func (in *HttprouteDestinations) DeepCopyInto(out *HttprouteDestinations) {
 	if in.ServiceRef != nil {
 		in, out := &in.ServiceRef, &out.ServiceRef
 		*out = new(BackendServiceRef)
+		**out = **in
+	}
+	if in.StorageBucketRef != nil {
+		in, out := &in.StorageBucketRef, &out.StorageBucketRef
+		*out = new(storagev1beta1.StorageBucketRef)
 		**out = **in
 	}
 	if in.Weight != nil {

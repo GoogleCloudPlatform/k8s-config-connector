@@ -17,6 +17,7 @@ package v1beta1
 import (
 	v1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/networkservices/v1alpha1"
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs"
+	storagev1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/storage/v1beta1"
 	k8sv1alpha1 "github.com/GoogleCloudPlatform/k8s-config-connector/pkg/apis/k8s/v1alpha1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
@@ -136,6 +137,7 @@ type BackendServiceRef struct {
 
 // +kcc:proto=google.cloud.networkservices.v1.HttpRoute.Destination
 type HttprouteDestination struct {
+	// Reference to a ComputeBackendService resource.
 	// +optional
 	ServiceRef *BackendServiceRef `json:"serviceRef,omitempty"`
 
@@ -146,8 +148,13 @@ type HttprouteDestination struct {
 
 // +kcc:proto=google.cloud.networkservices.v1.HttpRoute.Destination
 type HttprouteDestinations struct {
+	// Reference to a ComputeBackendService resource.
 	// +optional
 	ServiceRef *BackendServiceRef `json:"serviceRef,omitempty"`
+
+	// Reference to a StorageBucket resource.
+	// +optional
+	StorageBucketRef *storagev1beta1.StorageBucketRef `json:"storageBucketRef,omitempty"`
 
 	/* Specifies the proportion of requests forwarded to the backend referenced by the serviceName field. This is computed as: weight/Sum(weights in this destination list). For non-zero values, there may be some epsilon from the exact proportion defined here depending on the precision an implementation supports. If only one serviceName is specified and it has a weight greater than 0, 100% of the traffic is forwarded to that backend. If weights are specified for any one service name, they need to be specified for all of them. If weights are unspecified for all services, then, traffic is distributed in equal proportions to all of them. */
 	// +optional

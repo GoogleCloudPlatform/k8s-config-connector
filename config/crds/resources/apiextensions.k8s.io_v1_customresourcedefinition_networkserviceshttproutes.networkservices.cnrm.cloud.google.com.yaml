@@ -242,6 +242,8 @@ spec:
                           items:
                             properties:
                               serviceRef:
+                                description: Reference to a ComputeBackendService
+                                  resource.
                                 oneOf:
                                 - not:
                                     required:
@@ -267,6 +269,36 @@ spec:
                                     type: string
                                   namespace:
                                     description: The namespace of a ComputeBackendService
+                                      resource.
+                                    type: string
+                                type: object
+                              storageBucketRef:
+                                description: Reference to a StorageBucket resource.
+                                oneOf:
+                                - not:
+                                    required:
+                                    - external
+                                  required:
+                                  - name
+                                - not:
+                                    anyOf:
+                                    - required:
+                                      - name
+                                    - required:
+                                      - namespace
+                                  required:
+                                  - external
+                                properties:
+                                  external:
+                                    description: A reference to an externally managed
+                                      StorageBucket resource. Should be in the format
+                                      "projects/{{projectID}}/buckets/{{bucketID}}".
+                                    type: string
+                                  name:
+                                    description: The name of a StorageBucket resource.
+                                    type: string
+                                  namespace:
+                                    description: The namespace of a StorageBucket
                                       resource.
                                     type: string
                                 type: object
@@ -418,6 +450,8 @@ spec:
                                 to. The weight of the destination will be ignored.
                               properties:
                                 serviceRef:
+                                  description: Reference to a ComputeBackendService
+                                    resource.
                                   oneOf:
                                   - not:
                                       required:

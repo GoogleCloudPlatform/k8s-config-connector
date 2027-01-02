@@ -419,12 +419,12 @@ func testFixturesInSeries(ctx context.Context, t *testing.T, scenarioOptions Sce
 						t.Logf("skipping scenario with fallback to old controller for acquisition test %q", fixture.TestKey)
 						// The tests would fail with Terraform, and we've fixed it in direct controller,
 						// or tests including direct-only features.
-					} else if fixture.Name == "tagbinding_secretmanagersecret-direct" {
+					} else if fixture.Name == "tagbinding_secretmanagersecret-direct" ||
+						fixture.Name == "networkservicesgateway-swp" ||
+						fixture.Name == "storagebucketbackend" {
 						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
 					} else if fixture.Name == "dataproccluster-flexiblevm" || fixture.Name == "dataproccluster-driverpool" {
 						t.Logf("skipping scenario with fallback to old controller for test %q", fixture.TestKey)
-					} else if fixture.Name == "networkservicesgateway-swp" {
-						t.Logf("skipping scenario with fallback to old controller for direct-only test %q", fixture.TestKey)
 					} else {
 						t.Logf("also running scenario with fallback to old controller for fixture %q", fixture.TestKey)
 						scenarioOptionsWithFallback := scenarioOptions

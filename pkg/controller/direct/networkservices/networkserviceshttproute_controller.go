@@ -255,6 +255,10 @@ func normalizeGCPResourceName(val string) string {
 		"www.googleapis.com/compute/beta/",
 		"compute.googleapis.com/compute/v1/",
 		"compute.googleapis.com/compute/beta/",
+		"storage.googleapis.com/storage/v1/b/",
+		"storage.googleapis.com/b/",
+		"storage.googleapis.com/",
+		"www.googleapis.com/storage/v1/b/",
 	}
 	for _, prefix := range prefixes {
 		if strings.HasPrefix(val, prefix) {
@@ -262,6 +266,7 @@ func normalizeGCPResourceName(val string) string {
 			break
 		}
 	}
+	val = strings.TrimPrefix(val, "gs://")
 	return val
 }
 
