@@ -20,7 +20,7 @@ spec:
   displayName: basic-fulfillment
   enabled: true
   genericWebService:
-  - password: password
+    password: password
     requestHeaders:
       name: wrench
     uri: https://google.com
