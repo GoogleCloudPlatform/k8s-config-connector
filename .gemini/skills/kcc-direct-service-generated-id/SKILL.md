@@ -105,3 +105,13 @@ func GetIdentity(ctx context.Context, obj *krm.MyResource, statusIdentity *Ident
     return specIdentity, nil
 }
 ```
+
+---
+
+## Rule 5: Test Fixtures and Golden Normalization
+
+1. **Do not specify `spec.resourceID` on creation** in test fixtures (`create.yaml` / `update.yaml`), as server-generated IDs are created by GCP.
+2. **Normalize dynamic server-generated IDs**:
+   - In `mockgcp/mock<service>/normalize.go`, mask the server-generated numeric ID or UUID to a stable placeholder (e.g. `${resourceID}`).
+   - In `pkg/cais/caistesting/testing.go` (`NormalizeDynamicIDs`), mask dynamic server-assigned IDs so golden `_identities.yaml` files do not carry raw numeric IDs or random UUIDs.
+   - Run `WRITE_GOLDEN_OUTPUT=1 go test ./tests/e2e/...` and `go test ./pkg/cli/powertools/cais/...` to verify stable golden files.
