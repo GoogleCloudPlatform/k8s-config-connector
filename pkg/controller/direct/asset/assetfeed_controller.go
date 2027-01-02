@@ -80,7 +80,7 @@ func (m *feedModel) AdapterForObject(ctx context.Context, op *directbase.Adapter
 		return nil, fmt.Errorf("error converting to %T: %w", obj, err)
 	}
 
-	id, err := krm.NewFeedIdentity(ctx, reader, obj)
+	id, err := krm.NewFeedIdentity(ctx, reader, obj, m.config.ProjectMapper)
 	if err != nil {
 		return nil, err
 	}

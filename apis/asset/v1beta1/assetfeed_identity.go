@@ -17,9 +17,11 @@ package v1beta1
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common"
+	"github.com/GoogleCloudPlatform/k8s-config-connector/apis/common/projects"
 	refsv1beta1 "github.com/GoogleCloudPlatform/k8s-config-connector/apis/refs/v1beta1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -69,7 +71,7 @@ func (p *FeedParent) String() string {
 }
 
 // NewFeedIdentity builds a FeedIdentity from the Config Connector Feed object.
-func NewFeedIdentity(ctx context.Context, reader client.Reader, obj *AssetFeed) (*FeedIdentity, error) {
+func NewFeedIdentity(ctx context.Context, reader client.Reader, obj *AssetFeed, projectMapper *projects.ProjectMapper) (*FeedIdentity, error) {
 	var projectID, folderID, organizationID string
 	// Get Parent
 	if obj.Spec.Parent.ProjectRef != nil {
@@ -80,6 +82,11 @@ func NewFeedIdentity(ctx context.Context, reader client.Reader, obj *AssetFeed) 
 		projectID = projectRef.ProjectID
 		if projectID == "" {
 			return nil, fmt.Errorf("cannot resolve project")
+		}
+		// The Asset API names project feeds by project number.
+		projectID, err = projectNumberString(ctx, projectMapper, projectID)
+		if err != nil {
+			return nil, err
 		}
 	} else if obj.Spec.Parent.FolderRef != nil {
 		folderRef, err := refsv1beta1.ResolveFolder(ctx, reader, obj, obj.Spec.Parent.FolderRef)
@@ -120,6 +127,13 @@ func NewFeedIdentity(ctx context.Context, reader client.Reader, obj *AssetFeed) 
 		if err != nil {
 			return nil, err
 		}
+		if actualParent.ProjectID != "" {
+			// status.externalRef may hold either the project ID or the project number.
+			actualParent.ProjectID, err = projectNumberString(ctx, projectMapper, actualParent.ProjectID)
+			if err != nil {
+				return nil, err
+			}
+		}
 		if actualParent.ProjectID != projectID {
 			return nil, fmt.Errorf("spec.projectRef changed, expect %s, got %s", actualParent.ProjectID, projectID)
 		}
@@ -142,6 +156,15 @@ func NewFeedIdentity(ctx context.Context, reader client.Reader, obj *AssetFeed) 
 		},
 		id: resourceID,
 	}, nil
+}
+
+// projectNumberString returns the project number for a project ID or project number.
+func projectNumberString(ctx context.Context, projectMapper *projects.ProjectMapper, project string) (string, error) {
+	projectNumber, err := projectMapper.LookupProjectNumber(ctx, project)
+	if err != nil {
+		return "", fmt.Errorf("error looking up project number for project %q: %w", project, err)
+	}
+	return strconv.FormatInt(projectNumber, 10), nil
 }
 
 // ParseFeedExternal parses the external identifier string into its components.
