@@ -774,7 +774,7 @@ func jsonContainsExpected(actual, expected any) bool {
 				}
 				continue
 			}
-			if strings.HasSuffix(k, "Refs") {
+			if strings.HasSuffix(k, "Refs") || isRefSlice(eVal) {
 				if refsSliceMatches(aVal, eVal, nil) {
 					continue
 				}
@@ -1152,6 +1152,31 @@ func extractRefTargetString(elem any) string {
 	return ""
 }
 
+func isRefSlice(val any) bool {
+	slice, ok := val.([]any)
+	if !ok || len(slice) == 0 {
+		return false
+	}
+	for _, elem := range slice {
+		m, ok := elem.(map[string]any)
+		if !ok {
+			return false
+		}
+		hasRefKey := false
+		for k := range m {
+			if k == "name" || k == "external" {
+				hasRefKey = true
+			} else if k != "namespace" {
+				return false
+			}
+		}
+		if !hasRefKey {
+			return false
+		}
+	}
+	return true
+}
+
 func containsPlaceholder(v any) bool {
 	switch val := v.(type) {
 	case string:
@@ -1180,27 +1205,7 @@ var knownNonUniquePlaceholders = map[string]bool{
 	"networkID":             true,
 	"networkAttachmentID":   true,
 	"notificationChannelID": true,
-}
-
-func isRefSlice(v any) bool {
-	s, ok := v.([]any)
-	if !ok || len(s) == 0 {
-		return false
-	}
-	for _, elem := range s {
-		m, ok := elem.(map[string]any)
-		if !ok {
-			return false
-		}
-		if _, hasName := m["name"]; hasName {
-			continue
-		}
-		if _, hasExt := m["external"]; hasExt {
-			continue
-		}
-		return false
-	}
-	return true
+	"subnetworkID":          true,
 }
 
 func containsNonUniquePlaceholder(s string) bool {

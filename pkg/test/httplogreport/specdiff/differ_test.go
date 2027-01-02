@@ -155,6 +155,23 @@ func TestValuesCompatible(t *testing.T) {
 			want:     false,
 		},
 		{
+			name: "legacy ref slice without Refs suffix matching placeholder",
+			foundVal: []any{
+				"projects/${projectId}/notificationChannels/${notificationChannelID}",
+				"projects/${projectId}/notificationChannels/${notificationChannelID}",
+			},
+			expectedVal: []any{
+				map[string]any{"name": "channel-3-${uniqueId}"},
+				map[string]any{"name": "channel-1-${uniqueId}"},
+			},
+			createVal: []any{
+				map[string]any{"name": "channel-1-${uniqueId}"},
+				map[string]any{"name": "channel-2-${uniqueId}"},
+			},
+			diffPath: "spec.notificationChannels",
+			want:     true,
+		},
+		{
 			name:        "plural Refs slice rejects unknown placeholder",
 			foundVal:    []any{"${unexpectedPlaceholder}"},
 			expectedVal: []any{map[string]any{"external": "proj-b"}},
