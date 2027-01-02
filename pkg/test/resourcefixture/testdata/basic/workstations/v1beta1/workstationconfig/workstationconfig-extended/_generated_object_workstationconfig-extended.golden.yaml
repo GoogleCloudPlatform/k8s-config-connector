@@ -1,0 +1,39 @@
+apiVersion: workstations.cnrm.cloud.google.com/v1beta1
+kind: WorkstationConfig
+metadata:
+  finalizers:
+  - cnrm.cloud.google.com/finalizer
+  - cnrm.cloud.google.com/deletion-defender
+  generation: 2
+  labels:
+    cnrm-test: "true"
+  name: workstationconfig-${uniqueId}
+  namespace: ${uniqueId}
+spec:
+  host:
+    gceInstance:
+      bootDiskSizeGB: 50
+      disablePublicIPAddresses: true
+      machineType: e2-standard-4
+      poolSize: 0
+      serviceAccountRef:
+        external: service-${projectNumber}@gcp-sa-workstationsvm.iam.gserviceaccount.com
+      startupScriptURI: gs://config-connector-sample-${uniqueId}/startup-v2.sh
+  parentRef:
+    name: workstationcluster-${uniqueId}
+status:
+  conditions:
+  - lastTransitionTime: "1970-01-01T00:00:00Z"
+    message: The resource is up to date
+    reason: UpToDate
+    status: "True"
+    type: Ready
+  externalRef: projects/${projectId}/locations/us-west1/workstationClusters/workstationcluster-${uniqueId}/workstationConfigs/workstationconfig-${uniqueId}
+  observedGeneration: 2
+  observedState:
+    createTime: "1970-01-01T00:00:00Z"
+    etag: abcdef123456
+    host:
+      gceInstance: {}
+    uid: 0123456789abcdef
+    updateTime: "1970-01-01T00:00:00Z"
