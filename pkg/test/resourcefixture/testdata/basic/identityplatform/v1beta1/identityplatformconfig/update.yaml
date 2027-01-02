@@ -106,7 +106,6 @@ spec:
   - "localhost"
   - "identityplatformconfig-${uniqueId}.firebaseapp.com"
   - "identityplatformconfig-${uniqueId}.web.app"
-  subtype: "IDENTITY_PLATFORM"
   client:
     permissions:
       disabledUserSignup: false
@@ -118,7 +117,3 @@ spec:
       beforeCreate:
         functionUriRef:
           name: "cloudfunctionsfunction-2-${uniqueId}"
-    forwardInboundCredentials:
-      idToken: false
-      accessToken: false
-      refereshToken: false

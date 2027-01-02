@@ -104,7 +104,6 @@ spec:
   authorizedDomains:
   - "localhost"
   - "identityplatformconfig-${uniqueId}.firebaseapp.com"
-  subtype: "IDENTITY_PLATFORM"
   client:
     permissions:
       disabledUserSignup: true
@@ -116,7 +115,3 @@ spec:
       beforeCreate:
         functionUriRef:
           name: "cloudfunctionsfunction-1-${uniqueId}"
-    forwardInboundCredentials:
-      idToken: true
-      accessToken: true
-      refereshToken: true
