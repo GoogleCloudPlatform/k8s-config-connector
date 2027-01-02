@@ -1,0 +1,13 @@
+apiVersion: bigquery.cnrm.cloud.google.com/v1beta1
+kind: BigQueryTable
+metadata:
+  annotations:
+    cnrm.cloud.google.com/project-id: ${projectId}
+  labels:
+    managed-by-cnrm: "true"
+  name: bigquerytable${uniqueId}
+spec:
+  datasetRef:
+    external: bigquerydataset${uniqueId}
+  friendlyName: bigquerytable${uniqueId}
+  resourceID: bigquerytable${uniqueId}

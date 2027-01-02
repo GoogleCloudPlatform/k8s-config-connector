@@ -1,0 +1,158 @@
+# Phase: DELETE
+GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: project_id=${projectId}&location=us-central1&job_id=${jobID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "currentState": 2,
+  "currentStateTime": "2024-04-01T12:34:56.123456Z",
+  "environment": {
+    "dataset": "bigquery.googleapis.com/cloud_dataflow",
+    "sdkPipelineOptions": {
+      "options": {
+        "enableStreamingEngine": true,
+        "machineType": "n1-standard-1",
+        "network": "",
+        "serviceAccountEmail": "",
+        "subnetwork": "",
+        "tempLocation": "gs://storagebucket-${uniqueId}/tmp",
+        "templateLocation": "gs://dataflow-templates/2020-02-03-01_RC00/PubSub_to_BigQuery"
+      }
+    }
+  },
+  "id": "000000000000000000000",
+  "location": "us-central1",
+  "name": "dataflowjob-drain-${uniqueId}",
+  "projectId": "${projectId}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "type": 2
+}
+
+---
+
+PUT https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: project_id=${projectId}&location=us-central1&job_id=${jobID}
+
+{
+  "requestedState": 7
+}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "currentState": 7,
+  "id": "000000000000000000000",
+  "name": "dataflowjob-drain-${uniqueId}",
+  "projectId": "${projectId}",
+  "requestedState": 7,
+  "type": 2
+}
+
+---
+
+GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: project_id=${projectId}&location=us-central1&job_id=${jobID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "currentState": 7,
+  "currentStateTime": "2024-04-01T12:34:56.123456Z",
+  "environment": {
+    "dataset": "bigquery.googleapis.com/cloud_dataflow",
+    "sdkPipelineOptions": {
+      "options": {
+        "enableStreamingEngine": true,
+        "machineType": "n1-standard-1",
+        "network": "",
+        "serviceAccountEmail": "",
+        "subnetwork": "",
+        "tempLocation": "gs://storagebucket-${uniqueId}/tmp",
+        "templateLocation": "gs://dataflow-templates/2020-02-03-01_RC00/PubSub_to_BigQuery"
+      }
+    }
+  },
+  "id": "000000000000000000000",
+  "location": "us-central1",
+  "name": "dataflowjob-drain-${uniqueId}",
+  "projectId": "${projectId}",
+  "requestedState": 7,
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "type": 2
+}
+
+---
+
+GET https://dataflow.googleapis.com/v1b3/projects/${projectId}/locations/us-central1/jobs/${jobID}?%24alt=json%3Benum-encoding%3Dint&view=JOB_VIEW_SUMMARY
+Content-Type: application/json
+User-Agent: kcc/${kccVersion} (+https://github.com/GoogleCloudPlatform/k8s-config-connector) kcc/controller-manager/${kccVersion} (mockgcp)
+X-Goog-Request-Params: project_id=${projectId}&location=us-central1&job_id=${jobID}
+
+200 OK
+Content-Type: application/json; charset=UTF-8
+Server: ESF
+Vary: Origin
+Vary: X-Origin
+Vary: Referer
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 0
+
+{
+  "createTime": "2024-04-01T12:34:56.123456Z",
+  "currentState": 8,
+  "currentStateTime": "2024-04-01T12:34:56.123456Z",
+  "environment": {
+    "dataset": "bigquery.googleapis.com/cloud_dataflow",
+    "sdkPipelineOptions": {
+      "options": {
+        "enableStreamingEngine": true,
+        "machineType": "n1-standard-1",
+        "network": "",
+        "serviceAccountEmail": "",
+        "subnetwork": "",
+        "tempLocation": "gs://storagebucket-${uniqueId}/tmp",
+        "templateLocation": "gs://dataflow-templates/2020-02-03-01_RC00/PubSub_to_BigQuery"
+      }
+    }
+  },
+  "id": "000000000000000000000",
+  "location": "us-central1",
+  "name": "dataflowjob-drain-${uniqueId}",
+  "projectId": "${projectId}",
+  "startTime": "2024-04-01T12:34:56.123456Z",
+  "type": 2
+}
