@@ -48,6 +48,20 @@
 
 ### [2026-12-19] Adding enableObjectRetention to StorageBucket
 - **Context**: Added `enableObjectRetention` to `StorageBucket` (`storage.cnrm.cloud.google.com/v1beta1`) via Terraform controller.
+
+### [2027-01-01] Direct Controller, MockGCP, and Release of StorageRapidCache (Mock-Only)
+- **Context**: Implemented mock-only direct controller, round-trip fuzzer, MockGCP service, E2E fixtures, and release of `StorageRapidCache` (`google.storage.control.v2.RapidCache`).
+- **Details**:
+  1. Isolated mappers in `pkg/controller/direct/storage/storagerapidcache_mapper.go` to avoid clobbering existing `storage` package mappers.
+  2. Implemented `StorageRapidCache` direct controller using `cloud.google.com/go/storage/control/apiv2` gRPC client (`NewStorageControlClient` with `GRPCClientOptions()`), as the GAPIC REST client has empty path/method stubs for RapidCache RPCs in the Go SDK.
+  3. Handled `ServerGeneratedIdentity` cleanly, resolving identity on Create and verifying drift on subsequent reconciliations.
+  4. Implemented `Delete` via `DisableRapidCache` LRO call, matching GCP Storage RapidCache lifecycle semantics.
+  5. Implemented MockGCP `StorageControlService` methods for `CreateRapidCache`, `GetRapidCache`, `UpdateRapidCache`, `DisableRapidCache`, and `ListRapidCaches`.
+  6. Added `StorageRapidCache` to `config/tests/samples/create/harness.go` allowlist.
+  7. Stamped `cnrm.cloud.google.com/experimental=true` label on `StorageRapidCache` CRD and regenerated CRDs.
+  8. Created minimal and maximal test fixtures covering all Spec fields, removing `StorageRapidCache` from `alpha-missingfields.txt`.
+  9. Recorded mock golden files (`_http_mock.log`, `_generated_object_*.golden.yaml`, `_identities.yaml`) with zero real-GCP HTTP logs.
+  10. Removed `StorageRapidCache` from `BLOCKED_KINDS` in `dev/tasks/build-release-bundle`.
 - **Details**:
   1. Patched vendored Terraform Google Beta provider `resource_storage_bucket.go` to add `enable_object_retention` schema (`TypeBool`, `Optional: true`, `ForceNew: true`), pass `insertCall.EnableObjectRetention(true)` on `Buckets.Insert`, and map live state in `setStorageBucket` via `flattenBucketObjectRetention`.
   2. Added `EnableObjectRetention *bool` to `StorageBucketSpec` in `apis/storage/v1beta1/storagebucket_types.go` and regenerated CRD manifests and documentation.

@@ -159,7 +159,6 @@ BLOCKED_KINDS=(
     "ParallelstoreInstance"
     "SecretManagerRegionalSecret"
     "StorageBatchOperationsJob"
-    "StorageRapidCache"
     "TestingDeviceSession"
     "TranscoderJob"
     "TranslateGlossaryEntry"

@@ -1,0 +1,12 @@
+- caisURL: //storage.googleapis.com/projects/${projectId}/buckets/storagerapidcache-max-dep-${uniqueId}
+  group: storage.cnrm.cloud.google.com
+  kind: StorageBucket
+  name: storagerapidcache-max-dep-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1beta1
+- caisURL: //storage.googleapis.com/projects/${projectId}/buckets/storagerapidcache-max-dep-${uniqueId}/rapidCaches/us-central1-a
+  group: storage.cnrm.cloud.google.com
+  kind: StorageRapidCache
+  name: storagerapidcache-max-${uniqueId}
+  namespace: ${uniqueId}
+  version: v1alpha1
