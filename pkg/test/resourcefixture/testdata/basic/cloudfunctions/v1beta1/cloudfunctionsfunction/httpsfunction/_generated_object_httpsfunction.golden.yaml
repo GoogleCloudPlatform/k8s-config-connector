@@ -16,6 +16,7 @@ spec:
   entryPoint: helloGET
   httpsTrigger:
     securityLevel: SECURE_OPTIONAL
+  minInstances: 2
   projectRef:
     external: projects/${projectId}
   region: us-west2
