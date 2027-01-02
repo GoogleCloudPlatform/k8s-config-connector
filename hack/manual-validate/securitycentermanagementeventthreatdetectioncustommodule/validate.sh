@@ -177,6 +177,9 @@ MODULE_URL="${BASE_URL}/${MODULE_ID}"
 
 mv_wait_http create module "${MODULE_URL}" 200
 
+EXPECTED_EXTERNAL_REF="organizations/${TEST_ORG_ID}/locations/global/eventThreatDetectionCustomModules/${MODULE_ID}"
+mv_expect_jq create "status.externalRef matches canonical resource name" "${SNAP}" '.status.externalRef' "${EXPECTED_EXTERNAL_REF}"
+
 # Verify every spec field against out-of-band REST cloud response
 mv_expect_jq create "cloud displayName matches spec" "${MV_RUN_DIR}/cloud/create-module.json" '.displayName' "${WANT_DISPLAY_NAME}"
 if [[ -n "${WANT_DESCRIPTION}" ]]; then
@@ -236,6 +239,10 @@ if [[ -n "${UPDATE}" ]]; then
   mv_wait_ready update SecurityCenterManagementEventThreatDetectionCustomModule "${MODULE_K8S}" 300
   SNAP="$(mv_snapshot update SecurityCenterManagementEventThreatDetectionCustomModule "${MODULE_K8S}")"
   mv_expect_jq update "k8s generation advanced to 2" "${SNAP}" '.metadata.generation' "2"
+
+  # Verify status.externalRef is populated on update (validating PR #20225)
+  mv_record update "status.externalRef" INFO "${SNAP#"${MV_RUN_DIR}"/}" "$(jq -r '.status.externalRef // "<none>"' "${SNAP}")"
+  mv_expect_jq update "status.externalRef populated and unchanged on update" "${SNAP}" '.status.externalRef' "${EXPECTED_EXTERNAL_REF}"
 
   WANT_UPDATED_DISPLAY_NAME="$(jq -r '.spec.displayName // empty' "${SNAP}")"
   WANT_UPDATED_DESCRIPTION="$(jq -r '.spec.description // empty' "${SNAP}")"
@@ -302,6 +309,7 @@ sleep 20
 SNAP="$(mv_snapshot steady SecurityCenterManagementEventThreatDetectionCustomModule "${MODULE_K8S}")"
 mv_expect_jq steady "still Ready, observedGeneration == generation" "${SNAP}" \
   '(([.status.conditions[]? | select(.type=="Ready")][0].status) + ":" + ((.status.observedGeneration == .metadata.generation) | tostring))' "True:true"
+mv_expect_jq steady "status.externalRef persists in steady state" "${SNAP}" '.status.externalRef' "${EXPECTED_EXTERNAL_REF}"
 
 # --- Phase: delete -----------------------------------------------------------
 mv_delete delete SecurityCenterManagementEventThreatDetectionCustomModule "${MODULE_K8S}" 300
